@@ -728,7 +728,7 @@ async function deleteStaff(req, res, body) {
 // goes pending -> active; the custom-domain sync job on the server routes it and gets its
 // certificate. Removing or replacing the domain never needs a new payment.
 
-const SERVER_IP = process.env.CUSTOM_DOMAIN_IP || process.env.POS_PUBLIC_IP || "37.60.255.35";
+const SERVER_IP = process.env.CUSTOM_DOMAIN_IP || process.env.POS_PUBLIC_IP || "102.203.102.18";
 const HOST_RE = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/;
 const cleanHost = (v) => str(v).toLowerCase().replace(/^https?:\/\//, "").replace(/[/?#].*$/, "").replace(/:\d+$/, "").replace(/\.$/, "");
 /** Second-level suffixes under which a name is still a main domain (acme.co.ke). */
