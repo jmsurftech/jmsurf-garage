@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { buildDocPdf, fmtMoney } from "@/lib/doc-pdf";
 import { loadDocModel, type DocumentKind } from "@/lib/docModels";
+import { sendShopMessage } from "@/lib/messaging";
 
 function toBase64(bytes: Uint8Array): string {
   let bin = "";
@@ -68,7 +69,21 @@ export function shareOnWhatsApp(phone: string | null | undefined, text: string) 
   window.open(url, "_blank", "noopener");
 }
 
-export const docSummary = (title: string, number: string | null | undefined, total: number, currency = "KES", extra = "") =>
+/** Sends a PDF on WhatsApp through JMSURF CHAT (the company's linked number) with `caption` as its message. */
+export async function sendPdfOnWhatsApp(phone: string | null | undefined, caption: string, bytes: Uint8Array, filename: string, reference?: string) {
+  if (!phone) throw new Error("This contact has no phone number");
+  const r = await sendShopMessage("whatsapp", phone, caption, reference, "manual", { base64: toBase64(bytes), filename });
+  if (!r?.ok) throw new Error(r?.error || "WhatsApp not sent");
+  return r as { ok: true; to: string; channel?: string };
+}
+
+/** Sends a document (invoice, quote, receipt…) as a PDF on WhatsApp through JMSURF CHAT. */
+export async function sendDocumentOnWhatsApp(kind: DocumentKind, id: string, phone: string | null | undefined, caption: string) {
+  const { model, filename } = await loadDocModel(kind, id);
+  return sendPdfOnWhatsApp(phone, caption, await buildDocPdf(model), filename, id);
+}
+
+export const docSummary =(title: string, number: string | null | undefined, total: number, currency = "KES", extra = "") =>
   `${title} ${number || ""}\nAmount: ${currency} ${fmtMoney(total)}${extra ? `\n${extra}` : ""}`;
 
 /**

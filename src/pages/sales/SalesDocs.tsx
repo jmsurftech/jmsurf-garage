@@ -28,7 +28,8 @@ import DocumentsPanel from "@/components/DocumentsPanel";
 import { ZStatus, invoiceDisplayStatus, quoteDisplayStatus } from "@/components/books/ZStatus";
 import { confirmAction } from "@/components/books/confirm";
 import { RecordPaymentModal } from "@/components/books/RecordPayment";
-import { emailDocument, shareOnWhatsApp, docSummary } from "@/lib/docSend";
+import { emailDocument, shareOnWhatsApp, docSummary, sendDocumentOnWhatsApp } from "@/lib/docSend";
+import { useMessagingSettings, whatsappPdf } from "@/lib/messaging";
 import { fmtDate } from "@/lib/doc-pdf";
 import { currencyCode, formatKES } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -311,6 +312,7 @@ function DocDetail({ kind, doc, onClose }: { kind: SalesKind; doc: any; onClose:
   const [paper, setPaper] = useState<"doc" | "packing_list" | "delivery_note">("doc");
   const [recurOpen, setRecurOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const { data: messaging } = useMessagingSettings();
   // Arriving from "Save and Send" or "Make Recurring" on the form: open the email / the repeat settings.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -433,9 +435,23 @@ function DocDetail({ kind, doc, onClose }: { kind: SalesKind; doc: any; onClose:
     onClose();
   };
 
-  const whatsapp = () => {
-    shareOnWhatsApp(doc.customer_phone, docSummary(`${shop}\n${cfg.single}`, number, Number(doc.total || 0), ccy,
-      kind === "invoice" ? `${doc.due_date ? `Due ${fmtDate(doc.due_date)}\n` : ""}Balance due: ${ccy} ${balance.toFixed(2)}${payable && payLink ? `\nPay now: ${payLink}` : ""}` : doc.valid_until ? `Valid until ${fmtDate(doc.valid_until)}` : ""));
+  const whatsapp = async () => {
+    const text = docSummary(`${shop}\n${cfg.single}`, number, Number(doc.total || 0), ccy,
+      kind === "invoice" ? `${doc.due_date ? `Due ${fmtDate(doc.due_date)}\n` : ""}Balance due: ${ccy} ${balance.toFixed(2)}${payable && payLink ? `\nPay now: ${payLink}` : ""}` : doc.valid_until ? `Valid until ${fmtDate(doc.valid_until)}` : "");
+    if (whatsappPdf(messaging) && doc.customer_phone) {
+      // JMSURF CHAT is linked: the document goes from the company's own WhatsApp as a PDF.
+      setBusy(true);
+      try {
+        const r = await sendDocumentOnWhatsApp(kind, doc.id, doc.customer_phone, text);
+        toast({ title: r.channel === "sms" ? "Sent by SMS" : `${cfg.single} sent on WhatsApp`, description: `To ${r.to}${r.channel === "sms" ? "" : " as a PDF"}` });
+      } catch (e: any) {
+        setBusy(false);
+        return toast({ title: "WhatsApp not sent", description: e?.message || "Try again", variant: "destructive" });
+      }
+      setBusy(false);
+    } else {
+      shareOnWhatsApp(doc.customer_phone, text);
+    }
     if (doc.status === "draft") void update({ status: "sent", sent_at: new Date().toISOString() }, `${cfg.single} marked as sent`);
   };
 

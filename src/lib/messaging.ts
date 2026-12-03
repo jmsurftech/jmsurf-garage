@@ -5,8 +5,10 @@ export type MessagingSettings = {
   sms_mode: "off" | "platform" | "own";
   sms_sender_id: string;
   has_sms_key: boolean;
-  wa_mode: "off" | "platform" | "own";
+  wa_mode: "off" | "platform" | "own" | "chat";
   has_wa_key: boolean;
+  /** JMSURF CHAT: the linked number (digits), empty until the company scans the QR code. */
+  wa_chat_phone?: string;
   auto_receipt_sms: boolean;
   auto_receipt_whatsapp: boolean;
   platform_sms_available: boolean;
@@ -41,10 +43,12 @@ export function useMessagingSettings() {
 export const smsReady = (m?: MessagingSettings | null) =>
   !!m && (!!m.builtin_sms || !!m.has_jmsurf_sms || (m.sms_mode === "own" && m.has_sms_key) || (m.sms_mode === "platform" && m.platform_sms_available));
 export const whatsappReady = (m?: MessagingSettings | null) =>
-  !!m && ((m.wa_mode === "own" && m.has_wa_key) || (m.wa_mode === "platform" && m.platform_wa_available));
+  !!m && ((m.wa_mode === "own" && m.has_wa_key) || (m.wa_mode === "platform" && m.platform_wa_available) || (m.wa_mode === "chat" && !!m.wa_chat_phone));
+/** WhatsApp goes through JMSURF CHAT, so documents can go as a PDF. */
+export const whatsappPdf = (m?: MessagingSettings | null) => !!m && m.wa_mode === "chat" && !!m.wa_chat_phone;
 
 /** Calls the app server's messaging routes (shop sub-addresses go through www). */
-export async function messagingApi(path: "send" | "test" | "balance" | "admin" | "sms-overview" | "jmsurf/balance" | "jmsurf/bulk" | "jmsurf/topup" | "jmsurf/topup-status", body: Record<string, unknown>) {
+export async function messagingApi(path: "send" | "test" | "balance" | "admin" | "sms-overview" | "jmsurf/balance" | "jmsurf/bulk" | "jmsurf/topup" | "jmsurf/topup-status" | "chat", body: Record<string, unknown>) {
   const { data: { session } } = await supabase.auth.getSession();
   const base = ""; // same server on every JMSURF Garage address
   try {
@@ -64,8 +68,12 @@ export async function messagingApi(path: "send" | "test" | "balance" | "admin" |
  * sent by hand. Automatic events are shortened by the server to fit ONE SMS part.
  * WhatsApp goes through the company's WhatsApp Cloud API number when connected, else APIWAP.
  */
-export const sendShopMessage = (channel: "sms" | "whatsapp", to: string, text: string, reference?: string, kind?: string) =>
-  messagingApi("send", { channel, to, text, reference, kind });
+export const sendShopMessage = (channel: "sms" | "whatsapp", to: string, text: string, reference?: string, kind?: string, pdf?: { base64: string; filename: string }) =>
+  messagingApi("send", { channel, to, text, reference, kind, ...(pdf ? { pdf } : {}) });
+
+/** JMSURF CHAT: link (QR page), status, inbox (sign-in link), unlink. */
+export const chatApi = (action: "link" | "status" | "inbox" | "unlink", extra: Record<string, unknown> = {}) =>
+  messagingApi("chat", { action, ...extra });
 
 const GSM = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà^{}\\[~]|€";
 /** How many SMS a message uses (GSM-7: 160 / 153 per part; otherwise 70 / 67). Same rule as the server. */

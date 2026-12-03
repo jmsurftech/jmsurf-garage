@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { MessageSquare, MessageCircle, Send, Save, Wallet, ExternalLink, CheckCircle2 } from "lucide-react";
+import { MessageSquare, MessageCircle, Send, Save, Wallet, ExternalLink, CheckCircle2, QrCode, Inbox, Unlink, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { Panel, Field, Segmented, Pill } from "@/components/kit";
 import { Button } from "@/components/ui/button";
-import { useMessagingSettings, messagingApi, smsReady, whatsappReady } from "@/lib/messaging";
+import { useMessagingSettings, messagingApi, smsReady, whatsappReady, chatApi } from "@/lib/messaging";
 import { OrbSpinner } from "@/components/orbs";
 
-type Mode = "off" | "platform" | "own";
+type Mode = "off" | "platform" | "own" | "chat";
 
 /** hideSms: JMSURF SMS is in use, so only WhatsApp (and the test) is shown here. */
 export default function MessagingSettingsTab({ canManage, hideSms }: { canManage: boolean; hideSms?: boolean }) {
@@ -26,6 +26,40 @@ export default function MessagingSettingsTab({ canManage, hideSms }: { canManage
   const [testTo, setTestTo] = useState("");
   const [testing, setTesting] = useState<"" | "sms" | "whatsapp">("");
   const [balance, setBalance] = useState<string | null>(null);
+  const [chatBusy, setChatBusy] = useState<"" | "link" | "inbox" | "unlink">("");
+
+  // JMSURF CHAT: back from the QR page (?chat=back), or a fresh look at the linked number.
+  const chatMode = m?.wa_mode;
+  useEffect(() => {
+    const back = new URLSearchParams(window.location.search).get("chat") === "back";
+    if (!back && chatMode !== "chat") return;
+    let gone = false;
+    void chatApi("status").then((r) => {
+      if (gone) return;
+      qc.invalidateQueries({ queryKey: ["messaging-settings"] });
+      if (back) {
+        const u = new URL(window.location.href); u.searchParams.delete("chat"); window.history.replaceState(null, "", u.toString());
+        if (r?.linked) toast({ title: "WhatsApp linked", description: `Invoices, quotes and receipts now go out from ${r.phone} as a PDF.` });
+        else toast({ title: "WhatsApp is not linked yet", description: r?.error || "Press Link WhatsApp and scan the QR code again.", variant: "destructive" });
+      }
+    });
+    return () => { gone = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatMode]);
+
+  const chatAction = async (action: "link" | "inbox" | "unlink") => {
+    if (action === "unlink" && !window.confirm("Unlink this WhatsApp number? Documents stop going out on WhatsApp.")) return;
+    setChatBusy(action);
+    const u = new URL(window.location.href); u.searchParams.set("tab", "sms"); u.searchParams.set("chat", "back");
+    const tab = action === "inbox" ? window.open("about:blank", "_blank") : null;
+    const r = await chatApi(action, action === "link" ? { returnUrl: u.toString() } : {});
+    setChatBusy("");
+    if (!r?.ok) { tab?.close(); toast({ title: "WhatsApp", description: r?.error || "Try again", variant: "destructive" }); return; }
+    if (action === "link") { window.location.href = r.url; return; }
+    if (action === "inbox") { if (tab) tab.location.href = r.url; else window.location.href = r.url; return; }
+    qc.invalidateQueries({ queryKey: ["messaging-settings"] });
+    toast({ title: "WhatsApp unlinked" });
+  };
 
   useEffect(() => {
     if (!m) return;
@@ -105,10 +139,31 @@ export default function MessagingSettingsTab({ canManage, hideSms }: { canManage
         </div>
       </Panel>}
 
-      <Panel icon={MessageCircle} title="WhatsApp" description="Send receipts and statements from a WhatsApp number through APIWAP. Works for any country."
+      <Panel icon={MessageCircle} title="WhatsApp" description="Send invoices, quotes, receipts and statements on WhatsApp. Works for any country."
         actions={whatsappReady(m) ? <Pill tone="success">Ready</Pill> : <Pill>Not set up</Pill>}>
         <div className="space-y-4">
-          <Segmented value={waMode} onChange={(v) => setWaMode(v as Mode)} options={modeOptions(!!m?.platform_wa_available) as any} />
+          <Segmented value={waMode} onChange={(v) => setWaMode(v as Mode)} options={[{ value: "off", label: "Off" }, { value: "chat", label: "JMSURF CHAT" }, ...modeOptions(!!m?.platform_wa_available).slice(1).map((o) => o.value === "own" ? { ...o, label: "APIWAP" } : o)] as any} />
+          {waMode === "chat" && (
+            <div className="rounded-xl bg-muted/60 p-4 text-sm">
+              {m?.wa_mode === "chat" && m?.wa_chat_phone ? (
+                <>
+                  <p className="flex flex-wrap items-center gap-2"><Pill tone="success">Linked</Pill> <b className="font-mono">+{m.wa_chat_phone}</b></p>
+                  <p className="mt-2 flex items-center gap-1.5 text-muted-foreground"><FileText className="h-4 w-4" /> Invoices, quotes, receipts and service orders go as a PDF.</p>
+                  {canManage && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" onClick={() => chatAction("inbox")} disabled={!!chatBusy}>{chatBusy === "inbox" ? <OrbSpinner /> : <Inbox />} Open inbox</Button>
+                      <Button variant="outline" size="sm" onClick={() => chatAction("unlink")} disabled={!!chatBusy}>{chatBusy === "unlink" ? <OrbSpinner /> : <Unlink />} Unlink</Button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p>Scan a QR code with the WhatsApp on your company's phone. Nothing to sign up for. Invoices, quotes and receipts then go out from your own number as a PDF.</p>
+                  {canManage && <Button className="mt-3" size="sm" onClick={() => chatAction("link")} disabled={!!chatBusy}>{chatBusy === "link" ? <OrbSpinner /> : <QrCode />} Link WhatsApp</Button>}
+                </>
+              )}
+            </div>
+          )}
           {waMode === "platform" && <p className="rounded-xl bg-muted/60 p-4 text-sm">Messages go out from JMSURF's WhatsApp number.</p>}
           {waMode === "own" && (
             <div className="space-y-3">

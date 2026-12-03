@@ -81,7 +81,8 @@ export function SmsGatewaysTab({ canManage }: { canManage: boolean }) {
   };
 
   const lowAt = Number(uses.low_balance ?? DEFAULT_LOW_BALANCE);
-  const [view, setView] = useState<"balance" | "uses" | "log" | "connect" | null>(null);
+  // Back from the JMSURF CHAT QR page (?chat=back): open Connection, where WhatsApp is linked.
+  const [view, setView] = useState<"balance" | "uses" | "log" | "connect" | null>(() => new URLSearchParams(window.location.search).get("chat") === "back" ? "connect" : null);
   const shown = view ?? "balance";
 
   if (isLoading) return <OrbLoader label="Loading SMS…" />;
@@ -91,7 +92,7 @@ export function SmsGatewaysTab({ canManage }: { canManage: boolean }) {
         { value: "balance", label: "Balance & top-ups" },
         { value: "uses", label: "What uses SMS" },
         { value: "log", label: "Usage log" },
-        { value: "connect", label: "Connection" },
+        { value: "connect", label: "Connection & WhatsApp" },
       ]} />
 
       {shown === "balance" && (

@@ -21,7 +21,8 @@ import { useBusinessSettings } from "@/hooks/useData";
 import { useDocSignature, signatureUrl } from "@/lib/signing";
 import { contractRoles, type ContractType } from "@/lib/contractTemplates";
 import { buildContractPdf } from "@/lib/contractPdf";
-import { shareOnWhatsApp } from "@/lib/docSend";
+import { shareOnWhatsApp, sendPdfOnWhatsApp } from "@/lib/docSend";
+import { useMessagingSettings, whatsappPdf } from "@/lib/messaging";
 import { formatKES } from "@/lib/format";
 import { fmtDate } from "@/lib/doc-pdf";
 import { friendlyError } from "@/lib/friendlyError";
@@ -52,6 +53,7 @@ export default function ContractDetail({ id }: { id: string }) {
   const [note, setNote] = useState("");
   const [modal, setModal] = useState<null | "send" | "lawyer" | "breach" | "terminate" | "link">(null);
   const [busy, setBusy] = useState("");
+  const { data: messaging } = useMessagingSettings();
 
   const { data: c, isLoading } = useQuery({
     queryKey: ["contract", id],
@@ -94,6 +96,16 @@ export default function ContractDetail({ id }: { id: string }) {
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
       const a = document.createElement("a"); a.href = url; a.download = `${c.number || "contract"}.pdf`; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch (e) { toast.error(friendlyError(e)); } finally { setBusy(""); }
+  };
+  // Share on WhatsApp: with JMSURF CHAT linked the PDF goes from the company's own number with the signing link; else wa.me.
+  const shareWhatsApp = async () => {
+    const text = `Hello ${c.party_contact || c.party_name}, please review and sign ${c.title} (${c.number}): ${shareUrl(c.share_token)}`;
+    if (!whatsappPdf(messaging)) return shareOnWhatsApp(c.party_phone, text);
+    setBusy("wa");
+    try {
+      const r = await sendPdfOnWhatsApp(c.party_phone, text, await pdf(), `${c.number || "contract"}.pdf`, c.id);
+      toast.success(r.channel === "sms" ? `Sent by SMS to ${r.to}` : `Sent on WhatsApp to ${r.to} as a PDF`);
     } catch (e) { toast.error(friendlyError(e)); } finally { setBusy(""); }
   };
   const openFile = async (path: string | null) => { const u = await signatureUrl(path, 600); if (u) window.open(u, "_blank"); else toast.error("The file could not be opened"); };
@@ -178,7 +190,7 @@ export default function ContractDetail({ id }: { id: string }) {
             <DropdownMenuTrigger asChild><Button variant="outline" className="font-semibold" aria-label="More actions"><MoreHorizontal className="!h-5 !w-5" /> More</Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {c.status !== "draft" && <DropdownMenuItem onSelect={() => { void navigator.clipboard.writeText(shareUrl(c.share_token)); toast.success("Link copied"); }}><Copy /> Copy signing link</DropdownMenuItem>}
-              {c.status !== "draft" && c.party_phone && <DropdownMenuItem onSelect={() => shareOnWhatsApp(c.party_phone, `Hello ${c.party_contact || c.party_name}, please review and sign ${c.title} (${c.number}): ${shareUrl(c.share_token)}`)}><Send /> Share on WhatsApp</DropdownMenuItem>}
+              {c.status !== "draft" && c.party_phone && <DropdownMenuItem disabled={busy === "wa"} onSelect={() => void shareWhatsApp()}><Send /> Share on WhatsApp</DropdownMenuItem>}
               <DropdownMenuItem onSelect={() => setModal("lawyer")}><Scale /> Send to lawyer for review</DropdownMenuItem>
               {c.file_path && <DropdownMenuItem onSelect={() => void openFile(c.file_path)}><Paperclip /> Open uploaded contract</DropdownMenuItem>}
               {c.party_upload_path && <DropdownMenuItem onSelect={() => void openFile(c.party_upload_path)}><Paperclip /> Open signed copy</DropdownMenuItem>}

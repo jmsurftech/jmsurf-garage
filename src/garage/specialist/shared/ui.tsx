@@ -16,7 +16,7 @@ import { useLookup } from "@/apps/data";
 import { useTenantId } from "@/hooks/useTenantId";
 import { supabase } from "@/integrations/supabase/client";
 import { friendlyError } from "@/lib/friendlyError";
-import { sendShopMessage } from "@/lib/messaging";
+import { sendShopMessage, useMessagingSettings, whatsappPdf } from "@/lib/messaging";
 import { shareOnWhatsApp } from "@/lib/docSend";
 import type { StageDef } from "@/apps/types";
 import { ensureVehicle, num, useVehicles, vehicleLabel, type Rec } from "./db";
@@ -250,6 +250,14 @@ export function NumIn({ value, onChange, placeholder, className }: { value: any;
 /** A no-login link with copy, SMS and WhatsApp buttons. */
 export function ShareLink({ url, phone, text, label = "Link" }: { url: string; phone?: string | null; text: string; label?: string }) {
   const [to, setTo] = useState(phone || "");
+  const { data: messaging } = useMessagingSettings();
+  // WhatsApp: from the company's own number through JMSURF CHAT when it is linked; else WhatsApp opens on this device.
+  const whatsapp = async () => {
+    if (!whatsappPdf(messaging)) return shareOnWhatsApp(to || null, `${text} ${url}`);
+    if (!to.trim()) return toast.error("Enter the phone number");
+    const r = await sendShopMessage("whatsapp", to.trim(), `${text} ${url}`);
+    if (r && r.ok === false) toast.error(r.error || "WhatsApp not sent"); else toast.success(r?.channel === "sms" ? "Link sent by SMS" : "Link sent on WhatsApp");
+  };
   const sms = async () => {
     if (!to.trim()) return toast.error("Enter the phone number");
     const r = await sendShopMessage("sms", to.trim(), `${text} ${url}`);
@@ -265,7 +273,7 @@ export function ShareLink({ url, phone, text, label = "Link" }: { url: string; p
       <div className="flex flex-wrap gap-2">
         <input className="fi h-8 w-40 text-sm" placeholder="07XXXXXXXX" value={to} onChange={(e) => setTo(e.target.value)} />
         <button type="button" className={btn} onClick={() => void sms()}><MessageSquare className="h-4 w-4" /> SMS</button>
-        <button type="button" className={btn} onClick={() => shareOnWhatsApp(to || null, `${text} ${url}`)}><Share2 className="h-4 w-4" /> WhatsApp</button>
+        <button type="button" className={btn} onClick={() => void whatsapp()}><Share2 className="h-4 w-4" /> WhatsApp</button>
       </div>
     </div>
   );

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, Printer, Mail, MessageCircle, MessageSquare } from "lucide-react";
 import { openWhatsApp, openSms, looksLikePhone } from "@/lib/shareMessage";
-import { useMessagingSettings, smsReady, whatsappReady, sendShopMessage } from "@/lib/messaging";
+import { useMessagingSettings, smsReady, whatsappReady, whatsappPdf, sendShopMessage } from "@/lib/messaging";
+import { sendDocumentOnWhatsApp } from "@/lib/docSend";
 import { formatKES, formatDate, formatTime } from "@/lib/format";
 import { useBusinessSettings, useCustomers } from "@/hooks/useData";
 import { useTenant } from "@/hooks/useTenant";
@@ -288,7 +289,10 @@ export default function ReceiptModal({ receipt, onClose }: Props) {
       return;
     }
     setSendingVia(channel);
-    const r = await sendShopMessage(channel, to, channel === "sms" ? buildSmsText() : buildReceiptText(), receipt.id);
+    // JMSURF CHAT linked: the receipt goes as a PDF (the same as the printed one) with a short caption.
+    const r = channel === "whatsapp" && whatsappPdf(messaging)
+      ? await sendDocumentOnWhatsApp("receipt", receipt.id, to, buildSmsText()).catch((e: any) => ({ ok: false, error: e?.message, to }))
+      : await sendShopMessage(channel, to, channel === "sms" ? buildSmsText() : buildReceiptText(), receipt.id);
     setSendingVia("");
     if (r?.ok) toast({ title: channel === "sms" ? "Receipt sent by SMS" : "Receipt sent on WhatsApp", description: `To ${r.to}` });
     else if (!quiet || r?.error) toast({ title: channel === "sms" ? "SMS not sent" : "WhatsApp not sent", description: r?.error || "Try again", variant: "destructive" });

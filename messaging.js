@@ -7,6 +7,11 @@
 // POST /api/messages/admin     platform owner: { action: "test" | "balance", channel, to, keys? }
 // POST /api/messages/sms-overview  owner/manager: usage log, month totals, top-up history
 // POST /api/messages/jmsurf/*  owner/manager: balance, topup, topup-status, bulk
+// POST /api/messages/chat      owner/manager: JMSURF CHAT { action: link | status | inbox | unlink }
+//
+// WhatsApp can go through JMSURF CHAT (wa_mode "chat"): the company links its own number by QR code,
+// and /api/messages/send then also takes { pdf: { base64, filename } } to send a document.
+//
 //
 // Every message has an event (MESSAGE_EVENTS). The company chooses, per event,
 // whether it may go by SMS and/or WhatsApp (System → SMS → What uses SMS).
@@ -167,6 +172,80 @@ async function sendApiWap({ apiKey }, phone, text) {
     return { ok: false, error: friendly, status: res.status };
   }
   return { ok: true, id: data?.id || data?.messageId || null };
+}
+
+// --- JMSURF CHAT (built in, like JMSURF PAY) -------------------------------------
+// The company links its own WhatsApp number by scanning a QR code on the CHAT connect page. JMSURF holds one
+// partner key (env JMSURFCHAT_PARTNER_KEY); every company is a CHAT tenant "garage-<tenant id>". Invoices,
+// quotes, receipts, job updates and service orders can go as a PDF document with a short caption.
+
+const CHAT_API = (process.env.JMSURFCHAT_URL || "https://chatapp.jmsurf.co.ke").replace(/\/+$/, "") + "/api/v1";
+const chatKey = () => String(process.env.JMSURFCHAT_PARTNER_KEY || "").trim();
+export const chatRef = (tenantId) => `garage-${tenantId}`;
+
+async function chat(method, path, body, tenant) {
+  if (!chatKey()) return { status: 0, data: { error: { message: "JMSURF CHAT is being set up on JMSURF Garage. Try again later." } } };
+  try {
+    const res = await fetch(`${CHAT_API}${path}`, {
+      method, signal: AbortSignal.timeout(30000),
+      headers: { Authorization: `Bearer ${chatKey()}`, Accept: "application/json", "User-Agent": "JMSURF-GARAGE", ...(body ? { "Content-Type": "application/json" } : {}), ...(tenant ? { "X-Tenant-Id": tenant } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: res.status, data: await res.json().catch(() => ({})) };
+  } catch {
+    return { status: 0, data: { error: { message: "Could not reach JMSURF CHAT. Try again." } } };
+  }
+}
+const chatError = (r) => r?.data?.error?.message || (r?.status ? `JMSURF CHAT replied ${r.status}` : "Could not reach JMSURF CHAT");
+
+async function chatNumbers(tenantId) {
+  const r = await chat("GET", `/partner/tenants/${encodeURIComponent(chatRef(tenantId))}`);
+  if (r.status === 404) return null;
+  if (r.status !== 200) throw new Error(chatError(r));
+  return Array.isArray(r.data?.numbers) ? r.data.numbers : [];
+}
+const connectedNumber = (nums) => (nums || []).find((n) => n.status === "connected" && n.phone) || null;
+
+async function chatEnsureTenant(tenantId, email) {
+  const [t] = await rows(`tenants?id=eq.${encodeURIComponent(tenantId)}&select=business_name,contact_phone&limit=1`);
+  const body = { externalRef: chatRef(tenantId), name: String(t?.business_name || "JMSURF Garage company").slice(0, 120), country: "KE" };
+  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) body.email = email;
+  const phone = internationalDigits(t?.contact_phone);
+  if (phone) body.phone = `+${phone}`;
+  let r = await chat("POST", "/partner/tenants", body);
+  if (r.status === 400 && body.phone) { delete body.phone; r = await chat("POST", "/partner/tenants", body); }
+  if (r.status !== 200 && r.status !== 201) throw new Error(chatError(r));
+}
+
+async function saveMessaging(tenantId, patch) {
+  const updated = await db(`tenant_messaging?tenant_id=eq.${encodeURIComponent(tenantId)}`, { method: "PATCH", body: { ...patch, updated_at: new Date().toISOString() } });
+  if (!Array.isArray(updated) || !updated.length) await db("tenant_messaging", { method: "POST", body: { tenant_id: tenantId, ...patch } });
+}
+
+/** Reads the company's linked number from CHAT and keeps wa_chat_phone in step. */
+async function chatSync(tenantId) {
+  const n = connectedNumber(await chatNumbers(tenantId));
+  await saveMessaging(tenantId, { wa_chat_phone: n ? String(n.phone).replace(/\D/g, "") : null });
+  return n;
+}
+
+async function sendChat(tenantId, phone, text, pdf) {
+  const body = pdf
+    ? { to: `+${phone}`, type: "document", base64: pdf.base64, mime: "application/pdf", filename: pdf.filename, caption: text }
+    : { to: `+${phone}`, type: "text", text };
+  const r = await chat("POST", "/messages", body, chatRef(tenantId));
+  if (r.status === 202 || r.status === 200 || r.status === 201) return { ok: true, id: r.data?.id || null, pdf: !!pdf };
+  return { ok: false, error: chatError(r), status: r.status };
+}
+
+/** A PDF sent from the browser: { base64, filename }. Returns null when it is not a sane, small PDF. */
+function cleanPdf(p) {
+  if (!p || typeof p !== "object") return null;
+  const b64 = String(p.base64 || "").replace(/^data:application\/pdf[^,]*,/, "").trim();
+  if (!/^[A-Za-z0-9+/=\s]+$/.test(b64) || b64.length > 950_000) return null;
+  if (!Buffer.from(b64.slice(0, 12), "base64").toString("latin1").startsWith("%PDF")) return null;
+  const filename = (String(p.filename || "document.pdf").replace(/[^\w .-]/g, "").slice(0, 80) || "document.pdf").replace(/(\.pdf)?$/i, ".pdf");
+  return { base64: b64.replace(/\s/g, ""), filename };
 }
 
 // Other gateways a company can use with its own account (JMSURF SMS stays the default).
@@ -399,11 +478,18 @@ export async function jmsurfSmsKey(tenantId) {
 }
 
 async function shopRoute(tenantId, channel) {
-  // WhatsApp: the company's own WhatsApp Cloud API number first, APIWAP otherwise
-  // ("whatsapp-apiwap" asks for APIWAP only).
+  // WhatsApp: JMSURF CHAT when the company linked its number by QR code; else its own WhatsApp
+  // Cloud API number, APIWAP otherwise ("whatsapp-apiwap" asks for APIWAP only).
   const apiwapOnly = channel === "whatsapp-apiwap";
   if (apiwapOnly) channel = "whatsapp";
   else if (channel === "whatsapp") {
+    const [mc] = await rows(`tenant_messaging?tenant_id=eq.${encodeURIComponent(tenantId)}&select=wa_mode,wa_chat_phone&limit=1`);
+    if (mc?.wa_mode === "chat") {
+      if (mc.wa_chat_phone) return { via: "chat" };
+      const linkedCloud = await cloud().then((m) => m.waCloudConnected(tenantId)).catch(() => false);
+      if (linkedCloud) return { via: "cloud" };
+      return { error: "Link your WhatsApp first: System → SMS & WhatsApp → Link WhatsApp" };
+    }
     const connected = await cloud().then((m) => m.waCloudConnected(tenantId)).catch(() => false);
     if (connected) return { via: "cloud" };
   }
@@ -442,7 +528,7 @@ async function logSend({ tenantId, channel, to, text, ok, via, provider, detail,
   const base = {
     tenant_id: tenantId, channel, recipient: to, subject: String(text).slice(0, 160),
     status: ok ? "sent" : "failed", smtp_response: String(detail || "").slice(0, 500),
-    smtp_host: via === "jmsurfsms" ? "JMSURF SMS" : via === "builtin" ? "JMSURF SMS (credit)" : via === "cloud" ? "WhatsApp Cloud API" : `${channel === "sms" ? SMS_PROVIDERS[provider] || "SendBulkSMS" : "APIWAP"}${via === "platform" ? " (JMSURF)" : ""}`,
+    smtp_host: via === "jmsurfsms" ? "JMSURF SMS" : via === "builtin" ? "JMSURF SMS (credit)" : via === "cloud" ? "WhatsApp Cloud API" : via === "chat" ? "JMSURF CHAT" : `${channel === "sms" ? SMS_PROVIDERS[provider] || "SendBulkSMS" : "APIWAP"}${via === "platform" ? " (JMSURF)" : ""}`,
     from_email: sender || null, sent_by: userId || null,
   };
   const extra = {
@@ -465,7 +551,7 @@ async function logSend({ tenantId, channel, to, text, ok, via, provider, detail,
  * worked out from the text and the calling file. The company's "What uses SMS"
  * choices decide whether it goes out by SMS, WhatsApp or not at all.
  */
-export async function sendForShop({ tenantId, channel, to, text, userId, reference, event, vars }) {
+export async function sendForShop({ tenantId, channel, to, text, userId, reference, event, vars, pdf }) {
   const file = callerFile(new Error().stack);
   if (await isDemoTenant(tenantId)) return { ok: false, error: "Messages are not sent from the demo company" };
   const phone = internationalDigits(to);
@@ -493,10 +579,10 @@ export async function sendForShop({ tenantId, channel, to, text, userId, referen
       }
     }
   }
-  return sendOne({ tenantId, channel, phone, body, userId, reference, event: ev, route });
+  return sendOne({ tenantId, channel, phone, body, userId, reference, event: ev, route, pdf });
 }
 
-async function sendOne({ tenantId, channel, phone, body, userId, reference, event, route: known }) {
+async function sendOne({ tenantId, channel, phone, body, userId, reference, event, route: known, pdf }) {
   let route = known || await shopRoute(tenantId, channel);
   if (route.error) return { ok: false, error: route.error };
   // Automatic messages (reminders, job updates, links) always fit ONE SMS part.
@@ -545,10 +631,13 @@ async function sendOne({ tenantId, channel, phone, body, userId, reference, even
     }
     if (!result.ok && route.via === "platform") await rpc("refund_sms_units", { p_tenant: tenantId, p_units: parts }).catch(() => undefined);
     result.parts = parts;
+  } else if (route.via === "chat") {
+    // The PDF (invoice, receipt, service order) goes only through JMSURF CHAT; other WhatsApp accounts get the text.
+    result = await sendChat(tenantId, phone, body, pdf || null);
   } else {
     result = await sendApiWap(route, phone, body);
   }
-  await logSend({ tenantId, channel, to: `+${phone}`, text: body, ok: result.ok, via: route.via, provider: route.provider, detail: result.ok ? (result.id ? `id ${result.id}` : "accepted") + (result.sandbox ? " (test key: not delivered)" : "") : result.error, sender: route.senderId, userId, cost: result.ok ? result.cost : 0, parts: channel === "sms" ? result.parts : undefined, event });
+  await logSend({ tenantId, channel, to: `+${phone}`, text: (result.pdf ? "[PDF] " : "") + body, ok: result.ok, via: route.via, provider: route.provider, detail: result.ok ? (result.id ? `id ${result.id}` : "accepted") + (result.sandbox ? " (test key: not delivered)" : "") : result.error, sender: route.senderId, userId, cost: result.ok ? result.cost : 0, parts: channel === "sms" ? result.parts : undefined, event });
   return { ...result, via: route.via, to: `+${phone}`, channel, event };
 }
 
@@ -637,7 +726,9 @@ export async function handleMessagingRequest(req, res, pathname, body, sendJson)
     if (throttled(`send:${who.user.id}`, 2500)) return sendJson(res, 429, { ok: false, error: "Wait a moment before sending again" });
     const kind = String(body?.kind || "");
     const event = MESSAGE_EVENTS[kind] && !MESSAGE_EVENTS[kind].locked ? kind : "manual";
-    const result = await sendForShop({ tenantId: who.tenantId, channel, to: body?.to, text: body?.text, userId: who.user.id, reference: body?.reference, event });
+    const pdf = body?.pdf ? cleanPdf(body.pdf) : null;
+    if (body?.pdf && !pdf) return sendJson(res, 200, { ok: false, error: "The PDF is too large or not valid" });
+    const result = await sendForShop({ tenantId: who.tenantId, channel, to: body?.to, text: body?.text, userId: who.user.id, reference: body?.reference, event, pdf });
     return sendJson(res, 200, result);
   }
 
@@ -660,6 +751,54 @@ export async function handleMessagingRequest(req, res, pathname, body, sendJson)
   }
 
   if (!isManager) return sendJson(res, 403, { ok: false, error: "Only the shop owner or a manager can do this" });
+
+  // JMSURF CHAT: { action: "link" (returns the QR page url), "status", "inbox" (sign-in link), "unlink" }
+  if (pathname === "/api/messages/chat") {
+    const action = String(body?.action || "status");
+    try {
+      if (action === "status") {
+        const n = await chatSync(who.tenantId);
+        return sendJson(res, 200, { ok: true, linked: !!n, phone: n ? `+${String(n.phone).replace(/\D/g, "")}` : null });
+      }
+      if (throttled(`chat:${action}:${who.user.id}`, 3000)) return sendJson(res, 429, { ok: false, error: "Wait a moment and try again" });
+      if (action === "link") {
+        let back;
+        try { back = new URL(String(body?.returnUrl || "")); } catch { back = null; }
+        if (!back || back.protocol !== "https:") return sendJson(res, 200, { ok: false, error: "Open this from System → SMS & WhatsApp" });
+        await chatEnsureTenant(who.tenantId, who.user.email);
+        const nums = (await chatNumbers(who.tenantId)) || [];
+        let target = nums.find((n) => (n.mode || "linked") === "linked" && !["connected", "banned"].includes(n.status));
+        if (!target) {
+          const r = await chat("POST", `/partner/tenants/${encodeURIComponent(chatRef(who.tenantId))}/numbers`, { label: "Invoices and messages" });
+          if (r.status !== 201 && r.status !== 200) throw new Error(chatError(r));
+          target = r.data;
+        }
+        const r = await chat("POST", `/partner/tenants/${encodeURIComponent(chatRef(who.tenantId))}/connect-link`, { numberId: target.id, returnUrl: back.toString() });
+        if (r.status !== 201 || !r.data?.url) throw new Error(chatError(r));
+        await saveMessaging(who.tenantId, { wa_mode: "chat", updated_by: who.user.id });
+        return sendJson(res, 200, { ok: true, url: r.data.url });
+      }
+      if (action === "inbox") {
+        await chatEnsureTenant(who.tenantId, who.user.email);
+        const r = await chat("POST", `/partner/tenants/${encodeURIComponent(chatRef(who.tenantId))}/sso`, { email: who.user.email, name: who.profile?.display_name || "", role: "owner" });
+        if (r.status !== 201 || !r.data?.url) throw new Error(chatError(r));
+        return sendJson(res, 200, { ok: true, url: r.data.url });
+      }
+      if (action === "unlink") {
+        for (const n of (await chatNumbers(who.tenantId)) || []) {
+          if (["connected", "connecting", "qr"].includes(n.status)) {
+            const r = await chat("POST", `/numbers/${encodeURIComponent(n.id)}/logout`, {}, chatRef(who.tenantId));
+            if (r.status !== 200) throw new Error(chatError(r));
+          }
+        }
+        await chatSync(who.tenantId);
+        return sendJson(res, 200, { ok: true, linked: false });
+      }
+      return sendJson(res, 400, { ok: false, error: "Unknown action" });
+    } catch (e) {
+      return sendJson(res, 200, { ok: false, error: e?.message || "JMSURF CHAT is not reachable" });
+    }
+  }
 
   if (pathname === "/api/messages/test") {
     if (throttled(`test:${who.user.id}`, 5000)) return sendJson(res, 429, { ok: false, error: "Wait a few seconds before another test" });
