@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PUBLIC_MODULES } from "@/lib/modules";
+import { JMSURF_SOCIALS } from "@/lib/jmsurfSocials";
 import { DEFAULT_CATALOGUE, bundleListPrice, modulesForKinds, priceBox } from "@/lib/garagePlans";
 import { buildSeoPages, COMPANY_SOCIALS, HOME, HOME_HEADINGS, llmsTxt, sitemapXml, textOf } from "./pages";
 import { CONTENT_PAGES, FAQ_ALL } from "./content";
@@ -27,6 +28,12 @@ describe("website snapshots", () => {
     expect(p.body).toContain("More from JMSURF");
     expect(p.body).toContain("Powered by");
     expect(p.body).toContain("ODPC");
+    // Company social profiles: in sameAs and as links in the crawler HTML (header + footer).
+    for (const s of JMSURF_SOCIALS) {
+      expect(COMPANY_SOCIALS).toContain(s.url);
+      expect(p.body.split(`href="${s.url}"`).length - 1, s.url).toBe(2);
+    }
+    expect(p.body).toContain('rel="noopener me"');
   });
 
   it("home page names the product and has real text", () => {

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { DashLogo } from "@/components/brand/DashLogo";
+import { SocialIcons, SocialTopBar } from "@/components/site/SocialIcons";
 import { APP_ORIGIN } from "@/lib/host";
 import { CONTACT } from "@/lib/siteFacts";
 
@@ -7,6 +8,7 @@ import { CONTACT } from "@/lib/siteFacts";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-black/5 bg-white/90 backdrop-blur-xl">
+      <SocialTopBar fixedLight />
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link to="/" aria-label="JMSURF Garage home"><DashLogo /></Link>
         <nav className="ml-auto flex items-center gap-2">
@@ -24,6 +26,7 @@ export function SiteFooter() {
     <footer className="border-t border-black/5 bg-[#0a0b0d] py-10 text-sm text-white/60">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
         <DashLogo tone="light" />
+        <SocialIcons className="flex-wrap justify-center [&_a:hover]:bg-white/10 [&_a:hover]:text-white [&_a]:text-white/60" />
         <nav className="flex flex-wrap gap-5">
           <Link to="/" className="hover:text-white">Home</Link>
           <Link to="/terms" className="hover:text-white">Terms</Link>

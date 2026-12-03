@@ -18,6 +18,7 @@ import { UPDATED, privacySections, termsSections, type Section } from "@/pages/l
 import { HOME, HOME_HEADINGS } from "./homeContent";
 import { CONTENT_LABELS, CONTENT_PAGES, FOOTER_GUIDES, CONTENT_PUBLISHED, PLAN_TABLE_HEADING, contentCrumbs, planTable, waLink, type Block, type ContentPage, type Table } from "./content";
 import { PHOTOS, photoSrc } from "@/lib/photos";
+import { JMSURF_SOCIAL_URLS, socialsHtml } from "@/lib/jmsurfSocials";
 import {
   HOME_META, LOGIN_META, OG_IMAGE, PRICING_META, PRIVACY_META, REGISTER_META, SOLUTIONS_META, TERMS_META,
   canonicalUrl, suiteMeta, type PageMeta,
@@ -56,12 +57,7 @@ const SITE_ID = `${SITE_ORIGIN}/#website`;
 const APP_ID = `${SITE_ORIGIN}/#software`;
 
 /** The company's social pages, as linked on jmsurf.co.ke. */
-export const COMPANY_SOCIALS = [
-  "https://www.facebook.com/jmsurftechnologies",
-  "https://www.instagram.com/jmsurftechnologies/",
-  "https://www.linkedin.com/company/jmsurf-technologies",
-  "https://www.tiktok.com/@jmsurftechnologies",
-];
+export const COMPANY_SOCIALS = JMSURF_SOCIAL_URLS;
 
 const organization = {
   "@type": "Organization",
@@ -139,7 +135,9 @@ const faqPage = (qs: [string, string][]) => ({
 const linkCls = "font-semibold text-primary hover:underline";
 
 function header(): string {
-  return `<header class="border-b border-border bg-background"><div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-4 sm:px-6">`
+  return `<header class="border-b border-border bg-background">`
+    + `<div class="border-b border-border"><div class="mx-auto flex max-w-7xl items-center justify-end gap-2 px-4 sm:justify-between sm:px-6"><p class="hidden text-xs font-semibold uppercase text-muted-foreground sm:block">Follow JMSURF Technologies</p>${socialsHtml("flex items-center gap-1 text-muted-foreground")}</div></div>`
+    + `<div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-4 sm:px-6">`
     + `<a href="/" class="font-display text-lg font-extrabold tracking-tight text-foreground">JMSURF Garage</a>`
     + `<nav aria-label="Main" class="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold text-muted-foreground">`
     + `<a href="/for">Who it's for</a><a href="/solutions">Modules</a><a href="/pricing">Pricing</a><a href="/guides">Guides</a><a href="/faq">Questions</a>`
@@ -155,6 +153,7 @@ function footer(): string {
   ];
   return `<footer class="border-t border-border bg-card px-4 py-12 text-sm text-muted-foreground sm:px-6"><div class="mx-auto max-w-7xl">`
     + `<p class="font-display font-bold text-foreground">JMSURF Garage</p><p class="mt-2 max-w-xs">Garage management software for Kenya, from the roadside fundi to the dealer.</p>`
+    + `<div class="mt-4"><p class="font-display font-bold text-foreground">Follow JMSURF Technologies</p>${socialsHtml("mt-2 flex flex-wrap items-center gap-1")}</div>`
     + `<div class="mt-8 grid gap-8 sm:grid-cols-4">`
     + cols.map(([t, links]) => `<div><p class="font-display font-bold text-foreground">${esc(t)}</p><ul class="mt-3 space-y-2">${links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}</ul></div>`).join("")
     + `</div>${familyHtml()}`

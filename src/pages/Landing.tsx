@@ -27,6 +27,7 @@ import { HOME, HOME_HEADINGS } from "@/seo/homeContent";
 import { HOME_META, canonicalUrl } from "@/seo/meta";
 import { FOOTER_GUIDES } from "@/seo/content";
 import { cn } from "@/lib/utils";
+import { SocialIcons, SocialTopBar } from "@/components/site/SocialIcons";
 
 /* ------------------------------------------------------------------ bits */
 
@@ -108,6 +109,7 @@ export function Nav() {
   const links: [string, string][] = [["/for", "Who it's for"], ["/solutions", "Modules"], ["/pricing", "Pricing"], ["/guides", "Guides"], ["/faq", "Questions"]];
   return (
     <header className={cn("fixed inset-x-0 top-0 z-50 transition-all", scrolled || open ? "border-b border-border bg-background/90 shadow-sm backdrop-blur-xl" : "bg-transparent")}>
+      <SocialTopBar />
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 xl:gap-6">
         <Link to="/" aria-label="JMSURF Garage home"><DashLogo tone={darkMode ? "light" : "dark"} /></Link>
         <nav className="hidden flex-1 items-center justify-center gap-0 lg:flex xl:gap-1">
@@ -460,6 +462,7 @@ export function Footer({ phone, email }: { phone: string; email: string }) {
               {email && <a href={`mailto:${email}`} className="flex items-center gap-2 hover:text-foreground"><Mail className="h-4 w-4 shrink-0" />{email}</a>}
               <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{CONTACT.address}</p>
             </div>
+            <SocialIcons size="md" className="-ml-2 mt-4 flex-wrap" />
           </div>
           {cols.map(([t, links]) => (
             <div key={t}>
