@@ -16,7 +16,7 @@ const ALLOWED: Record<string, string> = {
 };
 
 const dir = join(process.cwd(), "supabase", "migrations");
-const STAFF_ROLE = /has_role\([^)]*'(manager|cashier|stock_manager|sales_person|finance|customer_service|rider|packaging)'/;
+const STAFF_ROLE = /has_role\((?:[^()]|\([^()]*\))*'(manager|cashier|stock_manager|sales_person|finance|customer_service|rider|packaging)'/;
 const OWNER_ONLY = /owner_user_id\s*=\s*auth\.uid\(\)/;
 
 function functionsIn(sql: string): { name: string; body: string }[] {
