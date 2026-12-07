@@ -563,14 +563,19 @@ function RecordSheet({ app, def, kind, record, preset, onClose, onOpenOther }: {
   );
 }
 
+const BUTTON_FIELDS = new Set(["lines", "signature", "multiselect", "rating", "customer", "supplier", "employee", "product", "user", "record"]);
+
 function FieldRow({ app, field, value, onChange }: { app: string; field: FieldDef; value: any; onChange: (v: any) => void }) {
   const wide = !field.half || ["lines", "textarea", "signature", "multiselect"].includes(field.type);
+  // Fields made of several buttons (pickers, lines, stars, signature) are not wrapped in a <label>: a label passes a
+  // tap on its text or empty space to its first button (POS 12-07: it undid a pick; here it wiped signatures).
+  const Wrap = BUTTON_FIELDS.has(field.type) ? "div" : "label";
   return (
-    <label className={cn("block space-y-1.5", wide && "sm:col-span-2")} onClick={(e) => { if (["lines", "signature", "multiselect", "rating"].includes(field.type)) e.preventDefault(); }}>
+    <Wrap className={cn("block space-y-1.5", wide && "sm:col-span-2")}>
       <span className="text-sm font-medium">{field.label}{field.required && <span className="text-destructive">*</span>}</span>
       <FieldInput app={app} field={field} value={value} onChange={onChange} />
       {field.help && <span className="block text-xs text-muted-foreground">{field.help}</span>}
-    </label>
+    </Wrap>
   );
 }
 

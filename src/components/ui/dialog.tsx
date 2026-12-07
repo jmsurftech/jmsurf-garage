@@ -57,7 +57,8 @@ const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 DialogHeader.displayName = "DialogHeader";
 
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
+  // Pinned to the bottom while a long dialog body scrolls, so its buttons stay in view on short screens.
+  <div className={cn("sticky bottom-0 z-10 flex flex-col-reverse gap-2 bg-card pt-3 shadow-[0_24px_0_0_hsl(var(--card))] sm:flex-row sm:justify-end sm:gap-0 sm:space-x-2", className)} {...props} />
 );
 DialogFooter.displayName = "DialogFooter";
 

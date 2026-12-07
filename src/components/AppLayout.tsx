@@ -41,6 +41,7 @@ import PhoneDock, { PhoneButton } from "@/components/PhoneDock";
 import { useNavLayout } from "@/hooks/useNavLayout";
 import { DualSidebar, TopMenu, BottomDock, type AltNavProps } from "@/components/AltNav";
 import { SystemNav, isSystemPath } from "@/pages/settings/SystemShell";
+import InstallAppButton from "@/components/InstallAppButton";
 
 /**
  * Pages that belong to a paid suite outside /apps (the /apps pages check this themselves).
@@ -539,6 +540,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+          {/* "Install app": one tap where the browser allows it (Chrome, Edge, Samsung), else the steps. */}
+          {!collapsed && <InstallAppButton className="group ws-nav-row" />}
           <div className="ws-side-foot">
             <button
               onClick={() => setCollapsed(!collapsed)}

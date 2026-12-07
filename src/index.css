@@ -614,6 +614,8 @@ table[data-fit="cards"].dt-items > tbody > tr > td:nth-child(2)::before { displa
 .notch-badge{position:absolute;top:-3px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font:700 10px/17px inherit;text-align:center;box-shadow:0 0 0 2px hsl(var(--card))}
 @media (min-width:768px){.notch-nav.md-hide{display:none}}
 @media (min-width:1024px){.notch-nav.lg-hide{display:none}}
+/* The till's cart drawer is open on a phone: the bar would cover its last row of buttons (POS 12-07). */
+.pos-cart-open .notch-nav{display:none!important}
 
 /* Soft look (same family as the ISP workspace and the sign-in): cards and secondary buttons are raised, fields and
    tab tracks pressed in, buttons are pills. Depth only: colours, sizes and positions stay as they are, so a

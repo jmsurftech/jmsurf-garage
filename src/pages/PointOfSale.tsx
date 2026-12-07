@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
+import { setTillBusy } from "@/lib/staleBuildReload";
 import { Orb } from "@/components/Orb";
 import OnlinePayModal from "@/components/OnlinePayModal";
 import { useShopGateways } from "@/lib/gateways";
@@ -118,6 +119,12 @@ async function readFunctionError(error: any) {
 export default function PointOfSale() {
   const [search, setSearch] = useState("");
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
+  // Phones: the open cart drawer covers the screen; the bottom tab bar would hide its last row of buttons
+  // (seen on a POS terminal 12-07). Hide the bar meanwhile (index.css .pos-cart-open).
+  useEffect(() => {
+    document.body.classList.toggle("pos-cart-open", mobileCartOpen);
+    return () => document.body.classList.remove("pos-cart-open");
+  }, [mobileCartOpen]);
   const [previewProduct, setPreviewProduct] = useState<{ name: string; image_url: string | null } | null>(null);
   const [category, setCategory] = useState("All");
   const [posPage, setPosPage] = useState(1);
@@ -185,6 +192,10 @@ export default function PointOfSale() {
   const [showCreditNote, setShowCreditNote] = useState(false);
   const [showCashRegister, setShowCashRegister] = useState(false);
   const [showSplitPayment, setShowSplitPayment] = useState(false);
+  // A sale in progress (cart, M-Pesa prompt, card, split or online payment): a new release waits until it is done.
+  const saleInProgress = cart.length > 0 || !!pendingMpesa || mpesaLoading || paystackLoading || showSplitPayment || !!onlinePay || pdqOpen;
+  useEffect(() => { setTillBusy(saleInProgress); }, [saleInProgress]);
+  useEffect(() => () => setTillBusy(false), []);
   const [showEndOfDay, setShowEndOfDay] = useState(false);
   const [pendingConfirm, setPendingConfirm] = useState<null | { method: string; loyaltyOverride?: number }>(null);
   const [cartDiscount, setCartDiscount] = useState(0);
@@ -2091,10 +2102,12 @@ export default function PointOfSale() {
       </div>
 
       <div className={cn(
-        "shrink-0 flex-col bg-card border border-border overflow-hidden shadow-sm",
+        // Scrolls as a whole on short screens (POS terminals, small phones, landscape): the item list shrinks first,
+        // then the panel scrolls, so the payment and Split buttons are never cut off (POS 12-07).
+        "shrink-0 flex-col bg-card border border-border overflow-x-hidden overflow-y-auto overscroll-contain shadow-sm",
         "hidden md:flex md:h-full md:rounded-2xl",
         mobileCartOpen
-          ? "!flex fixed top-0 right-0 bottom-0 z-50 w-[92vw] max-w-md !max-h-none rounded-l-2xl shadow-2xl translate-x-0 transition-transform duration-300"
+          ? "!flex fixed top-0 right-0 bottom-0 z-50 w-[92vw] max-w-md !max-h-none rounded-l-2xl pb-[env(safe-area-inset-bottom)] shadow-2xl translate-x-0 transition-transform duration-300"
           : "md:translate-x-0",
         cartWidthClass,
         cartHeightClass
@@ -2199,7 +2212,7 @@ export default function PointOfSale() {
           </div>
         )}
 
-        <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-1.5">
+        <div className="flex-1 min-h-[88px] overflow-y-auto px-3 py-2 space-y-1.5">
           {cart.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground gap-2 py-8">
               <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center"><ShoppingCart className="w-6 h-6" /></div>

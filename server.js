@@ -1948,7 +1948,8 @@ createServer(async (req, res) => {
     // releases: never kept by Cloudflare or the browser. Cloudflare otherwise
     // turned "no-cache" on .js into max-age=14400 and visitors stayed on the
     // old release for hours.
-    const alwaysFresh = ext === ".html" || (!hashedAsset && (ext === ".js" || ext === ".mjs" || ext === ".css"));
+    // /build.json (release id that open tabs poll, lib/staleBuildReload) is never kept either.
+    const alwaysFresh = ext === ".html" || (!hashedAsset && (ext === ".js" || ext === ".mjs" || ext === ".css" || /[\\/]build\.json$/.test(targetPath)));
 
     res.writeHead(200, {
       ...(robotsTag ? { "X-Robots-Tag": robotsTag } : {}),

@@ -254,7 +254,8 @@ export function brandHtml(html, b, host, { stampSlug, base = "" }) {
 export function serveBrandAsset(fullPath, b, host, res, base = "") {
   const pathname = base && fullPath.startsWith(`${base}/`) ? fullPath.slice(base.length) : fullPath;
   const send = (type, body) => {
-    res.writeHead(200, { "Content-Type": type, "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" });
+    // The install manifest is always re-checked (like /manifest.webmanifest), so "Install app" sees changes at once.
+    res.writeHead(200, { "Content-Type": type, "Cache-Control": /manifest/.test(type) ? "no-cache" : "public, max-age=3600", "X-Content-Type-Options": "nosniff" });
     res.end(body);
     return true;
   };

@@ -2,6 +2,17 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { VitePWA } from "vite-plugin-pwa";
+import fs from "fs";
+
+// Where the build is written (set once the config is resolved), so the service worker list can read index.html.
+let outDir = path.resolve(__dirname, "dist");
+/** The files index.html loads directly: the app's start-up code and styles. */
+function startFiles(): Set<string> {
+  try {
+    const html = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
+    return new Set([...html.matchAll(/(?:src|href)="\/?(assets\/[^"]+)"/g)].map((m) => m[1]));
+  } catch { return new Set(); }
+}
 
 // One id per build: baked into the app and written to /build.json, so open tabs can tell a new release is live
 // (lib/staleBuildReload). Not the entry script: Cloudflare keeps /assets/* for a year, so it keeps answering.
@@ -33,6 +44,7 @@ export default defineConfig(({ mode }) => ({
     ),
   },
   plugins: [
+    { name: "remember-out-dir", configResolved(c: { root: string; build: { outDir: string } }) { outDir = path.resolve(c.root, c.build.outDir); } },
     react(),
     {
       name: "garage-build-id",
@@ -54,6 +66,20 @@ export default defineConfig(({ mode }) => ({
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,woff,ttf}"],
+        // Stored at install: only what the app needs to start (the page, its start-up code and styles, fonts and
+        // icons). Storing every screen's file made the first offline download take minutes on mobile data, and
+        // phones could not "Install app" until it finished (POS 12-07). Every other file is kept the first time
+        // it is used (app-files below).
+        manifestTransforms: [async (entries) => {
+          const start = startFiles();
+          const keep = (url: string) => {
+            const u = url.replace(/^\//, "");
+            if (u === "index.html" || start.has(u)) return true;
+            if (/\.(woff2?|ttf)$/.test(u)) return true;
+            return !u.startsWith("assets/") && !u.startsWith("photos/") && /\.(ico|png|svg)$/.test(u);
+          };
+          return { manifest: entries.filter((e) => keep(e.url)), warnings: [] };
+        }],
         // No navigateFallback: the page itself always comes from the network when online. A precached
         // index.html saved while a release was rolling out pointed at the previous build and kept
         // visitors on it until the next release. Offline, the saved shell below is used instead.
@@ -61,12 +87,23 @@ export default defineConfig(({ mode }) => ({
         navigateFallback: null,
         runtimeCaching: [
           {
+            // Every other app file, kept the first time it is used. Names change with each release, so a kept file
+            // never goes stale; old ones age out.
+            urlPattern: ({ url, request, sameOrigin }) => request.method === "GET" && sameOrigin && url.pathname.startsWith("/assets/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "app-files",
+              expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/api/"),
             handler: "NetworkFirst",
             options: {
               cacheName: "pages-cache",
-              // Long enough for a server that is just starting after a release; the saved page is for offline.
-              networkTimeoutSeconds: 20,
+              // Long enough for a slow mobile line; the saved page is only for when there is no network (POS 12-07: 15 s).
+              networkTimeoutSeconds: 15,
               cacheableResponse: { statuses: [200] },
               precacheFallback: { fallbackURL: "index.html" },
               expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 7 },

@@ -70,3 +70,18 @@
     else apply();
   } catch (_) { /* storage blocked: the app sets the name a moment later */ }
 })();
+
+// "Install app": the browser offers installation once, often before the app's own code has finished
+// downloading. Catch the offer here (this file runs first) and keep it for the Install app button,
+// which used to miss it and could then only show the manual steps (same as JMSURF POS 12-07).
+(function () {
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    window.__installPrompt = e;
+    try { window.dispatchEvent(new Event("jmsurf:install-available")); } catch (_) {}
+  });
+  window.addEventListener("appinstalled", function () {
+    window.__installPrompt = null;
+    try { window.dispatchEvent(new Event("jmsurf:install-available")); } catch (_) {}
+  });
+})();
