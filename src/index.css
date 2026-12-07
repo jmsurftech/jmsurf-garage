@@ -616,6 +616,9 @@ table[data-fit="cards"].dt-items > tbody > tr > td:nth-child(2)::before { displa
 @media (min-width:1024px){.notch-nav.lg-hide{display:none}}
 /* The till's cart drawer is open on a phone: the bar would cover its last row of buttons (POS 12-07). */
 .pos-cart-open .notch-nav{display:none!important}
+/* ...and the offline pill moves onto the drawer's title instead of over its pay buttons. */
+.pos-cart-open .offline-pill{top:calc(.5rem + env(safe-area-inset-top));bottom:auto;left:.5rem;right:auto;max-width:55vw}
+.pos-cart-open .offline-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Soft look (same family as the ISP workspace and the sign-in): cards and secondary buttons are raised, fields and
    tab tracks pressed in, buttons are pills. Depth only: colours, sizes and positions stay as they are, so a

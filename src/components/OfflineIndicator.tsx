@@ -3,6 +3,7 @@ import { WifiOff, RefreshCw, CloudOff, AlertTriangle, X, RotateCcw, Trash2, Chec
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { onOutboxStatus, outboxItems, drainOutbox, retryOutbox, discardOutbox, type OutboxItem } from "@/lib/offlineOutbox";
 import { cn } from "@/lib/utils";
+import { useLocation } from "react-router-dom";
 
 /**
  * Connection status for the whole system: offline, changes waiting to be sent (till sales and everything
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
  */
 export default function OfflineIndicator() {
   const pos = useOfflineSync();
+  const onTill = /^(\/[^/]+)?\/pos\/?$/.test(useLocation().pathname);
   const [box, setBox] = useState({ pending: 0, failed: 0, syncing: false, online: true, held: false });
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<OutboxItem[]>([]);
@@ -30,7 +32,9 @@ export default function OfflineIndicator() {
   const tone = !online ? "bg-foreground/90 text-background" : box.failed ? "bg-destructive text-white" : justSynced && !waiting ? "bg-success text-white" : "bg-amber-500 text-white";
   return (
     <>
-      <div className={cn("fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-50 flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium shadow-lg md:bottom-4 md:right-4", tone)} role="status">
+      {/* On the till the pill sits bottom-left (the pay buttons are bottom-right), and over the cart drawer's title
+          while it is open on a phone (index.css .pos-cart-open .offline-pill), so it never covers a button. */}
+      <div className={cn("offline-pill fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-50 flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium shadow-lg md:bottom-4 md:right-4", onTill && "md:left-4 md:right-auto", tone)} role="status">
         {!online ? <><WifiOff className="h-4 w-4" /><span>Offline · work carries on{waiting ? ` · ${waiting} change${waiting === 1 ? "" : "s"} saved on this device` : ""}</span></>
           : box.held && box.pending ? <><AlertTriangle className="h-4 w-4" /><span>{box.pending} change{box.pending === 1 ? "" : "s"} waiting · another tab switched company; press Continue here to send them</span></>
           : syncing ? <><RefreshCw className="h-4 w-4 animate-spin" /><span>Sending {waiting} change{waiting === 1 ? "" : "s"}…</span></>
