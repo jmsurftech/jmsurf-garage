@@ -6,7 +6,7 @@ import { OrbSpinner } from "@/components/orbs";
 import { Panel, Pill, Field, btnPrimaryCls } from "@/components/kit";
 
 type Linked = { destination_type?: string; business_number?: string; account_number?: string; account_name?: string; linked?: boolean } | null;
-type Info = { provider: string; jmsurf: Linked; payhero: Linked };
+type Info = { provider: string; jmsurf: Linked };
 
 async function call(path: string, body?: Record<string, unknown>) {
   const { data: { session } } = await supabase.auth.getSession();
@@ -22,10 +22,11 @@ async function call(path: string, body?: Record<string, unknown>) {
 
 /**
  * Where the platform's own fees (packages, domains, upgrades) settle when
- * JMSURF PAY or PayHero collects them. Saving links the account with
- * the provider and makes that gateway the active collector.
+ * JMSURF PAY collects them. Saving links the account with JMSURF PAY and
+ * makes it the active collector.
  */
-export default function PlatformSettlement({ provider, onLinked }: { provider: "jmsurf" | "payhero"; onLinked?: () => void }) {
+export default function PlatformSettlement({ onLinked }: { onLinked?: () => void }) {
+  const provider = "jmsurf" as const;
   const { toast } = useToast();
   const [info, setInfo] = useState<Info | null>(null);
   const [type, setType] = useState<"till" | "paybill" | "bank">("paybill");
@@ -52,7 +53,7 @@ export default function PlatformSettlement({ provider, onLinked }: { provider: "
       await call("/api/payments/platform/register", {
         provider, destination_type: type, business_number: businessNumber, account_number: accountNumber, account_name: accountName,
       });
-      toast({ title: "Settlement account linked", description: `${provider === "jmsurf" ? "JMSURF Pay" : "PayHero"} now collects package fees.` });
+      toast({ title: "Settlement account linked", description: "JMSURF Pay now collects package fees." });
       await load();
       onLinked?.();
     } catch (e: any) {
@@ -66,7 +67,7 @@ export default function PlatformSettlement({ provider, onLinked }: { provider: "
 
   return (
     <Panel
-      title={provider === "jmsurf" ? "JMSURF Pay settlement" : "PayHero settlement"}
+      title="JMSURF Pay settlement"
       description="Package, domain and upgrade fees settle here."
       icon={Link2}
       actions={isActive ? <Pill tone="success"><Check className="h-3 w-3" /> In use</Pill> : undefined}

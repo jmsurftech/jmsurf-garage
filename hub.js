@@ -446,7 +446,7 @@ async function sweepStale() {
     const waiting = await one(`gateway_payments?target_id=eq.${t.id}&status=eq.pending&select=id&limit=1`);
     if (!waiting) await closeSale(t.id, "cancelled", "Online payment not completed");
   }
-  // Package payments (M-Pesa, JMSURF, PayHero, Paystack, Daraja).
+  // Package payments (M-Pesa, JMSURF, Paystack, Daraja).
   const subs = await db(`subscription_payments?status=eq.pending&created_at=lt.${ago(60 * MIN)}&select=id,metadata,gateway&limit=100`);
   for (const p of subs || []) {
     if (PROVIDERS[p.gateway]) continue; // extra gateways close through gateway_payments above
@@ -462,14 +462,9 @@ async function closeSale(id, status, message) {
     method: "PATCH", prefer: "return=representation", body: { status, mpesa_error_message: message },
   });
   if (!done?.length) return;
-  await Promise.all([
-    db(`sendmoney_payments?pos_transaction_id=eq.${id}&status=in.(initiating,pending)`, {
-      method: "PATCH", body: { status: status === "cancelled" ? "cancelled" : "failed", checked_at: new Date().toISOString() },
-    }).catch(() => {}),
-    db(`payhero_transactions?pos_transaction_id=eq.${id}&status=in.(initiating,pending)`, {
-      method: "PATCH", body: { status: "failed", result_desc: message },
-    }).catch(() => {}),
-  ]);
+  await db(`sendmoney_payments?pos_transaction_id=eq.${id}&status=in.(initiating,pending)`, {
+    method: "PATCH", body: { status: status === "cancelled" ? "cancelled" : "failed", checked_at: new Date().toISOString() },
+  }).catch(() => {});
   console.log("[hub] closed stale sale", id, status);
 }
 

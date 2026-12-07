@@ -56,13 +56,12 @@ export const linesTotal = (lines) => Math.round(lines.reduce((a, l) => a + Numbe
 // self-hosted Edge Runtime is not refreshed by a normal Coolify deploy.
 // Everything here ships with the app image, so a git push is enough.
 //
-//   Customer payments (POS)  -> PayHero, using the platform API credentials.
-//                               Money lands on the shop's own Till/Paybill.
+//   Customer payments (POS)  -> JMSURF PAY (sendmoney.js). The prompt shows
+//                               JMSURF TECHNOLOGIES; the money goes straight to
+//                               the shop's own Till, Paybill or bank.
 //   Subscription payments    -> Safaricom Daraja, using the platform keys.
 //                               Money lands on the JMSURF Paybill.
 // ---------------------------------------------------------------------------
-
-const PAYHERO_BASE = "https://backend.payhero.co.ke/api/v2";
 
 const SUPABASE_URL = (
   process.env.SUPABASE_URL ||
@@ -172,13 +171,6 @@ async function isSuperAdmin(_token, userId) {
   return isPlatformAdmin(userId);
 }
 
-/** True for shop admins, managers and the platform owner. */
-async function canManagePayouts(ctx) {
-  const rows = await db(`user_roles?user_id=eq.${encodeURIComponent(ctx.user.id)}&select=role`, { token: ctx.token });
-  const roles = Array.isArray(rows.data) ? rows.data.map((r) => str(r.role)) : [];
-  return roles.some((role) => ["admin", "manager", "super_admin"].includes(role));
-}
-
 // ------------------------------------------------------------- saved settings
 
 let settingsCache = { value: null, at: 0 };
@@ -193,27 +185,6 @@ async function paymentSettings() {
 
 function invalidateSettingsCache() {
   settingsCache = { value: null, at: 0 };
-}
-
-/**
- * Platform PayHero credentials: saved settings first, then container env.
- * Credentials are never stored in the source code.
- */
-async function payheroCredentials() {
-  const saved = (await paymentSettings())?.payhero || {};
-  const username = pick(saved.api_username, process.env.PAYHERO_API_USERNAME);
-  const password = pick(saved.api_password, process.env.PAYHERO_API_PASSWORD);
-  const accountId = pick(saved.account_id, process.env.PAYHERO_ACCOUNT_ID);
-  const rawToken = pick(saved.basic_auth_token, process.env.PAYHERO_BASIC_AUTH_TOKEN);
-
-  let authHeader = "";
-  if (username && password) {
-    authHeader = "Basic " + Buffer.from(`${username}:${password}`).toString("base64");
-  } else if (rawToken) {
-    authHeader = rawToken.toLowerCase().startsWith("basic ") ? rawToken : `Basic ${rawToken}`;
-  }
-
-  return { username, password, accountId, authHeader, configured: Boolean(authHeader) };
 }
 
 // JMSURF Technologies Paybill — subscription and renewal money lands here.
@@ -272,10 +243,6 @@ function validPhone(phone) {
   return /^254(7|1)\d{8}$/.test(phone);
 }
 
-function labelSafe(value) {
-  return str(value).replace(/[^A-Za-z0-9 \-_.]/g, "").trim().slice(0, 20);
-}
-
 function callbackUrl(pathname, params = {}) {
   const search = new URLSearchParams(params);
   if (CALLBACK_TOKEN) search.set("token", CALLBACK_TOKEN);
@@ -309,179 +276,9 @@ async function resolveTenant(ctx, { tenantId, tenantSlug }) {
   return { tenant };
 }
 
-// --------------------------------------------------- PayHero channel handling
-
-/** Finds an existing active PayHero channel for a number, so we never duplicate. */
-async function findPayheroChannel(creds, { channelType, shortCode, accountNumber }) {
-  for (let page = 1; page <= 10; page++) {
-    let response;
-    try {
-      response = await fetch(`${PAYHERO_BASE}/payment_channels?page=${page}`, {
-        headers: { Authorization: creds.authHeader, "Content-Type": "application/json" },
-      });
-    } catch {
-      return null;
-    }
-    if (!response.ok) return null;
-    const payload = await response.json().catch(() => ({}));
-    const rows = Array.isArray(payload)
-      ? payload
-      : payload?.payment_channels || payload?.data || [];
-    if (!Array.isArray(rows) || rows.length === 0) return null;
-    const match = rows.find(
-      (c) =>
-        str(c?.short_code) === str(shortCode) &&
-        str(c?.channel_type).toLowerCase() === channelType &&
-        c?.is_active !== false &&
-        (!accountNumber || str(c?.account_number) === str(accountNumber)),
-    );
-    if (match) return match;
-    if (!payload?.pagination?.next_page) return null;
-  }
-  return null;
-}
-
-/** Creates (or reuses) the PayHero channel and stores it against the shop. */
-async function ensurePayheroChannel(ctx, creds, tenant, { channelType, shortCode, accountNumber, description }) {
-  if (!creds.configured) {
-    return { error: "Card and M-Pesa collection is not set up on the platform yet. Contact support." };
-  }
-  if (!creds.accountId) {
-    return { error: "The platform payment account number is missing. Add it in Admin, Settings, Payment Gateways." };
-  }
-
-  let channel = await findPayheroChannel(creds, { channelType, shortCode, accountNumber });
-
-  if (!channel) {
-    const body = {
-      channel_type: channelType,
-      account_id: Number(creds.accountId),
-      short_code: str(shortCode),
-      description: description || `${tenant.business_name || tenant.slug} - ${channelType}`,
-    };
-    if (accountNumber) body.account_number = str(accountNumber);
-
-    const response = await fetch(`${PAYHERO_BASE}/payment_channels`, {
-      method: "POST",
-      headers: { Authorization: creds.authHeader, "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      return {
-        error:
-          payload?.error_message ||
-          payload?.message ||
-          payload?.error ||
-          "The payment network did not accept this number.",
-        details: payload,
-      };
-    }
-    channel = payload;
-  }
-
-  const payheroChannelId = str(channel?.id ?? channel?.channel_id ?? channel?.data?.id);
-  if (!payheroChannelId) {
-    return { error: "The payment network did not return a channel number.", details: channel };
-  }
-
-  // Keep exactly one default channel per shop.
-  await db(`tenant_payout_channels?tenant_id=eq.${encodeURIComponent(tenant.id)}`, {
-    method: "PATCH",
-    body: { is_default: false },
-    token: ctx.token,
-  });
-
-  const existingRow = await dbRow(
-    `tenant_payout_channels?tenant_id=eq.${encodeURIComponent(tenant.id)}` +
-      `&payhero_channel_id=eq.${encodeURIComponent(payheroChannelId)}&select=id&limit=1`,
-    { token: ctx.token },
-  );
-
-  const row = {
-    tenant_id: tenant.id,
-    channel_type: channelType,
-    short_code: str(shortCode),
-    account_number: str(accountNumber),
-    description: description || `${tenant.business_name || tenant.slug} - ${channelType}`,
-    payhero_channel_id: payheroChannelId,
-    is_default: true,
-    is_active: true,
-    registered_at: new Date().toISOString(),
-  };
-
-  const saved = existingRow?.id
-    ? await db(`tenant_payout_channels?id=eq.${encodeURIComponent(existingRow.id)}`, {
-        method: "PATCH",
-        body: row,
-        token: ctx.token,
-        prefer: "return=representation",
-      })
-    : await db("tenant_payout_channels", {
-        method: "POST",
-        body: row,
-        token: ctx.token,
-        prefer: "return=representation",
-      });
-
-  if (!saved.ok) {
-    return { error: "The number was linked but could not be saved. Try saving again.", details: saved.data };
-  }
-
-  return {
-    channel: Array.isArray(saved.data) ? saved.data[0] : saved.data,
-    payheroChannelId,
-    channelType,
-    shortCode: str(shortCode),
-  };
-}
-
 // ---------------------------------------------------------------- API: routes
 
-/** Links a shop's Till, Paybill or Bank account with the payment network. */
-async function handleRegisterChannel(req, res, body) {
-  const ctx = await authenticate(req);
-  if (ctx.error) return sendJson(res, ctx.status, { error: ctx.error });
-
-  const channelType = str(body.channel_type).toLowerCase();
-  const shortCode = str(body.short_code);
-  const accountNumber = str(body.account_number);
-
-  if (!["till", "paybill", "bank"].includes(channelType)) {
-    return sendJson(res, 400, { error: "Choose Till, Paybill or Bank before saving." });
-  }
-  if (channelType !== "bank" && !/^\d{5,7}$/.test(shortCode)) {
-    return sendJson(res, 400, { error: "The Till or Paybill number must be 5 to 7 digits." });
-  }
-  if (channelType === "bank" && !accountNumber) {
-    return sendJson(res, 400, { error: "Enter the bank account number." });
-  }
-
-  const resolved = await resolveTenant(ctx, { tenantId: body.tenant_id, tenantSlug: body.tenant_slug });
-  if (resolved.error) return sendJson(res, 400, { error: resolved.error });
-
-  // Changing where the shop's money lands is an owner/manager decision.
-  if (!(await canManagePayouts(ctx))) {
-    return sendJson(res, 403, { error: "Only the shop owner or a manager can change the payout number." });
-  }
-
-  const creds = await payheroCredentials();
-  const result = await ensurePayheroChannel(ctx, creds, resolved.tenant, {
-    channelType,
-    shortCode,
-    accountNumber,
-    description: str(body.description),
-  });
-  if (result.error) return sendJson(res, 200, { success: false, error: result.error, details: result.details });
-
-  return sendJson(res, 200, {
-    success: true,
-    channel: result.channel,
-    payhero_channel_id: result.payheroChannelId,
-  });
-}
-
-/** Sends the customer an M-Pesa prompt for a sale. Money goes to the shop. */
+/** Sends the customer an M-Pesa prompt for a sale through JMSURF PAY. Money goes straight to the shop. */
 async function handlePosStkPush(req, res, body) {
   const ctx = await authenticate(req);
   if (ctx.error) return sendJson(res, ctx.status, { error: ctx.error });
@@ -498,341 +295,28 @@ async function handlePosStkPush(req, res, body) {
   const saleId = str(body.pos_transaction_id);
   if (!UUID.test(saleId)) return rejectBeforePrompt(400, "Invalid sale identifier.");
 
-  // Everything the prompt needs is read at once so the STK leaves quickly.
-  const [sale, settings, old, creds, linkedChannel] = await Promise.all([
-    dbRow(`transactions?id=eq.${encodeURIComponent(saleId)}&select=id,tenant_id,total,status,payment_method&limit=1`, { token: ctx.token }),
-    dbRow(
-      `business_settings?tenant_id=eq.${encodeURIComponent(tenant.id)}` +
-      `&select=payment_provider,mpesa_shortcode,mpesa_till_number,business_name,stk_label_mode,stk_label_override&limit=1`,
-      { token: ctx.token },
-    ),
-    dbRow(`payhero_transactions?pos_transaction_id=eq.${encodeURIComponent(saleId)}&select=id,status,payhero_payment_id,external_reference&order=created_at.desc&limit=1`, { token: ctx.token }),
-    payheroCredentials(),
-    dbRow(
-      `tenant_payout_channels?tenant_id=eq.${encodeURIComponent(tenant.id)}&is_active=eq.true` +
-        `&is_default=eq.true&select=id,payhero_channel_id,channel_type,short_code&limit=1`,
-      { token: ctx.token },
-    ),
-  ]);
+  const sale = await dbRow(
+    `transactions?id=eq.${encodeURIComponent(saleId)}&select=id,tenant_id,total,status,payment_method&limit=1`,
+    { token: ctx.token },
+  );
   if (!sale || sale.tenant_id !== tenant.id || sale.payment_method !== "mpesa" || sale.status !== "pending") {
     return rejectBeforePrompt(409, "This sale is not eligible for an M-Pesa prompt.");
   }
-  // The shop's saved gateway decides, not the till. A till that could not
-  // read the setting (or runs an older cached build) still reaches JMSURF.
-  if (str(settings?.payment_provider) === "jmsurf") {
-    let started;
-    try {
-      started = await startSendMoneyPrompt(req, { tenant_id: tenant.id, pos_transaction_id: saleId, phone });
-    } catch (error) {
-      // The request may have reached M-Pesa; never mark the sale failed here.
-      return sendJson(res, 200, {
-        success: false,
-        prompt_sent: null,
-        error: str(error?.message) || "JMSURF did not confirm the prompt. Check this sale before charging again.",
-      });
-    }
-    if (started?.error) return rejectBeforePrompt(started.status || 409, started.error);
-    return sendJson(res, 200, { success: true, checkout_request_id: started.checkout_request_id, provider: "jmsurf", resumed: !!started.resumed });
-  }
-  // PayHero collects for shops settling to their Till/Paybill ("mpesa") or
-  // to a bank account through PayHero ("bank").
-  if (!["mpesa", "payhero", "bank"].includes(str(settings?.payment_provider))) {
-    return rejectBeforePrompt(409, "This shop changed payment gateways. Refresh the POS before taking payment.");
-  }
-  const amount = Number(sale.total);
-  if (!Number.isInteger(amount) || amount < 1 || amount > 150000 || Number(body.amount) !== amount) {
-    return rejectBeforePrompt(422, "M-Pesa requires a whole-shilling amount between KES 1 and 150,000.");
-  }
-  if (old) {
-    if (old.payhero_payment_id && ["initiating", "pending"].includes(old.status)) {
-      return sendJson(res, 200, { success: true, checkout_request_id: old.payhero_payment_id, provider: "payhero", resumed: true });
-    }
-    return sendJson(res, 409, { success: false, error: "This sale already has a payment request. Check its status before charging again.", prompt_sent: null });
-  }
-
-  if (!creds.configured) {
+  // Every shop collects through JMSURF PAY: the money goes straight to the shop's own
+  // Till, Paybill or bank. A shop that has not linked one yet is told where to do it.
+  let started;
+  try {
+    started = await startSendMoneyPrompt(req, { tenant_id: tenant.id, pos_transaction_id: saleId, phone });
+  } catch (error) {
+    // The request may have reached M-Pesa; never mark the sale failed here.
     return sendJson(res, 200, {
       success: false,
-      error: "M-Pesa collection is not set up on the platform yet. Contact support on 0712 504 593.",
-      prompt_sent: false,
-    });
-  }
-
-  // Use the linked channel, or link it now from the number saved in Settings.
-  let channelRow = linkedChannel;
-
-  if (!channelRow?.payhero_channel_id) {
-    const till = str(settings?.mpesa_till_number);
-    const paybill = str(settings?.mpesa_shortcode);
-    const shortCode = till || paybill;
-    if (!/^\d{5,7}$/.test(shortCode)) {
-      return sendJson(res, 200, {
-        success: false,
-        error: "Your Till or Paybill number is not saved yet. Open Settings, Payment Gateways and save it.",
-        prompt_sent: false,
-      });
-    }
-    const repaired = await ensurePayheroChannel(ctx, creds, tenant, {
-      channelType: till ? "till" : "paybill",
-      shortCode,
-      accountNumber: "",
-      description: `${tenant.business_name || tenant.slug} - ${till ? "till" : "paybill"}`,
-    });
-    if (repaired.error) return rejectBeforePrompt(400, repaired.error);
-    channelRow = {
-      id: repaired.channel?.id || null,
-      payhero_channel_id: repaired.payheroChannelId,
-      channel_type: repaired.channelType,
-      short_code: repaired.shortCode,
-    };
-  }
-
-  const externalRef = `POS-${tenant.slug}-${saleId}`;
-  const mode = str(settings?.stk_label_mode) || "tenant";
-  const tenantName = labelSafe(tenant.business_name || settings?.business_name);
-  const overrideName = labelSafe(settings?.stk_label_override);
-  const merchantLabel =
-    str(body.prompt_label) === "jmsurf" || mode === "jmsurf"
-      ? "JMSURF TECHNOLOGIES"
-      : mode === "custom"
-        ? overrideName || tenantName || "JMSURF Garage"
-        : tenantName || "JMSURF Garage";
-
-  const channelId = Number(channelRow.payhero_channel_id);
-  const payload = {
-    amount,
-    phone_number: phone,
-    channel_id: Number.isFinite(channelId) ? channelId : channelRow.payhero_channel_id,
-    provider: "m-pesa",
-    external_reference: externalRef,
-    customer_name: merchantLabel,
-    account_reference: str(body.account_ref) || tenant.slug,
-    callback_url: callbackUrl("/api/payments/payhero/callback", { ref: externalRef }),
-  };
-
-  let localId;
-  try {
-    const inserted = await dbRequired("payhero_transactions", {
-      method: "POST",
-      body: {
-        tenant_id: tenant.id,
-        pos_transaction_id: saleId,
-        payout_channel_id: channelRow.id || null,
-        external_reference: externalRef,
-        amount,
-        customer_phone: phone,
-        status: "initiating",
-      },
-      prefer: "return=representation",
-    });
-    localId = inserted?.[0]?.id;
-    if (!localId) throw new Error("Payment reservation was not saved");
-  } catch (error) {
-    console.error("[payments] could not reserve PayHero sale", saleId, error);
-    return rejectBeforePrompt(503, "Could not reserve this payment safely. Check the sale before retrying.");
-  }
-
-  let response;
-  let result = {};
-  try {
-    response = await fetch(`${PAYHERO_BASE}/payments`, {
-      method: "POST",
-      headers: { Authorization: creds.authHeader, "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(12000),
-    });
-    result = await response.json().catch(() => ({}));
-  } catch (error) {
-    // The request may have reached M-Pesa. Keep the reservation; never send
-    // another prompt automatically for the same sale.
-    console.error("[payments] PayHero request outcome unknown", saleId, error);
-    return sendJson(res, 503, {
-      success: false,
-      error: "Payment request outcome is unknown. Check this sale before charging again.",
       prompt_sent: null,
+      error: str(error?.message) || "JMSURF did not confirm the prompt. Check this sale before charging again.",
     });
   }
-
-  if (!response.ok) {
-    console.error("[payments] payhero stk failed", response.status, result);
-    await dbRequired(`payhero_transactions?id=eq.${encodeURIComponent(localId)}`, {
-      method: "PATCH", body: { status: "failed", result_desc: str(result?.message || result?.error || response.status).slice(0, 500) },
-    });
-    await dbRequired(`transactions?id=eq.${encodeURIComponent(saleId)}&status=eq.pending`, {
-      method: "PATCH", body: { status: "failed", mpesa_error_message: str(result?.message || result?.error || "M-Pesa rejected the request").slice(0, 500) },
-    });
-    return sendJson(res, 200, {
-      success: false,
-      error: result?.error_message || result?.message || result?.error || "M-Pesa did not accept this payment.",
-      details: result,
-      prompt_sent: false,
-    });
-  }
-
-  const paymentId = str(result?.reference || result?.id || result?.CheckoutRequestID);
-  if (!paymentId) {
-    console.error("[payments] PayHero did not return a transaction reference", saleId);
-    return sendJson(res, 503, { success: false, prompt_sent: null,
-      error: "M-Pesa did not confirm a request reference. Check this sale before charging again." });
-  }
-  await Promise.all([
-    dbRequired(`payhero_transactions?id=eq.${encodeURIComponent(localId)}`, {
-      method: "PATCH", body: { payhero_payment_id: paymentId, status: "pending" },
-    }),
-    dbRequired(`transactions?id=eq.${encodeURIComponent(saleId)}&status=eq.pending`, {
-      method: "PATCH", body: { mpesa_ref: `payhero:${paymentId}` },
-    }),
-  ]);
-
-  return sendJson(res, 200, {
-    success: true,
-    transaction_id: localId,
-    checkout_request_id: paymentId || externalRef,
-    external_reference: externalRef,
-    provider: "payhero",
-  });
-}
-
-function resolvePayheroStatus(raw) {
-  const value = str(raw).toUpperCase();
-  if (["SUCCESS", "COMPLETED", "PAID", "COMPLETE"].includes(value)) return "completed";
-  if (["CANCELLED", "CANCELED", "USER_CANCELLED"].includes(value)) return "cancelled";
-  if (["FAILED", "EXPIRED", "REJECTED", "TIMEOUT", "ERROR"].includes(value)) return "failed";
-  return "pending";
-}
-
-/**
- * PayHero answers in several shapes. Look everywhere the outcome can hide —
- * nested objects and the Safaricom result code — so an approval or a
- * cancellation on the phone is recognised immediately.
- */
-function resolveDeepStatus(payload) {
-  const nodes = [
-    payload,
-    payload?.data,
-    payload?.transaction,
-    payload?.response,
-    payload?.data?.transaction,
-    payload?.data?.response,
-  ].filter((n) => n && typeof n === "object");
-
-  for (const node of nodes) {
-    const direct = resolvePayheroStatus(node.status || node.Status || node.transaction_status);
-    if (direct === "failed" && /cancel/i.test(str(node.message || node.result_desc || node.ResultDesc))) return "cancelled";
-    if (direct !== "pending") return direct;
-  }
-
-  for (const node of nodes) {
-    const codeRaw = node.ResultCode ?? node.result_code ?? node.resultCode;
-    if (codeRaw === undefined || codeRaw === null || codeRaw === "") continue;
-    const code = Number(codeRaw);
-    if (!Number.isFinite(code)) continue;
-    if (code === 0) return "completed";
-    if (code === 1032) return "cancelled";
-    return "failed";
-  }
-
-  return "pending";
-}
-
-function extractReceipt(payload) {
-  const nodes = [payload, payload?.data, payload?.transaction, payload?.response, payload?.data?.transaction];
-  for (const node of nodes) {
-    if (!node || typeof node !== "object") continue;
-    const ref =
-      node.provider_reference ||
-      node.third_party_reference ||
-      node.MpesaReceiptNumber ||
-      node.mpesa_receipt_number ||
-      node.receipt ||
-      null;
-    if (ref) return ref;
-  }
-  return null;
-}
-
-
-async function verifyPayheroPayment(local, callbackReference = "") {
-  const reference = str(local?.payhero_payment_id || callbackReference);
-  if (!reference) return { resolved_status: "pending" };
-  const creds = await payheroCredentials();
-  if (!creds.configured) throw new Error("PayHero is not configured");
-  const response = await fetch(
-    `${PAYHERO_BASE}/transaction-status?reference=${encodeURIComponent(reference)}`,
-    { headers: { Authorization: creds.authHeader }, signal: AbortSignal.timeout(8000) },
-  );
-  if (!response.ok) throw new Error(`PayHero status request failed (${response.status})`);
-  const payload = await response.json().catch(() => ({}));
-  if (str(payload?.external_reference) !== str(local.external_reference)) {
-    throw new Error("PayHero sale reference does not match");
-  }
-  if (!local.payhero_payment_id) {
-    await dbRequired(`payhero_transactions?id=eq.${encodeURIComponent(local.id)}`, {
-      method: "PATCH", body: { payhero_payment_id: reference, status: "pending" },
-    });
-  }
-  const resolved = resolveDeepStatus(payload);
-  if (resolved === "pending") return { resolved_status: "pending" };
-  const receipt = str(extractReceipt(payload));
-  if (resolved === "completed" && !receipt) return { resolved_status: "pending" };
-  const reportedAmount = Number(payload?.amount ?? payload?.data?.amount ?? payload?.transaction?.amount);
-  if (Number.isFinite(reportedAmount) && reportedAmount > 0 && reportedAmount !== Number(local.amount)) {
-    throw new Error("PayHero amount does not match the sale");
-  }
-  const settled = await dbRequired("rpc/settle_payhero_payment", {
-    method: "POST",
-    body: {
-      p_pos_transaction_id: local.pos_transaction_id,
-      p_status: resolved,
-      p_receipt: receipt || null,
-      p_provider_status: payload,
-    },
-  });
-  return { resolved_status: str(settled) || resolved, mpesa_receipt: receipt || null };
-}
-
-/** Check the saved sale's provider reference; never trust a browser-supplied reference. */
-async function handlePosStatus(req, res, body) {
-  const ctx = await authenticate(req);
-  if (ctx.error) return sendJson(res, ctx.status, { error: ctx.error });
-  const saleId = str(body.pos_transaction_id);
-  if (!UUID.test(saleId)) return sendJson(res, 400, { error: "Invalid sale identifier" });
-  const [sale, local] = await Promise.all([
-    dbRow(`transactions?id=eq.${encodeURIComponent(saleId)}&select=id,tenant_id,status&limit=1`),
-    dbRow(`payhero_transactions?pos_transaction_id=eq.${encodeURIComponent(saleId)}&select=id,tenant_id,pos_transaction_id,payhero_payment_id,external_reference,amount,status,mpesa_receipt&order=created_at.desc&limit=1`),
-  ]);
-  if (!sale) return sendJson(res, 404, { error: "Sale not found" });
-  const allowed = await resolveTenant(ctx, { tenantId: sale.tenant_id });
-  if (allowed.error) return sendJson(res, 403, { error: allowed.error });
-  if (!local || local.tenant_id !== sale.tenant_id) return sendJson(res, 404, { error: "PayHero payment record not found" });
-  if (local.status === "completed" && sale.status === "completed") {
-    return sendJson(res, 200, { resolved_status: "completed", mpesa_receipt: local.mpesa_receipt });
-  }
-  if (["failed", "cancelled"].includes(local.status) && sale.status === local.status) {
-    return sendJson(res, 200, { resolved_status: local.status });
-  }
-  const result = await verifyPayheroPayment(local);
-  return sendJson(res, 200, result);
-}
-
-/** A callback only triggers a fresh authenticated provider status check. */
-async function handlePayheroCallback(req, res, body, query) {
-  if (CALLBACK_TOKEN && query.get("token") !== CALLBACK_TOKEN) {
-    return sendJson(res, 401, { ok: false });
-  }
-  const response = body?.response || body?.data || body || {};
-  const reference = str(
-    query.get("ref") || response.external_reference || response.ExternalReference || response.reference,
-  );
-  if (!reference) return sendJson(res, 200, { ok: true });
-
-  const local = await dbRow(
-    `payhero_transactions?or=(external_reference.eq.${encodeURIComponent(reference)},payhero_payment_id.eq.${encodeURIComponent(reference)})` +
-      `&select=id,tenant_id,pos_transaction_id,payhero_payment_id,external_reference,amount,status,mpesa_receipt&order=created_at.desc&limit=1`,
-  );
-  if (local?.pos_transaction_id) await verifyPayheroPayment(local, str(response.reference || response.payment_reference));
-
-  return sendJson(res, 200, { ok: true });
+  if (started?.error) return rejectBeforePrompt(started.status || 409, started.error);
+  return sendJson(res, 200, { success: true, checkout_request_id: started.checkout_request_id, provider: "jmsurf", resumed: !!started.resumed });
 }
 
 // ------------------------------------------------- Subscriptions via Daraja
@@ -909,7 +393,7 @@ async function darajaQuery(creds, checkoutId) {
 // ------------------------------------------ Platform billing (package fees)
 //
 // The platform owner picks ONE gateway in /admin (subscription_billing.provider)
-// to collect package, domain and upgrade fees: JMSURF PAY, PayHero,
+// to collect package, domain and upgrade fees: JMSURF PAY (default),
 // Paystack or Daraja. Each payment is confirmed with the provider itself
 // before a package is activated.
 
@@ -948,14 +432,12 @@ async function tenantCountry(tenantId) {
   return { country: str(row?.country || "KE").toUpperCase(), currency: str(row?.currency || "KES").toUpperCase() };
 }
 
-/** Normalised collection gateway: jmsurf | payhero | paystack | daraja. */
+/** Normalised collection gateway: jmsurf (default) | paystack | daraja. */
 function billingProvider(billing) {
   const p = str(billing?.provider).toLowerCase();
-  if (p === "mpesa" || p === "bank" || p === "payhero") return "payhero";
-  if (p === "jmsurf" || p === "paystack") return p;
-  return "daraja";
+  if (p === "paystack" || p === "daraja") return p;
+  return "jmsurf";
 }
-
 async function platformPaystackSecret() {
   const settings = await paymentSettings();
   return pick(settings?.paystack?.secret_key, process.env.PAYSTACK_SECRET_KEY);
@@ -987,29 +469,6 @@ async function startPlatformCollection(provider, billing, { tenant, phone, amoun
     return { ok: true, checkout_request_id: checkout, amount, plan: plan.name };
   }
 
-  if (provider === "payhero") {
-    const creds = await payheroCredentials();
-    const channelId = pick(billing?.payhero?.channel_id, (await paymentSettings())?.payhero?.channel_id);
-    if (!creds.configured || !channelId) return { error: "PayHero collection is not linked yet. Save the settlement account in Admin, Settings, Payment Gateways." };
-    const response = await fetch(`${PAYHERO_BASE}/payments`, {
-      method: "POST",
-      headers: { Authorization: creds.authHeader, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        amount, phone_number: phone, channel_id: Number(channelId) || channelId, provider: "m-pesa",
-        external_reference: ref, customer_name: "JMSURF TECHNOLOGIES",
-        callback_url: callbackUrl("/api/payments/subscription/payhero-callback", { ref }),
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
-    const result = await response.json().catch(() => ({}));
-    const paymentId = str(result?.reference || result?.id || result?.CheckoutRequestID);
-    if (!response.ok || !paymentId) return { error: str(result?.error_message || result?.message) || "M-Pesa did not accept the payment request." };
-    await db("subscription_payments", {
-      method: "POST",
-      body: { ...base, gateway: "payhero", reference: paymentId, metadata: { ...base.metadata, external_reference: ref } },
-    });
-    return { ok: true, checkout_request_id: paymentId, amount, plan: plan.name };
-  }
 
   if (provider === "paystack") {
     const secret = await platformPaystackSecret();
@@ -1047,20 +506,6 @@ async function platformCollectionStatus(payment, billing) {
     if (s === "failed" || s === "canceled" || s === "cancelled") return { status: s === "failed" ? "failed" : "cancelled", message: str(result?.resultDesc) };
     return { status: "pending" };
   }
-  if (gateway === "payhero") {
-    const creds = await payheroCredentials();
-    const response = await fetch(`${PAYHERO_BASE}/transaction-status?reference=${encodeURIComponent(payment.reference)}`, {
-      headers: { Authorization: creds.authHeader }, signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) return { status: "pending" };
-    const payload = await response.json().catch(() => ({}));
-    if (str(payload?.external_reference) && str(payload.external_reference) !== str(payment?.metadata?.external_reference)) return { status: "pending" };
-    const resolved = resolveDeepStatus(payload);
-    if (resolved === "completed" && !extractReceipt(payload)) return { status: "pending" };
-    const paid = Number(payload?.amount);
-    if (resolved === "completed" && Number.isFinite(paid) && paid > 0 && paid !== Number(payment.amount)) return { status: "pending" };
-    return { status: resolved };
-  }
   if (gateway === "paystack") {
     const secret = await platformPaystackSecret();
     const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(payment.reference)}`, {
@@ -1077,15 +522,15 @@ async function platformCollectionStatus(payment, billing) {
 }
 
 /**
- * Links the platform's own settlement account (owner only) for JMSURF or
- * PayHero collection and stores the result in subscription_billing.
+ * Links the platform's own settlement account (owner only) with JMSURF PAY
+ * and stores the result in subscription_billing.
  */
 async function handlePlatformBillingRegister(req, res, body) {
   const ctx = await authenticate(req);
   if (ctx.error) return sendJson(res, ctx.status, { error: ctx.error });
   if (!(await isSuperAdmin(ctx.token, ctx.user.id))) return sendJson(res, 403, { error: "Only the platform owner can do this." });
 
-  const provider = str(body.provider);
+  const provider = str(body.provider) || "jmsurf";
   const type = str(body.destination_type);
   const businessNumber = str(body.business_number);
   const accountNumber = str(body.account_number);
@@ -1113,52 +558,7 @@ async function handlePlatformBillingRegister(req, res, body) {
     });
     return sendJson(res, 200, { success: true });
   }
-  if (provider === "payhero") {
-    const creds = await payheroCredentials();
-    if (!creds.configured || !creds.accountId) return sendJson(res, 400, { error: "Save the PayHero platform credentials first." });
-    const channelType = type === "bank" ? "bank" : type;
-    const shortCode = type === "till" ? accountNumber : businessNumber;
-    let channel = await findPayheroChannel(creds, { channelType, shortCode, accountNumber: type === "till" ? "" : accountNumber });
-    if (!channel) {
-      const response = await fetch(`${PAYHERO_BASE}/payment_channels`, {
-        method: "POST",
-        headers: { Authorization: creds.authHeader, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          channel_type: channelType, account_id: Number(creds.accountId), short_code: shortCode,
-          description: "JMSURF Garage subscription fees", ...(type === "till" ? {} : { account_number: accountNumber }),
-        }),
-      });
-      channel = await response.json().catch(() => ({}));
-      if (!response.ok) return sendJson(res, 502, { error: str(channel?.error_message || channel?.message) || "PayHero did not accept this account." });
-    }
-    const channelId = str(channel?.id ?? channel?.channel_id ?? channel?.data?.id);
-    if (!channelId) return sendJson(res, 502, { error: "PayHero did not return a channel number." });
-    await saveBillingSettings({
-      ...billing, provider: "payhero",
-      payhero: { channel_id: channelId, destination_type: type, business_number: businessNumber, account_number: accountNumber, account_name: accountName },
-    });
-    return sendJson(res, 200, { success: true });
-  }
   return sendJson(res, 400, { error: "Unknown gateway." });
-}
-
-/** PayHero's callback for package payments: re-checks the payment with PayHero. */
-async function handleSubscriptionPayheroCallback(req, res, body, query) {
-  if (CALLBACK_TOKEN && query.get("token") !== CALLBACK_TOKEN) return sendJson(res, 401, { ok: false });
-  const ref = str(query.get("ref"));
-  if (ref) {
-    const payment = await dbRow(`subscription_payments?gateway=eq.payhero&status=eq.pending&metadata->>external_reference=eq.${encodeURIComponent(ref)}&select=*&limit=1`);
-    if (payment) {
-      const outcome = await platformCollectionStatus(payment, await billingSettings()).catch(() => null);
-      if (outcome?.status === "completed") {
-        const tenant = await dbRow(`tenants?id=eq.${encodeURIComponent(payment.tenant_id)}&select=id,slug,business_name&limit=1`);
-        if (tenant) await activateSubscription({ token: "" }, tenant, payment);
-      } else if (outcome && outcome.status !== "pending") {
-        await db(`subscription_payments?id=eq.${encodeURIComponent(payment.id)}&status=eq.pending`, { method: "PATCH", body: { status: outcome.status } });
-      }
-    }
-  }
-  return sendJson(res, 200, { ok: true });
 }
 
 /** What the platform collects with (owner only; no secrets). */
@@ -1168,7 +568,7 @@ async function handlePlatformBillingInfo(req, res) {
   if (!(await isSuperAdmin(ctx.token, ctx.user.id))) return sendJson(res, 403, { error: "Only the platform owner can view this." });
   const billing = await billingSettings();
   const strip = (x) => (x ? { destination_type: x.destination_type, business_number: x.business_number, account_number: x.account_number, account_name: x.account_name, linked: true } : null);
-  return sendJson(res, 200, { provider: billingProvider(billing), jmsurf: strip(billing.jmsurf), payhero: strip(billing.payhero) });
+  return sendJson(res, 200, { provider: billingProvider(billing), jmsurf: strip(billing.jmsurf) });
 }
 
 /** Starts or checks a package payment through the gateway chosen in /admin. */
@@ -1302,7 +702,7 @@ async function handleSubscription(req, res, body) {
       });
     }
 
-    if (["jmsurf", "payhero", "paystack"].includes(str(payment.gateway))) {
+    if (["jmsurf", "paystack"].includes(str(payment.gateway))) {
       const outcome = await platformCollectionStatus(payment, await billingSettings()).catch(() => ({ status: "pending" }));
       if (outcome?.status === "completed") {
         const activated = await activateSubscription(ctx, tenant, payment);
@@ -1559,30 +959,13 @@ async function handleDiagnostics(req, res) {
     return sendJson(res, 403, { error: "Only the platform owner can view this." });
   }
   invalidateSettingsCache();
-  const payhero = await payheroCredentials();
   const daraja = await darajaCredentials();
-
-  let payheroReachable = false;
-  if (payhero.configured) {
-    try {
-      const response = await fetch(`${PAYHERO_BASE}/payment_channels?page=1`, {
-        headers: { Authorization: payhero.authHeader },
-      });
-      payheroReachable = response.ok;
-    } catch {
-      payheroReachable = false;
-    }
-  }
 
   return sendJson(res, 200, {
     ok: true,
     service_key_present: Boolean(SERVICE_KEY),
     public_origin: PUBLIC_ORIGIN,
-    payhero: {
-      configured: payhero.configured,
-      account_id_present: Boolean(payhero.accountId),
-      reachable: payheroReachable,
-    },
+    jmsurf_pay: { api_key_present: Boolean(process.env.JMSURFPAY_API_KEY || process.env.SENDMONEY_API_KEY || process.env.SEND_MONEY_API_KEY) },
     subscriptions_mpesa: {
       keys_present: Boolean(daraja.consumerKey && daraja.consumerSecret && daraja.passkey),
       shortcode: daraja.shortcode || null,
@@ -1608,37 +991,13 @@ const BUILTIN_BANKS = [
   { name: "Citi Bank", paybill: "100229" },
 ];
 
-/** Bank paybill list for the payout destination picker. */
+/** Bank paybill list for the settlement destination picker. */
 async function handleBanks(req, res) {
   const ctx = await authenticate(req);
   if (ctx.error) return sendJson(res, ctx.status, { error: ctx.error, banks: BUILTIN_BANKS });
-
-  const creds = await payheroCredentials();
-  let live = [];
-  if (creds.configured) {
-    try {
-      const response = await fetch(`${PAYHERO_BASE}/bank_paybills`, {
-        headers: { Authorization: creds.authHeader, "Content-Type": "application/json" },
-      });
-      const payload = await response.json().catch(() => ({}));
-      const rows = payload?.bank_paybills || payload?.data || [];
-      if (response.ok && Array.isArray(rows)) {
-        live = rows
-          .map((b) => ({ id: str(b?.id), name: str(b?.name), paybill: str(b?.paybill) }))
-          .filter((b) => b.name && b.paybill);
-      }
-    } catch {
-      live = [];
-    }
-  }
-
-  const byName = new Map();
-  for (const b of BUILTIN_BANKS) byName.set(b.name.toLowerCase(), { id: b.paybill, ...b });
-  for (const b of live) byName.set(b.name.toLowerCase(), b);
-  const banks = Array.from(byName.values()).sort((a, b) => a.name.localeCompare(b.name));
-  return sendJson(res, 200, { banks, source: live.length ? "payhero" : "builtin" });
+  const banks = BUILTIN_BANKS.map((b) => ({ id: b.paybill, ...b })).sort((a, b) => a.name.localeCompare(b.name));
+  return sendJson(res, 200, { banks, source: "builtin" });
 }
-
 // ------------------------------------------------------------------- routing
 
 let sendJson = (res, status, body) => {
@@ -1655,30 +1014,7 @@ export function configurePayments({ sendJson: sender }) {
   if (sender) sendJson = sender;
 }
 
-export function startPayheroReconciler() {
-  if (!SUPABASE_URL || !SERVICE_KEY) return;
-  let busy = false;
-  setInterval(async () => {
-    if (busy) return;
-    busy = true;
-    try {
-      const recent = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
-      const rows = await dbRequired(
-        `payhero_transactions?status=in.(initiating,pending)&created_at=gte.${encodeURIComponent(recent)}` +
-        `&pos_transaction_id=not.is.null&select=id,tenant_id,pos_transaction_id,payhero_payment_id,external_reference,amount,status,mpesa_receipt` +
-        `&order=created_at.desc&limit=30`,
-      );
-      for (const local of rows || []) {
-        try { await verifyPayheroPayment(local); }
-        catch (error) { console.error("[payments] PayHero reconciliation failed", local.id, error); }
-      }
-    } catch (error) { console.error("[payments] PayHero reconciliation batch failed", error); }
-    finally { busy = false; }
-  }, 10000).unref();
-}
-
 const PUBLIC_ROUTES = new Set([
-  "/api/payments/payhero/callback",
   "/api/payments/subscription/callback",
 ]);
 
@@ -1691,14 +1027,10 @@ export async function handlePaymentsRequest(req, res, pathname, search, body) {
 
   try {
     switch (pathname) {
-      case "/api/payments/payhero/register-channel":
-        return await handleRegisterChannel(req, res, body);
+      case "/api/payments/stk-push":
+      // Old path: tills still on an older release keep working until they update (JMSURF PAY behind it).
       case "/api/payments/payhero/stk-push":
         return await handlePosStkPush(req, res, body);
-      case "/api/payments/payhero/status":
-        return await handlePosStatus(req, res, body);
-      case "/api/payments/payhero/callback":
-        return await handlePayheroCallback(req, res, body, query);
       case "/api/payments/subscription":
         return await handleSubscription(req, res, body);
       case "/api/payments/fx": {
@@ -1707,13 +1039,11 @@ export async function handlePaymentsRequest(req, res, pathname, search, body) {
       }
       case "/api/payments/subscription/callback":
         return await handleSubscriptionCallback(req, res, body, query);
-      case "/api/payments/subscription/payhero-callback":
-        return await handleSubscriptionPayheroCallback(req, res, body, query);
       case "/api/payments/platform/register":
         return await handlePlatformBillingRegister(req, res, body);
       case "/api/payments/platform/billing":
         return await handlePlatformBillingInfo(req, res);
-      case "/api/payments/payhero/banks":
+      case "/api/payments/banks":
         return await handleBanks(req, res);
       case "/api/payments/diagnostics":
         return await handleDiagnostics(req, res);

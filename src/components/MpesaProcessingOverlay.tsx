@@ -15,7 +15,7 @@ interface Props {
 }
 
 /**
- * Centered full-page overlay for in-flight M-Pesa / PayHero payments.
+ * Centered full-page overlay for in-flight M-Pesa payments.
  *
  * Shows the M-PESA logo with a fully-rotating ring of dots while the STK push
  * is in flight, then swaps to a success or failure badge once the gateway

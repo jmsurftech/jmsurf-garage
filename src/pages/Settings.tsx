@@ -17,7 +17,6 @@ import {
 import AccountDataTab from "@/components/AccountDataTab";
 import MessagingSettingsTab from "@/components/MessagingSettingsTab";
 import GatewaysPanel from "@/components/GatewaysPanel";
-import BankAccountSettings from "@/components/BankAccountSettings";
 import LocationsSettingsTab from "@/components/LocationsSettingsTab";
 import ReceiptTemplatesPanel from "@/components/ReceiptTemplatesPanel";
 import type { ReceiptTemplateId } from "@/lib/receiptTemplates";
@@ -45,7 +44,7 @@ import { useBusinessType } from "@/hooks/useBusinessType";
 import { BUSINESS_TYPES, type BusinessType } from "@/lib/businessType";
 import { Store } from "lucide-react";
 import { KENYA_BANK_PAYBILLS } from "@/lib/kenyaBanks";
-import { registerPayoutChannel, listPayoutBanks, jmsurfSettings, registerJmsurf } from "@/lib/serverPayments";
+import { jmsurfSettings, registerJmsurf } from "@/lib/serverPayments";
 import { garageI } from "@/garage/integrations/api";
 
 
@@ -327,21 +326,11 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
-    payment_provider: "jmsurf" as "mpesa" | "bank" | "paystack" | "daraja" | "jmsurf",
+    payment_provider: "jmsurf" as "paystack" | "daraja" | "jmsurf",
     jmsurf_type: "till" as "till" | "paybill" | "bank",
     jmsurf_business_number: "",
     jmsurf_account_number: "",
     jmsurf_account_name: "",
-    mpesa_type: "" as "" | "paybill" | "till" | "bank", // empty = nothing chosen yet (input hidden)
-    // Independent fields — selecting one channel never overwrites another.
-    paybill_number: "",
-    till_number: "",
-    // Bank is now its own provider, powered by PayHero bank paybills list.
-    bank_paybill_id: "",        // PayHero bank id (uuid)
-    bank_name: "",              // Friendly bank name (e.g. "Equity Bank")
-    bank_short_code: "",        // PayHero paybill for the chosen bank
-    bank_account_number: "",
-    bank_account_name: "",
     paystack_public_key: "",
     paystack_secret_key: "",
     // STK push merchant label (shown to customer on M-Pesa prompt)
@@ -357,23 +346,15 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
     daraja_environment: "live" as "live" | "sandbox",
     daraja_account_reference: "",
   });
-  const [lastPayheroError, setLastPayheroError] = useState<{ message: string; details?: any } | null>(null);
   const connStatus = useQuery({ queryKey: ["garage-connections"], staleTime: 30_000, queryFn: () => garageI<any>("status") });
   const darajaKeysSaved = !!connStatus.data?.mpesa?.daraja?.keys_saved;
-  const [banksLoading, setBanksLoading] = useState(false);
-  const [banks, setBanks] = useState<{ id: string; name: string; paybill: string }[]>(KENYA_BANK_PAYBILLS);
   const [jmsurfConfigured, setJmsurfConfigured] = useState(false);
   // Daraja test STK state
   const [darajaTestPhone, setDarajaTestPhone] = useState("");
   const [darajaTesting, setDarajaTesting] = useState(false);
   const [darajaTestResult, setDarajaTestResult] = useState<{ ok: boolean; message: string; checkout?: string } | null>(null);
 
-  // Aggregator merchant record (Till/Paybill lives here; tenants never see Daraja keys).
-  const [aggMerchant, setAggMerchant] = useState<any>(null);
   const tenantSlug = (tenant?.slug || profile?.tenant_id || "").toString().toLowerCase();
-
-  // Existing PayHero channels for this tenant
-  const [channels, setChannels] = useState<any[]>([]);
 
   useEffect(() => {
     if (tenant?.business_name) {
@@ -388,6 +369,10 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
     void jmsurfSettings({ tenant_id: tenantId }).then(({ data, error }) => {
       if (!active || error || !data) return;
       setJmsurfConfigured(Boolean(data.configured));
+      const savedTill = String((settings as any)?.mpesa_till_number || "").trim();
+      if (!data.configured && /^\d{5,7}$/.test(savedTill)) {
+        setForm((f) => (f.jmsurf_account_number ? f : { ...f, jmsurf_type: "till", jmsurf_account_number: savedTill }));
+      }
       if (data.configured) setForm((f) => ({
         ...f,
         jmsurf_type: data.destination_type as "till" | "paybill" | "bank",
@@ -397,49 +382,21 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
       }));
     });
     return () => { active = false; };
-  }, [profile?.tenant_id, tenant?.id, saving]);
-
-  useEffect(() => {
-    if (!tenantSlug) return;
-    (async () => {
-      const { data } = await supabase
-        .from("aggregator_tenants" as any)
-        .select("*")
-        .eq("slug", tenantSlug)
-        .maybeSingle();
-      setAggMerchant(data || null);
-
-      const { data: ch } = await supabase
-        .from("tenant_payout_channels" as any)
-        .select("*")
-        .order("created_at", { ascending: false });
-      setChannels(ch || []);
-    })();
-  }, [tenantSlug, saving]);
+  }, [profile?.tenant_id, tenant?.id, saving, (settings as any)?.mpesa_till_number]);
 
   useEffect(() => {
     if (!settings) return;
     const s: any = settings;
     // Database is source of truth for the saved M-Pesa channel & STK label.
     // Prefer DB values over the local cache so a user always sees what's actually saved.
-    const dbType: "" | "paybill" | "till" =
-      (s.mpesa_till_number && String(s.mpesa_till_number).trim())
-        ? "till"
-        : (s.mpesa_shortcode && String(s.mpesa_shortcode).trim())
-        ? "paybill"
-        : "";
     setForm((f) => ({
       ...f,
-      // PayHero is retired here: shops on it are shown JMSURF PAY (the default) to switch to.
-      payment_provider: (["bank", "mpesa", "payhero"].includes(s.payment_provider) ? "jmsurf" : ((s.payment_provider as any) || "jmsurf")) as any,
+      // Older saved gateways ("mpesa", "bank", "manual") now collect through JMSURF PAY.
+      payment_provider: (s.payment_provider === "daraja" || s.payment_provider === "paystack" ? s.payment_provider : "jmsurf") as any,
       paystack_public_key: "",
       paystack_secret_key: "",
       stk_label_mode: (s.stk_label_mode as any) || "tenant",
       stk_label_override: s.stk_label_override || "",
-      // Hydrate from DB. Fall back to whatever is already in form (e.g. local cache).
-      mpesa_type: s.payment_provider === "bank" ? "bank" : (dbType || f.mpesa_type),
-      paybill_number: dbType === "paybill" ? String(s.mpesa_shortcode || "") : f.paybill_number,
-      till_number: dbType === "till" ? String(s.mpesa_till_number || "") : f.till_number,
       // Direct Daraja hydrate (only when provider is daraja, otherwise keep blank inputs).
       daraja_type: (s.payment_provider === "daraja"
         ? (s.mpesa_till_number ? "till" : "paybill")
@@ -454,169 +411,6 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
       daraja_passkey: "",
     }));
   }, [settings]);
-
-  // Local-storage cache for the M-Pesa channel selection so it survives refresh
-  // before the aggregator/channel records load. Scoped per tenant slug.
-  const MPESA_CACHE_KEY = tenantSlug ? `jmsurf_mpesa_choice::${tenantSlug}` : "";
-
-  // Restore cached selection on mount
-  useEffect(() => {
-    if (!MPESA_CACHE_KEY) return;
-    try {
-      const raw = localStorage.getItem(MPESA_CACHE_KEY);
-      if (!raw) return;
-      const cached = JSON.parse(raw) as { type?: "paybill" | "till"; paybill?: string; till?: string };
-      setForm((f) => ({
-        ...f,
-        mpesa_type: f.mpesa_type || (cached.type ?? ""),
-        paybill_number: f.paybill_number || cached.paybill || "",
-        till_number: f.till_number || cached.till || "",
-      }));
-    } catch {}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [MPESA_CACHE_KEY]);
-
-  // Persist on change
-  useEffect(() => {
-    if (!MPESA_CACHE_KEY) return;
-    if (!form.mpesa_type) return;
-    try {
-      localStorage.setItem(
-        MPESA_CACHE_KEY,
-        JSON.stringify({ type: form.mpesa_type, paybill: form.paybill_number, till: form.till_number }),
-      );
-    } catch {}
-  }, [MPESA_CACHE_KEY, form.mpesa_type, form.paybill_number, form.till_number]);
-
-  // Hydrate Till/Paybill from aggregator record into the right independent field.
-  useEffect(() => {
-    if (!aggMerchant) return;
-    const type: "paybill" | "till" = aggMerchant.mpesa_type === "till" ? "till" : "paybill";
-    setForm((f) => ({
-      ...f,
-      // Only seed mpesa_type if user hasn't picked yet
-      mpesa_type: f.mpesa_type || type,
-      paybill_number: type === "paybill" ? (aggMerchant.mpesa_number || f.paybill_number) : f.paybill_number,
-      till_number: type === "till" ? (aggMerchant.mpesa_number || f.till_number) : f.till_number,
-    }));
-  }, [aggMerchant]);
-
-  // Hydrate Bank from existing tenant_payout_channels
-  useEffect(() => {
-    const bank = channels.find((c) => c.channel_type === "bank" && c.is_active);
-    if (bank) {
-      setForm((f) => ({
-        ...f,
-        bank_short_code: f.bank_short_code || String(bank.short_code || ""),
-        bank_account_number: f.bank_account_number || String(bank.account_number || ""),
-        // description format: "Bank: <Name> · A/C Holder: <Name>"
-        bank_name: f.bank_name || String(bank.description || "").match(/Bank:\s*([^·]+)/)?.[1]?.trim() || "",
-        bank_account_name: f.bank_account_name || String(bank.description || "").match(/A\/C Holder:\s*(.+)$/)?.[1]?.trim() || "",
-      }));
-    }
-  }, [channels]);
-
-  // Auto-load PayHero bank list on mount with localStorage cache (24h)
-  useEffect(() => {
-    const CACHE_KEY = "payhero_banks_v1";
-    const TTL_MS = 24 * 60 * 60 * 1000;
-    try {
-      const raw = localStorage.getItem(CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed?.ts && Date.now() - parsed.ts < TTL_MS && Array.isArray(parsed.banks)) {
-          setBanks(parsed.banks);
-        }
-      }
-    } catch {}
-    setBanksLoading(true);
-    listPayoutBanks()
-      .then(({ data }) => {
-        // The dropdown always has the standard Kenyan bank list, so a failure here
-        // is never shown as an error — we just keep what we already have.
-        const list = Array.isArray(data?.banks) ? data.banks : [];
-        if (!list.length) return;
-        setBanks(list as any);
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), banks: list })); } catch {}
-      })
-      .catch(() => {})
-      .finally(() => setBanksLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Build payload for the active channel only — never sends Paybill while Till is selected, etc.
-  const buildChannelPayload = () => {
-    if (form.payment_provider === "bank" || (form.payment_provider === "mpesa" && form.mpesa_type === "bank")) {
-      return {
-        valid:
-          /^\d{4,7}$/.test(form.bank_short_code) &&
-          form.bank_account_number.trim().length >= 4 &&
-          form.bank_account_name.trim().length >= 2 &&
-          !!form.bank_name,
-        validationMessage: "Select a bank, then enter a valid account number (min 4 chars) and account holder name.",
-        short_code: String(form.bank_short_code).trim(),
-        account_number: String(form.bank_account_number).trim(),
-        channel_type: "bank" as const,
-        description: `Bank: ${form.bank_name} · A/C Holder: ${form.bank_account_name.trim()}`,
-      };
-    }
-    const t = form.mpesa_type;
-    if (t === "paybill") {
-      return {
-        valid: /^\d{5,7}$/.test(form.paybill_number),
-        validationMessage: "Paybill number must be 5–7 digits.",
-        short_code: String(form.paybill_number).trim(),
-        account_number: "",
-        channel_type: "paybill" as const,
-        description: "",
-      };
-    }
-    if (t === "till") {
-      return {
-        valid: /^\d{5,7}$/.test(form.till_number),
-        validationMessage: "Till number must be 5–7 digits.",
-        short_code: String(form.till_number).trim(),
-        account_number: "",
-        channel_type: "till" as const,
-        description: "",
-      };
-    }
-    return {
-      valid: false,
-      validationMessage: "Choose Paybill or Till from the dropdown.",
-      short_code: "",
-      account_number: "",
-      channel_type: "paybill" as const,
-      description: "",
-    };
-  };
-
-  const registerPayheroChannel = async (): Promise<{ ok: true } | { ok: false; message: string }> => {
-    const ch = buildChannelPayload();
-    if (!ch.valid) {
-      toast({ title: "Invalid input", description: ch.validationMessage, variant: "destructive" });
-      return { ok: false, message: ch.validationMessage };
-    }
-    setLastPayheroError(null);
-    const { data: phData, error: phError } = await registerPayoutChannel({
-      channel_type: ch.channel_type,
-      short_code: ch.short_code, // always a string
-      account_number: ch.account_number,
-      description: `${tenant?.business_name || tenantSlug} - ${ch.channel_type}`,
-      tenant_id: profile?.tenant_id || tenant?.id || null,
-      tenant_slug: tenantSlug || null,
-    });
-    if ((phData as any)?.pending) {
-      // Destination stored; the network link finishes on its own later.
-      return { ok: true };
-    }
-    if (phError) {
-      const details = (phData as any)?.details;
-      setLastPayheroError({ message: phError, details });
-      return { ok: false, message: `${phError}${details?.error_message ? ` — ${details.error_message}` : ""}` };
-    }
-    return { ok: true };
-  };
 
   const save = async () => {
     if (!canManage) return;
@@ -641,11 +435,6 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
           ? await supabase.from("business_settings" as any).update(payload).eq("id", settings.id)
           : await supabase.from("business_settings" as any).insert({ ...payload, tenant_id: tenantId });
         if (result.error) throw result.error;
-        // One gateway at a time: switching to JMSURF retires any PayHero link.
-        await (supabase as any)
-          .from("tenant_payout_channels")
-          .update({ is_active: false, is_default: false })
-          .eq("tenant_id", tenantId);
         setJmsurfConfigured(true);
         queryClient.invalidateQueries({ queryKey: ["business-settings"] });
         toast({ title: "JMSURF gateway is ready", description: "M-Pesa payments will settle to this account." });
@@ -655,31 +444,6 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
       return;
     }
     // Provider-specific pre-save validation (frontend)
-    if (form.payment_provider === "mpesa" && form.mpesa_type !== "bank") {
-      if (!form.mpesa_type) {
-        toast({ title: "Choose Paybill or Till", description: "Select an M-Pesa channel before saving.", variant: "destructive" });
-        return;
-      }
-      const code = form.mpesa_type === "till" ? form.till_number : form.paybill_number;
-      if (!/^\d{5,7}$/.test(String(code))) {
-        toast({ title: "Invalid number", description: `${form.mpesa_type === "till" ? "Till" : "Paybill"} must be 5–7 digits.`, variant: "destructive" });
-        return;
-      }
-    }
-    if (form.payment_provider === "bank" || (form.payment_provider === "mpesa" && form.mpesa_type === "bank")) {
-      if (!form.bank_paybill_id || !form.bank_name) {
-        toast({ title: "Select your bank", description: "Pick a bank from the dropdown before saving.", variant: "destructive" });
-        return;
-      }
-      if (form.bank_account_name.trim().length < 2) {
-        toast({ title: "Account holder name required", description: "Enter the full name on the bank account.", variant: "destructive" });
-        return;
-      }
-      if (!/^[A-Za-z0-9-]{4,32}$/.test(form.bank_account_number.trim())) {
-        toast({ title: "Invalid account number", description: "Bank account number must be 4–32 alphanumeric characters.", variant: "destructive" });
-        return;
-      }
-    }
     if (form.payment_provider === "daraja") {
       // Own Daraja app: saved by the server, keys encrypted in integration_secrets (never in business_settings).
       const isTillType = form.daraja_type === "till";
@@ -734,10 +498,6 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
     
     setSaving(true);
     try {
-      const ch = buildChannelPayload();
-      if ((form.payment_provider === "mpesa" || form.payment_provider === "bank") && !ch.valid) {
-        throw new Error(ch.validationMessage);
-      }
       // 1. Save provider choice + Paystack creds in business_settings.
       //    SECURITY: secret fields are only included when the user typed a new value;
       //    otherwise we leave the stored value untouched (the browser never received it).
@@ -749,15 +509,11 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
         mpesa_environment: isDaraja ? form.daraja_environment : ((settings as any)?.mpesa_environment || "live"),
         mpesa_account_reference: isDaraja ? (form.daraja_account_reference || "") : ((settings as any)?.mpesa_account_reference || ""),
         // Independent storage: only the active M-Pesa channel's number is saved.
-        mpesa_shortcode: isDaraja
-          ? (form.daraja_type === "paybill" ? form.daraja_shortcode : null)
-          : (form.payment_provider === "mpesa" && form.mpesa_type === "paybill" ? (ch.short_code || null) : null),
-        mpesa_till_number: isDaraja
-          ? (form.daraja_type === "till" ? form.daraja_till_number : "")
-          : (form.payment_provider === "mpesa" && form.mpesa_type === "till" ? ch.short_code : ""),
+        mpesa_shortcode: isDaraja ? (form.daraja_type === "paybill" ? form.daraja_shortcode : null) : null,
+        mpesa_till_number: isDaraja ? (form.daraja_type === "till" ? form.daraja_till_number : "") : "",
         mpesa_transaction_type: isDaraja
           ? (form.daraja_type === "till" ? "CustomerBuyGoodsOnline" : "CustomerPayBillOnline")
-          : (form.mpesa_type === "till" ? "CustomerBuyGoodsOnline" : "CustomerPayBillOnline"),
+          : ((settings as any)?.mpesa_transaction_type || "CustomerPayBillOnline"),
         stk_label_mode: form.stk_label_mode,
         stk_label_override: form.stk_label_mode === "custom" ? sanitizeStkLabel(form.stk_label_override) : null,
         updated_by: user?.id || null,
@@ -782,31 +538,9 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
         if (error) throw error;
       }
 
-      // Your details are already saved at this point. The steps below link the
-      // number with the payment network; if that link fails we keep the save.
-      const warnings: string[] = [];
-
-      // 2. Link the Till / Paybill / bank account with the payment network.
-      if (form.payment_provider === "mpesa" || form.payment_provider === "bank") {
-        try {
-          const registration = await registerPayheroChannel();
-          if (registration.ok === false) warnings.push(registration.message);
-        } catch (err: any) {
-          warnings.push(err?.message || "Payout channel could not be registered.");
-        }
-      }
-
       queryClient.invalidateQueries({ queryKey: ["business-settings"] });
       setForm((f) => ({ ...f, paystack_public_key: "", paystack_secret_key: "", daraja_consumer_key: "", daraja_consumer_secret: "", daraja_passkey: "" }));
-      if (warnings.length) {
-        toast({
-          title: "Saved successfully",
-          description: "Your payment details are active. Linking with the payout network will finish shortly.",
-        });
-        console.warn("[settings] payout link warnings", warnings);
-      } else {
-        toast({ title: "Saved successfully" });
-      }
+      toast({ title: "Saved successfully" });
     } catch (e: any) {
       toast({ title: "Could not save", description: e?.message || "Unknown error", variant: "destructive" });
     } finally {
@@ -814,33 +548,13 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
     }
   };
 
-  const clearProviderConfig = async (which: "mpesa" | "paystack") => {
-    if (!canManage) return;
-    if (which === "mpesa") {
-      if (!(await confirmAction({ title: "Remove your Till/Paybill from JMSURF Pay?", message: "Customer M-Pesa payments will stop until you set a new number.", danger: true, confirmLabel: "Remove" }))) return;
-      const shopId = profile?.tenant_id || tenant?.id;
-      if (shopId) {
-        const { error } = await (supabase as any)
-          .from("tenant_payout_channels")
-          .update({ is_active: false, is_default: false })
-          .eq("tenant_id", shopId);
-        if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
-      }
-      if (settings?.id) {
-        await supabase.from("business_settings" as any).update({ mpesa_shortcode: null, mpesa_till_number: "" }).eq("id", settings.id);
-      }
-      setAggMerchant((prev: any) => prev ? { ...prev, is_active: false, mpesa_number: "" } : null);
-      setForm((f) => ({ ...f, paybill_number: "", till_number: "", bank_short_code: "", bank_account_number: "" }));
-      queryClient.invalidateQueries({ queryKey: ["business-settings"] });
-      toast({ title: "M-Pesa Till/Paybill removed" });
-    } else {
-      if (!settings?.id) return;
-      if (!(await confirmAction({ title: "Remove all Paystack credentials?", message: "Card and Paystack-routed M-Pesa checkouts will stop working.", danger: true, confirmLabel: "Remove" }))) return;
-      const { error } = await supabase.from("business_settings" as any).update({ paystack_public_key: "", paystack_secret_key: "" }).eq("id", settings.id);
-      if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
-      queryClient.invalidateQueries({ queryKey: ["business-settings"] });
-      toast({ title: "Paystack configuration cleared" });
-    }
+  const clearPaystack = async () => {
+    if (!canManage || !settings?.id) return;
+    if (!window.confirm("Remove all Paystack credentials? Card and Paystack-routed M-Pesa checkouts will stop working.")) return;
+    const { error } = await supabase.from("business_settings" as any).update({ paystack_public_key: "", paystack_secret_key: "" }).eq("id", settings.id);
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
+    queryClient.invalidateQueries({ queryKey: ["business-settings"] });
+    toast({ title: "Paystack configuration cleared" });
   };
 
   const mask = (v: string) => {
@@ -853,9 +567,6 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
   const provider = form.payment_provider;
   const savedPaystackPub = settings?.paystack_public_key || "";
   const savedPaystackSec = !!(settings as any)?.has_paystack_secret_key;
-  const bankChannelConfigured = channels.some((c) => c.channel_type === "bank" && c.is_active && c.payhero_channel_id);
-  // PayHero is ready once the shop's Till, Paybill or bank is linked as a channel.
-  const mpesaConfigured = channels.some((c) => c.is_active && c.payhero_channel_id);
   const paystackConfigured = !!(savedPaystackPub && savedPaystackSec);
   // Daraja keys live encrypted on the server: the connection status says whether they are saved.
   const darajaConfigured = !!connStatus.data?.mpesa?.daraja?.connected;
@@ -933,94 +644,18 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
         </div>
       </section>
 
-      {false && provider === "mpesa" && (
-        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                <Smartphone className="w-4.5 h-4.5" />
-              </div>
-              <div>
-                <h2 className="font-semibold leading-tight">PayHero settlement</h2>
-                <p className="text-[11px] text-muted-foreground">Customer M-Pesa payments settle automatically to your Till, Paybill or bank.</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              {mpesaConfigured && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-success/15 text-success">
-                  <Check className="w-3 h-3" /> Active
-                </span>
-              )}
-              {canManage && mpesaConfigured && (
-                <button onClick={() => clearProviderConfig("mpesa")} className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md border border-border text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
-                  <Trash2 className="w-3 h-3" /> Remove
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-            <div className="space-y-1.5">
-              <Label htmlFor="mpesa-channel" className="text-xs font-medium text-muted-foreground">M-Pesa Channel</Label>
-              <Select
-                value={form.mpesa_type || undefined}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, mpesa_type: v as "paybill" | "till" | "bank" }))
-                }
-              >
-                <SelectTrigger id="mpesa-channel" className="w-full">
-                  <SelectValue placeholder="Select Paybill or Till…" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="paybill">Paybill (Pay Bill)</SelectItem>
-                  <SelectItem value="till">Till (Buy Goods)</SelectItem>
-                  <SelectItem value="bank">Bank account</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-[11px] text-muted-foreground">Choose how customers pay you.</p>
-            </div>
-
-            {form.mpesa_type !== "bank" && <div className="space-y-1.5">
-              <Label htmlFor="mpesa-shortcode" className="text-xs font-medium text-muted-foreground">
-                {form.mpesa_type === "till" ? "Till Number" : form.mpesa_type === "paybill" ? "Paybill Number" : "Number"}
-              </Label>
-              <Input
-                id="mpesa-shortcode"
-                className="font-mono tracking-wider w-full"
-                placeholder={form.mpesa_type === "till" ? "e.g. 4579120" : form.mpesa_type === "paybill" ? "e.g. 247247" : "Select a channel first"}
-                inputMode="numeric"
-                maxLength={7}
-                disabled={!form.mpesa_type}
-                value={form.mpesa_type === "till" ? form.till_number : form.mpesa_type === "paybill" ? form.paybill_number : ""}
-                onChange={(e) => {
-                  const v = e.target.value.replace(/\D/g, "").slice(0, 7);
-                  setForm((f) =>
-                    f.mpesa_type === "till"
-                      ? { ...f, till_number: v }
-                      : f.mpesa_type === "paybill"
-                      ? { ...f, paybill_number: v }
-                      : f,
-                  );
-                }}
-              />
-              <p className="text-[11px] text-muted-foreground">
-                {form.mpesa_type === "till"
-                  ? "5–7 digit Lipa na M-Pesa Till."
-                  : form.mpesa_type === "paybill"
-                  ? "5–7 digit Paybill registered in your business name."
-                  : "Pick Paybill or Till to enable this field."}
-              </p>
-            </div>}
-          </div>
-        </section>
-      )}
-
       {provider === "jmsurf" && (
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-4">
           <div>
             <h2 className="font-semibold flex items-center gap-2"><Wallet className="w-4 h-4 text-primary" /> JMSURF PAY</h2>
             <p className="text-xs text-muted-foreground mt-1">Enter where the money should go. JMSURF PAY sets up your settlement account automatically, and every payment lands there.</p>
           </div>
+          {!jmsurfConfigured && (
+            <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-xs text-foreground">
+              <p className="font-semibold">Connect your Till, Paybill or bank to take M-Pesa payments</p>
+              <p className="mt-0.5 text-muted-foreground">Customers see a JMSURF TECHNOLOGIES prompt and the money goes straight to your account. Cash and other payments keep working meanwhile.</p>
+            </div>
+          )}
           {jmsurfConfigured && (
             <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-success/10 p-3 text-sm text-success">
               <CheckCircle2 className="h-4 w-4 shrink-0" /> Connected: payments go to {
@@ -1246,86 +881,6 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
       )}
 
 
-      {false && (provider === "bank" || (provider === "mpesa" && form.mpesa_type === "bank")) && (
-        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
-                <Landmark className="w-4 h-4" />
-              </div>
-              <div>
-                <h2 className="font-semibold leading-tight">Bank Direct Payout</h2>
-                <p className="text-[11px] text-muted-foreground">Customer M-Pesa STK payments settle into your bank via PayHero.</p>
-              </div>
-            </div>
-            {bankChannelConfigured && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-success/15 text-success">
-                <Check className="w-3 h-3" /> Active
-              </span>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="bank-select" className="text-xs font-medium text-muted-foreground">Bank</Label>
-              <Select
-                value={form.bank_paybill_id || undefined}
-                onValueChange={(id) => {
-                  const b = banks.find((x) => x.id === id);
-                  if (!b) return;
-                  setForm((f) => ({ ...f, bank_paybill_id: b.id, bank_name: b.name, bank_short_code: b.paybill }));
-                }}
-                disabled={banksLoading || banks.length === 0}
-              >
-                <SelectTrigger id="bank-select" className="w-full sm:w-80">
-                  <SelectValue placeholder={banksLoading ? "Loading banks…" : "Select your bank…"} />
-                </SelectTrigger>
-                <SelectContent className="max-h-72">
-                  {banks.map((b) => (
-                    <SelectItem key={b.id} value={b.id}>
-                      {b.name} <span className="text-muted-foreground">· {b.paybill}</span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {!banksLoading && banks.length === 0 && (
-                <p className="text-[11px] text-muted-foreground">Could not load bank list. Try saving again or contact support.</p>
-              )}
-            </div>
-
-            {form.bank_paybill_id && (
-              <>
-                <div className="space-y-1.5">
-                  <Label htmlFor="bank-acc-name" className="text-xs font-medium text-muted-foreground">Account Holder Name</Label>
-                  <Input
-                    id="bank-acc-name"
-                    placeholder="As it appears on the bank account"
-                    maxLength={120}
-                    value={form.bank_account_name}
-                    onChange={(e) => setForm((f) => ({ ...f, bank_account_name: e.target.value.slice(0, 120) }))}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="bank-acc-num" className="text-xs font-medium text-muted-foreground">Bank Account Number</Label>
-                  <Input
-                    id="bank-acc-num"
-                    className="font-mono tracking-wider"
-                    placeholder="e.g. 1280006242"
-                    maxLength={32}
-                    value={form.bank_account_number}
-                    onChange={(e) => setForm((f) => ({ ...f, bank_account_number: e.target.value.replace(/\s/g, "").slice(0, 32) }))}
-                  />
-                </div>
-                <p className="text-[11px] text-muted-foreground sm:col-span-2">
-                  Bank Paybill: <span className="font-mono text-foreground">{form.bank_short_code}</span> · Funds settle here via PayHero.
-                </p>
-              </>
-            )}
-          </div>
-        </section>
-
-      )}
-
       {provider === "paystack" && (
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-3">
           <div className="flex items-center justify-between gap-2">
@@ -1337,7 +892,7 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
                 </span>
               )}
               {canManage && paystackConfigured && (
-                <button onClick={() => clearProviderConfig("paystack")} className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20">
+                <button onClick={clearPaystack} className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20">
                   <Trash2 className="w-3 h-3" /> Remove
                 </button>
               )}
@@ -1365,7 +920,7 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
         </button>
       )}
 
-      {/* Extra gateways, on top of the main M-Pesa/Paystack choice above */}
+      {/* Extra gateways, on top of the main JMSURF Pay/Paystack choice above */}
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 space-y-4">
         <div>
           <h2 className="font-semibold flex items-center gap-2 text-base"><Globe className="w-4 h-4 text-primary" /> More gateways</h2>

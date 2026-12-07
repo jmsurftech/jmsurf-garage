@@ -35,11 +35,10 @@ the platform owner in **Super admin → Settings → Integrations** (stored encr
 | `JMSURFPAY_API_KEY` (also read: `SENDMONEY_API_KEY`) | JMSURF TECHNOLOGIES key: provisions every company's Till / Paybill / bank (`POST /api/saas/provision-tenant`, source `jmsurf-garage`, externalId = company id) and the platform channel (externalId `jmsurf-garage-platform`) | JMSURF PAY |
 | `JMSURFPAY_BASE_URL` | optional, staging JMSURF PAY | JMSURF PAY |
 | `SENDMONEY_WEBHOOK_SECRET` | verifies `X-Webhook-Signature` on JMSURF PAY webhooks (falls back to `PAYMENT_CALLBACK_TOKEN`) | JMSURF PAY |
-| `PAYMENT_CALLBACK_TOKEN` | token on Daraja / PayHero callback URLs (`?token=`) | you (generate) |
+| `PAYMENT_CALLBACK_TOKEN` | token on Daraja callback URLs (`?token=`) | you (generate) |
 | `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_PASSKEY`, `MPESA_SHORTCODE`, `MPESA_ENVIRONMENT` | platform Daraja app, only for package fees collected by Daraja | Safaricom Daraja |
 | `DARAJA_TRUSTED_IPS` | optional CIDR list for C2B callbacks (default Safaricom `196.201.212.0/22`) | Safaricom |
 | `PAYSTACK_SECRET_KEY` | platform Paystack (package fees by card) | Paystack |
-| `PAYHERO_*` | legacy PayHero (kept working) | PayHero |
 | `JMSURF_SMS_API_KEY` | platform SMS (JMSURF TECHNOLOGIES key) | JMSURF SMS |
 | `JMSURF_SMS_SENDER` | optional platform sender ID | JMSURF SMS |
 | `JMSURF_SMS_URL` | optional, default `https://jmsurfsms.co.ke` | JMSURF SMS |
@@ -97,7 +96,7 @@ applied by hand. "Strict" validation refuses unknown accounts before the money m
 External Validation). B2C (payouts) stays off.
 
 ### Other gateways
-Paystack (company key in business_settings), PayHero (legacy) and the extra gateways in `providers.js`
+Paystack (company key in business_settings) and the extra gateways in `providers.js`
 work as before; only identifiers changed.
 
 ### JMSURF SMS

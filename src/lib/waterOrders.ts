@@ -157,7 +157,8 @@ export function useOrderPrompt() {
       if (error || !data?.success) throw new Error(error || data?.error || "M-Pesa did not accept the prompt");
       return;
     }
-    if (["mpesa", "payhero", "bank"].includes(provider)) {
+    // Older saved gateways ("mpesa", "bank") now collect through JMSURF PAY as well.
+    if (["mpesa", "bank"].includes(provider)) {
       const { data, error } = await posMpesaPrompt({
         phone, amount: sale.total, tenant_id: tenantId, tenant_slug: slug, pos_transaction_id: sale.transaction_id,
         account_ref: String((biz as any)?.mpesa_account_reference || slug || "JMSURF").slice(0, 12), prompt_label: "jmsurf",

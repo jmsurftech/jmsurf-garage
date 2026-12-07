@@ -7,7 +7,7 @@ export const BRAND_DOMAINS: Record<string, string> = {
   infobip: "infobip.com", advanta: "advantasms.com", celcom: "celcomafrica.com", apiwap: "apiwap.com", whatsapp: "whatsapp.com",
   mpesa: "safaricom.co.ke", daraja: "safaricom.co.ke", paystack: "paystack.com", flutterwave: "flutterwave.com", stripe: "stripe.com",
   paypal: "paypal.com", kopokopo: "kopokopo.co.ke", intasend: "intasend.com", pesapal: "pesapal.com", mtn_momo: "mtn.com",
-  airtel: "airtel.africa", waafipay: "waafipay.com", chapa: "chapa.co", payhero: "payhero.co.ke", kcb: "kcbgroup.com",
+  airtel: "airtel.africa", waafipay: "waafipay.com", chapa: "chapa.co", kcb: "kcbgroup.com",
   equity: "equitybank.co.ke", coop: "co-opbank.co.ke", ncba: "ncbagroup.com", r2: "cloudflare.com", aws: "aws.amazon.com",
   wasabi: "wasabi.com", b2: "backblaze.com", spaces: "digitalocean.com", google: "google.com", microsoft: "microsoft.com",
   ses: "aws.amazon.com", sendgrid: "sendgrid.com", mailgun: "mailgun.com", brevo: "brevo.com", postmark: "postmarkapp.com",

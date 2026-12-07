@@ -634,9 +634,6 @@ export type Database = {
           mpesa_shortcode: string | null
           mpesa_till_number: string | null
           mpesa_transaction_type: string
-          payhero_api_password: string | null
-          payhero_api_username: string | null
-          payhero_channel_id: string | null
           payment_provider: string
           paystack_public_key: string | null
           paystack_secret_key: string | null
@@ -687,9 +684,6 @@ export type Database = {
           mpesa_shortcode?: string | null
           mpesa_till_number?: string | null
           mpesa_transaction_type?: string
-          payhero_api_password?: string | null
-          payhero_api_username?: string | null
-          payhero_channel_id?: string | null
           payment_provider?: string
           paystack_public_key?: string | null
           paystack_secret_key?: string | null
@@ -740,9 +734,6 @@ export type Database = {
           mpesa_shortcode?: string | null
           mpesa_till_number?: string | null
           mpesa_transaction_type?: string
-          payhero_api_password?: string | null
-          payhero_api_username?: string | null
-          payhero_channel_id?: string | null
           payment_provider?: string
           paystack_public_key?: string | null
           paystack_secret_key?: string | null

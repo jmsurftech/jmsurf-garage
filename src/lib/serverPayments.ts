@@ -2,8 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Payments are handled by the app's own server, which ships with every deploy.
- * When that server is not available, we fall
- * back to the older backend function so nothing breaks while testing.
+ * Shop M-Pesa prompts go through JMSURF PAY (money straight to the shop's own account).
  */
 
 type CallResult<T> = { data: T | null; error: string | null; unavailable?: boolean };
@@ -69,38 +68,7 @@ export async function readFunctionError(error: any, data: any): Promise<string> 
   return String(data?.error || error?.message || "");
 }
 
-const DEPLOYED_FUNCTIONS = new Set(["payhero-list-banks"]);
-
-async function fallbackToFunction<T>(name: string, body: Record<string, unknown>): Promise<CallResult<T>> {
-  const { data, error } = await supabase.functions.invoke(name, { body });
-  if (error || (data as any)?.error) {
-    return { data: (data as T) ?? null, error: (await readFunctionError(error, data)) || "That did not go through." };
-  }
-  return { data: data as T, error: null };
-}
-
-async function callWithFallback<T>(
-  path: string,
-  functionName: string,
-  body: Record<string, unknown>,
-): Promise<CallResult<T>> {
-  const result = await callServer<T>(path, body);
-  // Only functions that are actually deployed may be used as a fallback.
-  if (result.unavailable && DEPLOYED_FUNCTIONS.has(functionName)) return await fallbackToFunction<T>(functionName, body);
-  if (result.unavailable) return { data: null, error: "Could not reach the payment service. Check your connection and try again." };
-  return result;
-}
-
-/** Links a shop's Till, Paybill or bank account with the payment network. */
-export function registerPayoutChannel(body: Record<string, unknown>) {
-  return callWithFallback<{ success?: boolean; channel?: unknown; error?: string }>(
-    "/api/payments/payhero/register-channel",
-    "payhero-register-channel",
-    body,
-  );
-}
-
-/** Sends the customer an M-Pesa prompt for a sale. */
+/** Sends the customer an M-Pesa prompt for a sale (JMSURF PAY; the server picks the shop's account). */
 export function posMpesaPrompt(body: Record<string, unknown>) {
   return callServer<{
     success?: boolean;
@@ -108,15 +76,7 @@ export function posMpesaPrompt(body: Record<string, unknown>) {
     external_reference?: string;
     error?: string;
     prompt_sent?: boolean | null;
-  }>("/api/payments/payhero/stk-push", body);
-}
-
-/** Asks the payment network what happened to a sale payment. */
-export function posMpesaStatus(body: Record<string, unknown>) {
-  return callServer<{ resolved_status?: string }>(
-    "/api/payments/payhero/status",
-    body,
-  );
+  }>("/api/payments/stk-push", body);
 }
 
 /** JMSURF PAY settlement is configured and verified by our server. */
@@ -167,13 +127,11 @@ export function paystackVerify(body: Record<string, unknown>) {
   return callServer<{ success?: boolean; status?: string }>("/api/payments/paystack/verify", body);
 }
 
-/** Bank list for the payout destination picker. */
-export function listPayoutBanks() {
-  return callWithFallback<{ banks?: Array<{ id?: string; name: string; paybill: string }> }>(
-    "/api/payments/payhero/banks",
-    "payhero-list-banks",
-    {},
-  );
+/** Bank list for the settlement destination picker. */
+export async function listPayoutBanks() {
+  const result = await callServer<{ banks?: Array<{ id?: string; name: string; paybill: string }> }>("/api/payments/banks", {});
+  if (result.unavailable) return { data: null, error: "Could not reach the payment service. Check your connection and try again." };
+  return result;
 }
 
 /** Starts or checks a package (subscription) payment. */

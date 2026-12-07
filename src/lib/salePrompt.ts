@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import {
-  posMpesaPrompt, posMpesaStatus, jmsurfMpesaPrompt, jmsurfMpesaStatus, darajaMpesaPrompt, darajaMpesaStatus,
+  posMpesaPrompt, jmsurfMpesaPrompt, jmsurfMpesaStatus, darajaMpesaPrompt, darajaMpesaStatus,
 } from "@/lib/serverPayments";
 
 /**
@@ -24,9 +24,8 @@ export async function sendSalePrompt(shop: PromptShop, saleId: string, phone: st
 /** The sale's status after asking the payment network. */
 export async function checkSalePrompt(shop: PromptShop, saleId: string): Promise<string> {
   try {
-    if (shop.provider === "jmsurf") await jmsurfMpesaStatus({ pos_transaction_id: saleId, tenant_id: shop.tenantId });
-    else if (shop.provider === "daraja") await darajaMpesaStatus({ pos_transaction_id: saleId });
-    else await posMpesaStatus({ pos_transaction_id: saleId });
+    if (shop.provider === "daraja") await darajaMpesaStatus({ pos_transaction_id: saleId });
+    else await jmsurfMpesaStatus({ pos_transaction_id: saleId, tenant_id: shop.tenantId });
   } catch { /* the saved sale below is the truth */ }
   const { data } = await (supabase as any).from("transactions").select("status").eq("id", saleId).maybeSingle();
   return String(data?.status || "pending");

@@ -11,16 +11,12 @@ import AdminRemindersPanel from "@/components/admin/AdminRemindersPanel";
 import GatewaysPanel from "@/components/GatewaysPanel";
 import { cn } from "@/lib/utils";
 import { sendSmtpTest } from "@/lib/platformEmail";
-import { listPayoutBanks } from "@/lib/serverPayments";
 import PlatformSettlement from "@/components/admin/PlatformSettlement";
 import AdminMfaPanel from "@/components/admin/AdminMfaPanel";
-import { KENYA_BANK_PAYBILLS } from "@/lib/kenyaBanks";
 import { PlugZap } from "lucide-react";
 import { lazyPage } from "@/lib/lazyPage";
 import { Suspense } from "react";
 const PlatformIntegrations = lazyPage(() => import("@/garage/integrations/PlatformIntegrations"));
-
-type PayheroBank = { id: string; name: string; paybill: string };
 
 type Tab = "general" | "integrations" | "tracking" | "smtp" | "messaging" | "reminders" | "payment" | "session" | "security";
 
@@ -41,8 +37,6 @@ export default function AdminSettings() {
   const [settings, setSettings] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(false);
   const [testingSmtp, setTestingSmtp] = useState(false);
-  const [banks, setBanks] = useState<PayheroBank[]>([]);
-  const [banksLoading, setBanksLoading] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -54,34 +48,6 @@ export default function AdminSettings() {
       }
     });
   }, []);
-
-  // Lazy-load PayHero bank list (cached) when payment tab opens
-  useEffect(() => {
-    if (tab !== "payment" || banks.length > 0) return;
-    const CACHE_KEY = "payhero_banks_v1";
-    const TTL_MS = 24 * 60 * 60 * 1000;
-    try {
-      const raw = localStorage.getItem(CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed?.ts && Date.now() - parsed.ts < TTL_MS && Array.isArray(parsed.banks)) {
-          setBanks(parsed.banks);
-          return;
-        }
-      }
-    } catch {}
-    setBanks(KENYA_BANK_PAYBILLS);
-    setBanksLoading(true);
-    listPayoutBanks()
-      .then(({ data }: any) => {
-        const list: PayheroBank[] = Array.isArray(data?.banks) ? data.banks : [];
-        if (!list.length) return;
-        setBanks(list);
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), banks: list })); } catch {}
-      })
-      .catch(() => {})
-      .finally(() => setBanksLoading(false));
-  }, [tab]);
 
   const save = async (key: string, override?: any) => {
     const value = override !== undefined ? override : settings[key];
@@ -277,9 +243,10 @@ export default function AdminSettings() {
           {tab === "integrations" && <Suspense fallback={null}><PlatformIntegrations /></Suspense>}
 
           {tab === "payment" && (() => {
-            const rawProvider = String(settings.subscription_billing?.provider || "daraja");
-            const provider: "jmsurf" | "payhero" | "daraja" | "paystack" =
-              rawProvider === "mpesa" || rawProvider === "bank" ? "payhero" : (rawProvider as any);
+            // JMSURF Pay is the default; older saved choices ("payhero", "mpesa", "bank") read as JMSURF Pay.
+            const rawProvider = String(settings.subscription_billing?.provider || "jmsurf");
+            const provider: "jmsurf" | "daraja" | "paystack" =
+              rawProvider === "daraja" || rawProvider === "paystack" ? rawProvider : "jmsurf";
             const savedProvider = provider;
             const setProvider = (p: string) => updateField("subscription_billing", "provider", p);
   
@@ -289,7 +256,6 @@ export default function AdminSettings() {
             const paystack = settings.payment?.paystack || {};
   
             const jmsurfConfigured = !!settings.subscription_billing?.jmsurf?.tenant_code;
-            const payheroConfigured = !!settings.subscription_billing?.payhero?.channel_id;
             const darajaConfigured = !!(daraja.shortcode && daraja.passkey && daraja.consumer_key && daraja.consumer_secret);
             const bankConfigured = !!(bank.bank_paybill_id && bank.account_number && bank.account_name);
             const paystackConfigured = !!(paystack.public_key && paystack.secret_key);
@@ -358,9 +324,8 @@ export default function AdminSettings() {
                       Active: <span className="text-foreground capitalize">{provider}</span>
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <ProviderTile id="jmsurf" name="JMSURF Pay" subtitle="Till, Paybill or bank via JMSURF PAY" configured={jmsurfConfigured} />
-                    <ProviderTile id="payhero" name="PayHero" subtitle="Till, Paybill or bank" configured={payheroConfigured} />
                     <ProviderTile id="paystack" name="Paystack" subtitle="Cards + M-Pesa" configured={paystackConfigured} />
                     <ProviderTile id="daraja" name="Daraja" subtitle="Your Safaricom Daraja app" configured={darajaConfigured} />
                   </div>
@@ -369,9 +334,8 @@ export default function AdminSettings() {
                   )}
                 </section>
   
-                {(provider === "jmsurf" || provider === "payhero") && (
+                {provider === "jmsurf" && (
                   <PlatformSettlement
-                    provider={provider}
                     onLinked={() => supabase.from("platform_settings").select("*").then(({ data }) => {
                       if (!data) return;
                       const map: Record<string, any> = {};
@@ -457,44 +421,6 @@ export default function AdminSettings() {
                   </section>
                 )}
   
-                {/* PayHero platform credentials — shared by shop M-Pesa prompts and payouts */}
-                <section className="bg-muted/30 border border-border rounded-2xl p-3 sm:p-4">
-                  {sectionHeader(
-                    "PayHero platform keys",
-                    "For company M-Pesa prompts, payouts and the bank list.",
-                    !!(settings.payment?.payhero?.api_username && settings.payment?.payhero?.api_password),
-                  )}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
-                    <div>
-                      <label className="text-xs text-muted-foreground block mb-1">API Username</label>
-                      <input className="fi" placeholder="Enter API username"
-                        value={settings.payment?.payhero?.api_username || ""}
-                        onChange={e => updateField("payment", "payhero.api_username", e.target.value.trim())} />
-                    </div>
-                    <div>
-                      <label className="text-xs text-muted-foreground block mb-1">API Password</label>
-                      <input type="password" className="fi" placeholder="Enter API password"
-                        value={settings.payment?.payhero?.api_password || ""}
-                        onChange={e => updateField("payment", "payhero.api_password", e.target.value.trim())} />
-                    </div>
-                    <div>
-                      <label className="text-xs text-muted-foreground block mb-1">Account ID</label>
-                      <input className="fi" placeholder="Enter account ID"
-                        value={settings.payment?.payhero?.account_id || ""}
-                        onChange={e => updateField("payment", "payhero.account_id", e.target.value.replace(/\D/g, ""))} />
-                    </div>
-                    <div className="sm:col-span-3">
-                      <label className="text-xs text-muted-foreground block mb-1">Basic Auth Token (optional)</label>
-                      <input className="fi" placeholder="Enter token (only if given instead of username and password)"
-                        value={settings.payment?.payhero?.basic_auth_token || ""}
-                        onChange={e => updateField("payment", "payhero.basic_auth_token", e.target.value.trim())} />
-                    </div>
-                  </div>
-  
-                </section>
-  
-  
-  
                 <section className="bg-muted/30 border border-border rounded-2xl p-3 sm:p-4 space-y-3">
                 <div>
                   <h2 className="font-semibold text-foreground">More ways to pay</h2>
@@ -513,6 +439,7 @@ export default function AdminSettings() {
                     // and save exactly what is on screen.
                     const pay = { ...(settings.payment || {}) };
                     ["mpesa", "daraja", "bank", "paystack"].forEach((k) => { if (k !== provider) pay[k] = k === "mpesa" ? pay[k] : {}; });
+                    delete pay.payhero; // PayHero is retired: its old keys are not kept.
                     setSettings((prev) => ({ ...prev, payment: pay }));
                     await save("subscription_billing");
                     await save("payment", pay);

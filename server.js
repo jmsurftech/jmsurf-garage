@@ -4,7 +4,7 @@ import { promises as fs, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import nodemailer from "nodemailer";
-import { configurePayments, isPaymentsRoute, handlePaymentsRequest, startPayheroReconciler } from "./payments.js";
+import { configurePayments, isPaymentsRoute, handlePaymentsRequest } from "./payments.js";
 import { handleSendMoneyRequest, startSendMoneyReconciler, startInvoicePromptReconciler } from "./sendmoney.js";
 import { configureStaff, isStaffRoute, handleStaffRequest, domainVerifyResponse, startDomainPayments } from "./staff.js";
 import { shopBrand, brandHtml, serveBrandAsset } from "./shopBrand.js";
@@ -1421,7 +1421,6 @@ async function handleEmailReceipt(req, res) {
 // The payment routes reuse this server's JSON reply helper.
 configurePayments({ sendJson });
 startSendMoneyReconciler();
-startPayheroReconciler();
 startRecurringScheduler();
 startMonitor((message) => deliverSavedSmtp(message));
 startGatewayReconciler();

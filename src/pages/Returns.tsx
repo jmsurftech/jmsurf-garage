@@ -29,7 +29,7 @@ const METHODS = [
 const methodLabel = (m: string) => m === "credit_note" ? "Exchange credit" : METHODS.find((x) => x.value === m)?.label || m;
 const receiptNo = (id: string) => id.slice(0, 8).toUpperCase();
 const lineKey = (l: any) => `${l.product_id || l.id}|${l.variant_id || ""}`;
-const PROMPT_PROVIDERS = ["jmsurf", "daraja", "mpesa", "payhero", "bank"];
+const PROMPT_PROVIDERS = ["jmsurf", "daraja", "mpesa", "bank"];
 
 export default function Returns() {
   const tenantId = useTenantId();

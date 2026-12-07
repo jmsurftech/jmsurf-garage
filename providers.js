@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// Payment gateways beyond M-Pesa/PayHero/Paystack, used both by shops (to be
+// Payment gateways beyond M-Pesa (JMSURF PAY) and Paystack, used both by shops (to be
 // paid for sales) and by the platform (to be paid for packages).
 //
 // Every provider has:

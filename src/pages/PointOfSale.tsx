@@ -43,7 +43,7 @@ import { useVariantsByProduct, type ProductVariant } from "@/hooks/useVariants";
 import { useCreateOpenBill, useUpdateBillItems, useOpenBills, safeNum } from "@/hooks/useOpenBills";
 import { sendReceiptEmail } from "@/lib/platformEmail";
 import {
-  posMpesaPrompt, posMpesaStatus, jmsurfMpesaPrompt, jmsurfMpesaStatus,
+  posMpesaPrompt, jmsurfMpesaPrompt, jmsurfMpesaStatus,
   darajaMpesaPrompt, darajaMpesaStatus, paystackInitialize, paystackVerify,
 } from "@/lib/serverPayments";
 
@@ -611,9 +611,7 @@ export default function PointOfSale() {
 
       if (!data) return;
 
-      const isJmsurfPayment = String((data as any).mpesa_ref || "").startsWith("jmsurf:");
       const isDarajaPayment = String((data as any).mpesa_ref || "").startsWith("daraja:");
-      const isPayheroPayment = String((data as any).mpesa_ref || "").startsWith("payhero:") || isDarajaPayment;
       if (data.status === "pending" && Date.now() - pendingMpesa.startedAt > MPESA_TIMEOUT_MS) setMpesaDelayed(true);
 
       pollCount++;
@@ -623,11 +621,10 @@ export default function PointOfSale() {
         // cancellation on the phone shows on the till straight away instead of
         // waiting for a confirmation message that may never arrive.
         try {
-          const live: any = isJmsurfPayment
-            ? await jmsurfMpesaStatus({ pos_transaction_id: pendingMpesa.txId, tenant_id: tenant?.id || profile?.tenant_id })
-            : isDarajaPayment
-              ? await darajaMpesaStatus({ pos_transaction_id: pendingMpesa.txId })
-              : await posMpesaStatus({ pos_transaction_id: pendingMpesa.txId });
+          // Shop prompts go through JMSURF PAY; only shops with their own Daraja keys use Daraja.
+          const live: any = isDarajaPayment
+            ? await darajaMpesaStatus({ pos_transaction_id: pendingMpesa.txId })
+            : await jmsurfMpesaStatus({ pos_transaction_id: pendingMpesa.txId, tenant_id: tenant?.id || profile?.tenant_id });
           const livePayload: any = live?.data ?? live;
           const resolved = String(livePayload?.resolved_status || livePayload?.status || "");
           if (resolved === "completed" || resolved === "failed" || resolved === "cancelled") {
@@ -1684,13 +1681,13 @@ export default function PointOfSale() {
       }
 
       // Direct Daraja (tenant's own Safaricom app) goes directly to their Paybill/Till.
-      // Platform M-Pesa uses the registered direct merchant channel so funds land
-      // straight in the merchant Till while the prompt label is forced to JMSURF.
+      // Anything else goes through JMSURF PAY: the prompt shows JMSURF TECHNOLOGIES and
+      // the money lands straight in the shop's own Till, Paybill or bank.
       const useDirectDaraja = provider === "daraja";
 
       setMpesaLoading(true);
       try {
-        const useFn: string = useDirectDaraja ? "mpesa-stk-push" : "payhero-stk-push";
+        const useFn: string = useDirectDaraja ? "mpesa-stk-push" : "jmsurf-stk-push";
         const body = useDirectDaraja
           ? {
               phone,

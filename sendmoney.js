@@ -238,7 +238,7 @@ async function pushSale(tenantId, transactionId, rawPhone) {
     one('transactions', `id=eq.${transactionId}`, 'id,tenant_id,total,status,payment_method'),
     one('sendmoney_payments', `pos_transaction_id=eq.${transactionId}`),
   ]);
-  if (!tenant) return { error: 'Save a JMSURF Till, Paybill or bank account first', status: 409 };
+  if (!tenant) return { error: 'M-Pesa is not connected yet. A shop admin can link the Till, Paybill or bank in Settings, Payment gateways.', status: 409 };
   if (active?.payment_provider !== 'jmsurf') return { error: 'JMSURF is not the active payment gateway', status: 409 };
   if (!sale || sale.tenant_id !== tenantId || sale.payment_method !== 'mpesa' || sale.status !== 'pending') {
     return { error: 'This pending sale is not eligible for an M-Pesa prompt', status: 409 };
