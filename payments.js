@@ -1028,8 +1028,6 @@ export async function handlePaymentsRequest(req, res, pathname, search, body) {
   try {
     switch (pathname) {
       case "/api/payments/stk-push":
-      // Old path: tills still on an older release keep working until they update (JMSURF PAY behind it).
-      case "/api/payments/payhero/stk-push":
         return await handlePosStkPush(req, res, body);
       case "/api/payments/subscription":
         return await handleSubscription(req, res, body);

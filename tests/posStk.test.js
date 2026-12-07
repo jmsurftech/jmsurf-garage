@@ -42,7 +42,7 @@ function mock(calls, { linked = true } = {}) {
   };
 }
 
-for (const path of ['/api/payments/stk-push', '/api/payments/payhero/stk-push']) {
+for (const path of ['/api/payments/stk-push']) {
   test(`${path} prompts through JMSURF PAY with the shop's own channel`, async () => {
     const originalFetch = globalThis.fetch;
     const calls = [];
@@ -57,7 +57,7 @@ for (const path of ['/api/payments/stk-push', '/api/payments/payhero/stk-push'])
       assert.equal(push.body.tenantCode, 'tnnt_shop');
       assert.equal(push.body.amount, 120);
       assert.ok(calls.some((c) => c.path === '/rest/v1/transactions' && c.method === 'PATCH' && c.body.mpesa_ref === 'jmsurf:ws_CO_shop'));
-      assert.ok(calls.every((c) => !/payhero/i.test(c.host + c.path)));
+      assert.ok(calls.every((c) => c.host === 'db.example.test' || c.host === 'jmsurfpay.co.ke'));
     } finally { globalThis.fetch = originalFetch; }
   });
 }
@@ -75,8 +75,8 @@ test('A shop with no Till, Paybill or bank linked is told to link one and no pro
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test('PayHero routes are gone', async () => {
-  for (const path of ['/api/payments/payhero/status', '/api/payments/payhero/callback', '/api/payments/payhero/register-channel', '/api/payments/subscription/payhero-callback']) {
+test('Unknown payment routes answer 404', async () => {
+  for (const path of ['/api/payments/gateway/stk-push', '/api/payments/gateway/status', '/api/payments/gateway/callback', '/api/payments/subscription/gateway-callback']) {
     const result = await route(path, {});
     assert.equal(result.status, 404, path);
   }

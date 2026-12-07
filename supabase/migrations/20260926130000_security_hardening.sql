@@ -302,7 +302,7 @@ CREATE INDEX IF NOT EXISTS idx_open_bills_location_id ON public.open_bills (loca
 CREATE INDEX IF NOT EXISTS idx_packing_lists_customer_id ON public.packing_lists (customer_id);
 CREATE INDEX IF NOT EXISTS idx_packing_lists_invoice_id ON public.packing_lists (invoice_id);
 CREATE INDEX IF NOT EXISTS idx_packing_lists_transaction_id ON public.packing_lists (transaction_id);
-CREATE INDEX IF NOT EXISTS idx_payhero_transactions_payout_channel_id ON public.payhero_transactions (payout_channel_id);
+CREATE INDEX IF NOT EXISTS idx_legacy_mpesa_transactions_payout_channel_id ON public.legacy_mpesa_transactions (payout_channel_id);
 CREATE INDEX IF NOT EXISTS idx_product_bundle_items_product_id ON public.product_bundle_items (product_id);
 CREATE INDEX IF NOT EXISTS idx_product_bundle_items_variant_id ON public.product_bundle_items (variant_id);
 CREATE INDEX IF NOT EXISTS idx_product_stocks_variant_id ON public.product_stocks (variant_id);

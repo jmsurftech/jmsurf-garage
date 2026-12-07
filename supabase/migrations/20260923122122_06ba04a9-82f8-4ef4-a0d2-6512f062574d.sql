@@ -8,18 +8,18 @@ CREATE POLICY biz_settings_select ON public.business_settings FOR SELECT TO auth
 
 -- 2) Tenant members need to read AND write their own shop's M-Pesa payment records,
 --    otherwise status polling stalls forever for anyone who is not a super admin.
-DROP POLICY IF EXISTS pht_select ON public.payhero_transactions;
-CREATE POLICY pht_select ON public.payhero_transactions
+DROP POLICY IF EXISTS pht_select ON public.legacy_mpesa_transactions;
+CREATE POLICY pht_select ON public.legacy_mpesa_transactions
   FOR SELECT TO authenticated
   USING (tenant_id = public.current_user_tenant_id() OR public.has_role(auth.uid(),'super_admin'::app_role));
 
-DROP POLICY IF EXISTS pht_tenant_insert ON public.payhero_transactions;
-CREATE POLICY pht_tenant_insert ON public.payhero_transactions
+DROP POLICY IF EXISTS pht_tenant_insert ON public.legacy_mpesa_transactions;
+CREATE POLICY pht_tenant_insert ON public.legacy_mpesa_transactions
   FOR INSERT TO authenticated
   WITH CHECK (tenant_id = public.current_user_tenant_id() OR public.has_role(auth.uid(),'super_admin'::app_role));
 
-DROP POLICY IF EXISTS pht_tenant_update ON public.payhero_transactions;
-CREATE POLICY pht_tenant_update ON public.payhero_transactions
+DROP POLICY IF EXISTS pht_tenant_update ON public.legacy_mpesa_transactions;
+CREATE POLICY pht_tenant_update ON public.legacy_mpesa_transactions
   FOR UPDATE TO authenticated
   USING (tenant_id = public.current_user_tenant_id() OR public.has_role(auth.uid(),'super_admin'::app_role))
   WITH CHECK (tenant_id = public.current_user_tenant_id() OR public.has_role(auth.uid(),'super_admin'::app_role));
@@ -30,8 +30,8 @@ CREATE POLICY tpc_select ON public.tenant_payout_channels
   FOR SELECT TO authenticated
   USING (tenant_id = public.current_user_tenant_id() OR public.has_role(auth.uid(),'super_admin'::app_role));
 
-GRANT SELECT, INSERT, UPDATE ON public.payhero_transactions TO authenticated;
-GRANT ALL ON public.payhero_transactions TO service_role;
+GRANT SELECT, INSERT, UPDATE ON public.legacy_mpesa_transactions TO authenticated;
+GRANT ALL ON public.legacy_mpesa_transactions TO service_role;
 GRANT SELECT ON public.business_settings TO authenticated;
 GRANT SELECT ON public.tenant_payout_channels TO authenticated;
 

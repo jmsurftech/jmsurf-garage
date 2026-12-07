@@ -243,7 +243,7 @@ export default function AdminSettings() {
           {tab === "integrations" && <Suspense fallback={null}><PlatformIntegrations /></Suspense>}
 
           {tab === "payment" && (() => {
-            // JMSURF Pay is the default; older saved choices ("payhero", "mpesa", "bank") read as JMSURF Pay.
+            // JMSURF Pay is the default; any other saved choice reads as JMSURF Pay.
             const rawProvider = String(settings.subscription_billing?.provider || "jmsurf");
             const provider: "jmsurf" | "daraja" | "paystack" =
               rawProvider === "daraja" || rawProvider === "paystack" ? rawProvider : "jmsurf";
@@ -439,7 +439,6 @@ export default function AdminSettings() {
                     // and save exactly what is on screen.
                     const pay = { ...(settings.payment || {}) };
                     ["mpesa", "daraja", "bank", "paystack"].forEach((k) => { if (k !== provider) pay[k] = k === "mpesa" ? pay[k] : {}; });
-                    delete pay.payhero; // PayHero is retired: its old keys are not kept.
                     setSettings((prev) => ({ ...prev, payment: pay }));
                     await save("subscription_billing");
                     await save("payment", pay);

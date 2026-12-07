@@ -67,9 +67,9 @@ CREATE OR REPLACE VIEW public.business_settings_safe WITH (security_barrier = tr
             WHEN 'jmsurf'::text THEN (EXISTS ( SELECT 1
                FROM sendmoney_tenants st
               WHERE st.tenant_id = bs.tenant_id))
-            WHEN 'mpesa'::text THEN m.payhero_channel OR COALESCE(NULLIF(bs.mpesa_till_number, ''::text), bs.mpesa_shortcode, ''::text) ~ '^[0-9]{5,7}$'::text
-            WHEN 'payhero'::text THEN m.payhero_channel OR COALESCE(NULLIF(bs.mpesa_till_number, ''::text), bs.mpesa_shortcode, ''::text) ~ '^[0-9]{5,7}$'::text
-            WHEN 'bank'::text THEN m.payhero_channel
+            WHEN 'mpesa'::text THEN m.legacy_mpesa_channel OR COALESCE(NULLIF(bs.mpesa_till_number, ''::text), bs.mpesa_shortcode, ''::text) ~ '^[0-9]{5,7}$'::text
+            WHEN 'mpesa_gateway'::text THEN m.legacy_mpesa_channel OR COALESCE(NULLIF(bs.mpesa_till_number, ''::text), bs.mpesa_shortcode, ''::text) ~ '^[0-9]{5,7}$'::text
+            WHEN 'bank'::text THEN m.legacy_mpesa_channel
             WHEN 'daraja'::text THEN COALESCE(bs.mpesa_consumer_key, ''::text) <> ''::text AND COALESCE(bs.mpesa_consumer_secret, ''::text) <> ''::text AND COALESCE(bs.mpesa_passkey, ''::text) <> ''::text AND COALESCE(bs.mpesa_shortcode, ''::text) <> ''::text
             WHEN 'paystack'::text THEN COALESCE(bs.paystack_secret_key, ''::text) <> ''::text
             ELSE false
@@ -95,7 +95,7 @@ CREATE OR REPLACE VIEW public.business_settings_safe WITH (security_barrier = tr
      CROSS JOIN LATERAL ( SELECT has_role(uid(), 'admin'::app_role) OR has_role(uid(), 'manager'::app_role) OR has_role(uid(), 'super_admin'::app_role) AS manager,
             (EXISTS ( SELECT 1
                    FROM tenant_payout_channels c
-                  WHERE c.tenant_id = bs.tenant_id AND c.is_active AND c.payhero_channel_id IS NOT NULL)) AS payhero_channel) m
+                  WHERE c.tenant_id = bs.tenant_id AND c.is_active AND c.legacy_mpesa_channel_id IS NOT NULL)) AS legacy_mpesa_channel) m
   WHERE uid() IS NOT NULL AND (bs.tenant_id = current_user_tenant_id() OR has_role(uid(), 'super_admin'::app_role));
 
 GRANT SELECT ON public.business_settings_safe TO authenticated;

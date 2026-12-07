@@ -2,7 +2,7 @@
 --
 -- Every sale that becomes completed reduces stock exactly once, inside the
 -- database, whatever the payment method or till: cash, card, split, M-Pesa
--- (PayHero, JMSURF, Daraja, Paystack), open bills, backdated sales and offline
+-- (M-Pesa gateway, JMSURF, Daraja, Paystack), open bills, backdated sales and offline
 -- sales when they sync. Browsers no longer write stock figures for sales, so
 -- two tills selling at once can no longer overwrite each other.
 --
@@ -119,7 +119,7 @@ BEGIN
      -- Current tills mark their sales; M-Pesa sales confirmed by the payment
      -- server are always reduced here (the settlement no longer does it).
      AND (NEW.stock_by_server
-          OR (TG_OP = 'UPDATE' AND coalesce(OLD.mpesa_ref, '') ~ '^(payhero|jmsurf|daraja):')) THEN
+          OR (TG_OP = 'UPDATE' AND coalesce(OLD.mpesa_ref, '') ~ '^(mpesa|jmsurf|daraja):')) THEN
     PERFORM public.apply_sale_stock(NEW);
     NEW.stock_applied_at := now();
   END IF;
@@ -137,29 +137,29 @@ CREATE TRIGGER apply_sale_stock
 -- The payment settlement functions used to deduct stock themselves. Stock is
 -- now handled by the trigger above when they mark the sale completed, so the
 -- settlement only records the payment outcome.
-CREATE OR REPLACE FUNCTION public.settle_payhero_payment(p_pos_transaction_id uuid, p_status text, p_receipt text DEFAULT NULL::text, p_provider_status jsonb DEFAULT NULL::jsonb)
+CREATE OR REPLACE FUNCTION public.settle_legacy_mpesa_payment(p_pos_transaction_id uuid, p_status text, p_receipt text DEFAULT NULL::text, p_provider_status jsonb DEFAULT NULL::jsonb)
  RETURNS text
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
-  p public.payhero_transactions%ROWTYPE;
+  p public.legacy_mpesa_transactions%ROWTYPE;
   t public.transactions%ROWTYPE;
 BEGIN
   IF p_status NOT IN ('pending','completed','failed','cancelled') THEN
     RAISE EXCEPTION 'Invalid payment outcome';
   END IF;
-  SELECT * INTO p FROM public.payhero_transactions
+  SELECT * INTO p FROM public.legacy_mpesa_transactions
     WHERE pos_transaction_id = p_pos_transaction_id FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'PayHero payment not found'; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'M-Pesa gateway payment not found'; END IF;
   SELECT * INTO t FROM public.transactions
     WHERE id = p_pos_transaction_id AND tenant_id = p.tenant_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found for payment'; END IF;
   IF p.amount IS DISTINCT FROM t.total THEN RAISE EXCEPTION 'Payment amount does not match sale'; END IF;
   IF p.status = 'completed' THEN RETURN 'completed'; END IF;
   IF t.status = 'completed' THEN
-    RAISE EXCEPTION 'Sale was completed outside the PayHero payment';
+    RAISE EXCEPTION 'Sale was completed outside the M-Pesa gateway payment';
   END IF;
   IF p.status IN ('failed','cancelled') AND p_status <> 'completed' THEN RETURN p.status; END IF;
 
@@ -176,7 +176,7 @@ BEGIN
       mpesa_error_payload = p_provider_status
       WHERE id = t.id AND status = 'pending';
   END IF;
-  UPDATE public.payhero_transactions SET status = p_status,
+  UPDATE public.legacy_mpesa_transactions SET status = p_status,
     mpesa_receipt = CASE WHEN p_status = 'completed' THEN p_receipt ELSE mpesa_receipt END,
     result_desc = left(coalesce(p_provider_status->>'status', p_status), 500),
     raw_callback = p_provider_status,

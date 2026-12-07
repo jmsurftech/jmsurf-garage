@@ -11,7 +11,7 @@ revoke execute on function public.consume_sms_units(uuid, integer) from public, 
 revoke execute on function public.refund_sms_units(uuid, integer) from public, anon, authenticated;
 revoke execute on function public._purchase_bill(uuid) from public, anon, authenticated;
 do $$ begin
-  execute 'revoke execute on function public.settle_payhero_payment from public, anon, authenticated';
+  execute 'revoke execute on function public.settle_legacy_mpesa_payment from public, anon, authenticated';
 exception when others then
   perform 1;
 end $$;
@@ -19,7 +19,7 @@ do $$
 declare f record;
 begin
   for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-           where n.nspname = 'public' and p.proname in ('settle_payhero_payment', 'confirm_user_email', 'rls_auto_enable', 'settle_invoice_mpesa') loop
+           where n.nspname = 'public' and p.proname in ('settle_legacy_mpesa_payment', 'confirm_user_email', 'rls_auto_enable', 'settle_invoice_mpesa') loop
     execute format('revoke execute on function %s from public, anon', f.sig);
   end loop;
   -- keep signed-in admins able to verify their own staff (checked inside the function)
@@ -28,7 +28,7 @@ begin
     execute format('grant execute on function %s to authenticated', f.sig);
   end loop;
   for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-           where n.nspname = 'public' and p.proname in ('settle_payhero_payment', 'settle_invoice_mpesa', 'rls_auto_enable') loop
+           where n.nspname = 'public' and p.proname in ('settle_legacy_mpesa_payment', 'settle_invoice_mpesa', 'rls_auto_enable') loop
     execute format('revoke execute on function %s from authenticated', f.sig);
   end loop;
 end $$;

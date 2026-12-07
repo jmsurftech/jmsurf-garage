@@ -2132,7 +2132,7 @@ export type Database = {
           },
         ]
       }
-      payhero_transactions: {
+      legacy_mpesa_transactions: {
         Row: {
           amount: number
           created_at: string
@@ -2144,8 +2144,8 @@ export type Database = {
           id: string
           mpesa_receipt: string | null
           net_amount: number | null
-          payhero_fee: number
-          payhero_payment_id: string | null
+          legacy_mpesa_fee: number
+          legacy_mpesa_payment_id: string | null
           payout_channel_id: string | null
           pos_transaction_id: string | null
           raw_callback: Json | null
@@ -2166,8 +2166,8 @@ export type Database = {
           id?: string
           mpesa_receipt?: string | null
           net_amount?: number | null
-          payhero_fee?: number
-          payhero_payment_id?: string | null
+          legacy_mpesa_fee?: number
+          legacy_mpesa_payment_id?: string | null
           payout_channel_id?: string | null
           pos_transaction_id?: string | null
           raw_callback?: Json | null
@@ -2188,8 +2188,8 @@ export type Database = {
           id?: string
           mpesa_receipt?: string | null
           net_amount?: number | null
-          payhero_fee?: number
-          payhero_payment_id?: string | null
+          legacy_mpesa_fee?: number
+          legacy_mpesa_payment_id?: string | null
           payout_channel_id?: string | null
           pos_transaction_id?: string | null
           raw_callback?: Json | null
@@ -2201,7 +2201,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "payhero_transactions_payout_channel_id_fkey"
+            foreignKeyName: "legacy_mpesa_transactions_payout_channel_id_fkey"
             columns: ["payout_channel_id"]
             isOneToOne: false
             referencedRelation: "tenant_payout_channels"
@@ -3126,7 +3126,7 @@ export type Database = {
           id: string
           message: string | null
           net_amount: number | null
-          payhero_withdrawal_id: string | null
+          legacy_mpesa_withdrawal_id: string | null
           source_id: string | null
           source_type: string
           status: string
@@ -3143,7 +3143,7 @@ export type Database = {
           id?: string
           message?: string | null
           net_amount?: number | null
-          payhero_withdrawal_id?: string | null
+          legacy_mpesa_withdrawal_id?: string | null
           source_id?: string | null
           source_type?: string
           status?: string
@@ -3160,7 +3160,7 @@ export type Database = {
           id?: string
           message?: string | null
           net_amount?: number | null
-          payhero_withdrawal_id?: string | null
+          legacy_mpesa_withdrawal_id?: string | null
           source_id?: string | null
           source_type?: string
           status?: string
@@ -3632,7 +3632,7 @@ export type Database = {
           created_at: string
           id: string
           is_active: boolean
-          payhero_reference: string | null
+          legacy_mpesa_reference: string | null
           tenant_id: string
           updated_at: string
           verification_message: string | null
@@ -3646,7 +3646,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_active?: boolean
-          payhero_reference?: string | null
+          legacy_mpesa_reference?: string | null
           tenant_id: string
           updated_at?: string
           verification_message?: string | null
@@ -3660,7 +3660,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_active?: boolean
-          payhero_reference?: string | null
+          legacy_mpesa_reference?: string | null
           tenant_id?: string
           updated_at?: string
           verification_message?: string | null
@@ -3812,7 +3812,7 @@ export type Database = {
           id: string
           is_active: boolean
           is_default: boolean
-          payhero_channel_id: string | null
+          legacy_mpesa_channel_id: string | null
           registered_at: string | null
           short_code: string
           tenant_id: string
@@ -3827,7 +3827,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_default?: boolean
-          payhero_channel_id?: string | null
+          legacy_mpesa_channel_id?: string | null
           registered_at?: string | null
           short_code: string
           tenant_id: string
@@ -3842,7 +3842,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           is_default?: boolean
-          payhero_channel_id?: string | null
+          legacy_mpesa_channel_id?: string | null
           registered_at?: string | null
           short_code?: string
           tenant_id?: string

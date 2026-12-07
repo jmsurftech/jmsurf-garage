@@ -47,8 +47,8 @@ REVOKE ALL ON public.business_settings_safe FROM anon;
 GRANT SELECT ON public.business_settings_safe TO authenticated;
 GRANT SELECT ON public.business_settings_safe TO service_role;
 
-ALTER TABLE public.payhero_transactions
-  ADD COLUMN IF NOT EXISTS payhero_fee numeric NOT NULL DEFAULT 0,
+ALTER TABLE public.legacy_mpesa_transactions
+  ADD COLUMN IF NOT EXISTS legacy_mpesa_fee numeric NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS net_amount numeric;
 
 ALTER TABLE public.settlements

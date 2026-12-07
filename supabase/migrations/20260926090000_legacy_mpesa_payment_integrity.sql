@@ -1,11 +1,11 @@
--- A POS sale can have only one PayHero STK request. Reserve it before calling
--- PayHero so two clicks cannot create two prompts for the same sale.
-CREATE UNIQUE INDEX IF NOT EXISTS payhero_one_request_per_sale
-  ON public.payhero_transactions (pos_transaction_id)
+-- A POS sale can have only one M-Pesa gateway STK request. Reserve it before calling
+-- M-Pesa gateway so two clicks cannot create two prompts for the same sale.
+CREATE UNIQUE INDEX IF NOT EXISTS legacy_mpesa_one_request_per_sale
+  ON public.legacy_mpesa_transactions (pos_transaction_id)
   WHERE pos_transaction_id IS NOT NULL
     AND created_at >= '2026-09-26 00:00:00+00'::timestamptz;
 
-CREATE OR REPLACE FUNCTION public.settle_payhero_payment(
+CREATE OR REPLACE FUNCTION public.settle_legacy_mpesa_payment(
   p_pos_transaction_id uuid,
   p_status text,
   p_receipt text DEFAULT NULL,
@@ -14,7 +14,7 @@ CREATE OR REPLACE FUNCTION public.settle_payhero_payment(
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp
 AS $$
 DECLARE
-  p public.payhero_transactions%ROWTYPE;
+  p public.legacy_mpesa_transactions%ROWTYPE;
   t public.transactions%ROWTYPE;
   line_item jsonb;
   product_uuid uuid;
@@ -27,16 +27,16 @@ BEGIN
   IF p_status NOT IN ('pending','completed','failed','cancelled') THEN
     RAISE EXCEPTION 'Invalid payment outcome';
   END IF;
-  SELECT * INTO p FROM public.payhero_transactions
+  SELECT * INTO p FROM public.legacy_mpesa_transactions
     WHERE pos_transaction_id = p_pos_transaction_id FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'PayHero payment not found'; END IF;
+  IF NOT FOUND THEN RAISE EXCEPTION 'M-Pesa gateway payment not found'; END IF;
   SELECT * INTO t FROM public.transactions
     WHERE id = p_pos_transaction_id AND tenant_id = p.tenant_id FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Sale not found for payment'; END IF;
   IF p.amount IS DISTINCT FROM t.total THEN RAISE EXCEPTION 'Payment amount does not match sale'; END IF;
   IF p.status = 'completed' THEN RETURN 'completed'; END IF;
   IF t.status = 'completed' THEN
-    RAISE EXCEPTION 'Sale was completed outside the PayHero payment';
+    RAISE EXCEPTION 'Sale was completed outside the M-Pesa gateway payment';
   END IF;
   IF p.status IN ('failed','cancelled') AND p_status <> 'completed' THEN RETURN p.status; END IF;
 
@@ -83,7 +83,7 @@ BEGIN
       mpesa_error_payload = p_provider_status
       WHERE id = t.id AND status = 'pending';
   END IF;
-  UPDATE public.payhero_transactions SET status = p_status,
+  UPDATE public.legacy_mpesa_transactions SET status = p_status,
     mpesa_receipt = CASE WHEN p_status = 'completed' THEN p_receipt ELSE mpesa_receipt END,
     result_desc = left(coalesce(p_provider_status->>'status', p_status), 500),
     raw_callback = p_provider_status,
@@ -92,6 +92,6 @@ BEGIN
   RETURN p_status;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.settle_payhero_payment(uuid,text,text,jsonb) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.settle_payhero_payment(uuid,text,text,jsonb) TO service_role;
+REVOKE ALL ON FUNCTION public.settle_legacy_mpesa_payment(uuid,text,text,jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.settle_legacy_mpesa_payment(uuid,text,text,jsonb) TO service_role;
 NOTIFY pgrst, 'reload schema';

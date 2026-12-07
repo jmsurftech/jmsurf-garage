@@ -44,7 +44,7 @@ update public.business_settings set
   invoice_terms = null, invoice_notes = null, bank_details = null, postal_address = null,
   mpesa_shortcode = null, mpesa_till_number = null, mpesa_account_reference = null, mpesa_consumer_key = null,
   mpesa_consumer_secret = null, mpesa_passkey = null, paystack_public_key = null, paystack_secret_key = null,
-  payhero_api_username = null, payhero_api_password = null, payhero_channel_id = null,
+  legacy_mpesa_api_username = null, legacy_mpesa_api_password = null, legacy_mpesa_channel_id = null,
   erp_settings = '{}'::jsonb, currency = 'KES', country = 'KE', updated_at = now()
 where tenant_id = 'ec3d1fef-6e2b-4b60-b8f5-5275aaf2b8b7';
 

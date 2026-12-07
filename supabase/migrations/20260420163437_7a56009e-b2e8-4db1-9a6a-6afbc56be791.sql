@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS public.tenant_bank_accounts (
   account_number text NOT NULL,
   account_name text NOT NULL,
   is_active boolean NOT NULL DEFAULT true,
-  payhero_reference text,
+  legacy_mpesa_reference text,
   verification_status text NOT NULL DEFAULT 'pending',
   verification_message text,
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -36,7 +36,7 @@ CREATE POLICY "tba_manage" ON public.tenant_bank_accounts
 CREATE TRIGGER trg_tba_updated BEFORE UPDATE ON public.tenant_bank_accounts
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
--- Settlements: auto bank transfers after successful PayHero collections
+-- Settlements: auto bank transfers after successful M-Pesa gateway collections
 CREATE TABLE IF NOT EXISTS public.settlements (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id uuid NOT NULL REFERENCES public.tenants(id) ON DELETE CASCADE,
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS public.settlements (
   source_id text,
   amount numeric NOT NULL DEFAULT 0,
   status text NOT NULL DEFAULT 'pending',
-  payhero_withdrawal_id text,
+  legacy_mpesa_withdrawal_id text,
   external_reference text,
   message text,
   completed_at timestamptz,

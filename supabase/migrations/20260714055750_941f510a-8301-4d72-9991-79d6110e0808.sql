@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS public.aggregator_payouts (
   destination_type text NOT NULL CHECK (destination_type IN ('till','paybill','bank')),
   destination_ref text NOT NULL,
   destination_account text,
-  channel text NOT NULL CHECK (channel IN ('daraja_b2c','daraja_b2b','payhero_pesalink')),
+  channel text NOT NULL CHECK (channel IN ('daraja_b2c','daraja_b2b','mpesa_gateway_pesalink')),
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending','processing','completed','failed','reversed')),
   provider_ref text,

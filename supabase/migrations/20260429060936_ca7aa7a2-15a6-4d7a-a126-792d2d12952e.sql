@@ -1,4 +1,4 @@
--- Tenant payout channels (PayHero)
+-- Tenant payout channels (M-Pesa gateway)
 CREATE TABLE IF NOT EXISTS public.tenant_payout_channels (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id uuid NOT NULL,
@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS public.tenant_payout_channels (
   short_code text NOT NULL,
   account_number text DEFAULT '',
   description text DEFAULT '',
-  payhero_channel_id text,
+  legacy_mpesa_channel_id text,
   is_default boolean NOT NULL DEFAULT true,
   is_active boolean NOT NULL DEFAULT true,
   registered_at timestamptz,
@@ -43,13 +43,13 @@ CREATE TRIGGER tpc_set_updated_at
   BEFORE UPDATE ON public.tenant_payout_channels
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
--- PayHero transactions log
-CREATE TABLE IF NOT EXISTS public.payhero_transactions (
+-- M-Pesa gateway transactions log
+CREATE TABLE IF NOT EXISTS public.legacy_mpesa_transactions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id uuid NOT NULL,
   pos_transaction_id uuid,
   payout_channel_id uuid REFERENCES public.tenant_payout_channels(id) ON DELETE SET NULL,
-  payhero_payment_id text,
+  legacy_mpesa_payment_id text,
   external_reference text,
   amount numeric NOT NULL,
   customer_phone text NOT NULL,
@@ -65,22 +65,22 @@ CREATE TABLE IF NOT EXISTS public.payhero_transactions (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_pht_tenant ON public.payhero_transactions(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_pht_pos_tx ON public.payhero_transactions(pos_transaction_id);
-CREATE INDEX IF NOT EXISTS idx_pht_external ON public.payhero_transactions(external_reference);
-CREATE INDEX IF NOT EXISTS idx_pht_status ON public.payhero_transactions(status);
+CREATE INDEX IF NOT EXISTS idx_pht_tenant ON public.legacy_mpesa_transactions(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_pht_pos_tx ON public.legacy_mpesa_transactions(pos_transaction_id);
+CREATE INDEX IF NOT EXISTS idx_pht_external ON public.legacy_mpesa_transactions(external_reference);
+CREATE INDEX IF NOT EXISTS idx_pht_status ON public.legacy_mpesa_transactions(status);
 
-ALTER TABLE public.payhero_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.legacy_mpesa_transactions ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY pht_select ON public.payhero_transactions
+CREATE POLICY pht_select ON public.legacy_mpesa_transactions
   FOR SELECT TO authenticated
   USING (tenant_id = public.current_user_tenant_id() OR public.has_role(auth.uid(),'super_admin'));
 
-CREATE POLICY pht_admin_all ON public.payhero_transactions
+CREATE POLICY pht_admin_all ON public.legacy_mpesa_transactions
   FOR ALL TO authenticated
   USING (public.has_role(auth.uid(),'super_admin'))
   WITH CHECK (public.has_role(auth.uid(),'super_admin'));
 
 CREATE TRIGGER pht_set_updated_at
-  BEFORE UPDATE ON public.payhero_transactions
+  BEFORE UPDATE ON public.legacy_mpesa_transactions
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();

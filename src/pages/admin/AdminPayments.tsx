@@ -9,7 +9,7 @@ import { fetchAll, downloadCsv } from "@/lib/fetchAll";
 
 const ksh = (n: number) => `KSh ${Math.round(n).toLocaleString()}`;
 const GATEWAY_LABELS: Record<string, string> = {
-  mpesa: "M-Pesa", daraja: "M-Pesa", jmsurf: "M-Pesa", payhero: "M-Pesa", sendmoney: "M-Pesa",
+  mpesa: "M-Pesa", daraja: "M-Pesa", jmsurf: "M-Pesa", mpesa_gateway: "M-Pesa", sendmoney: "M-Pesa",
   paystack: "Paystack", manual: "Manual", bank: "Bank",
 };
 const gatewayLabel = (g?: string) => GATEWAY_LABELS[String(g || "").toLowerCase()] || (g ? g[0].toUpperCase() + g.slice(1) : "—");

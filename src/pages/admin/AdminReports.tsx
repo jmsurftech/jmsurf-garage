@@ -15,7 +15,7 @@ const axis = { fill: "hsl(var(--muted-foreground))", fontSize: 11 };
 const ksh = (n: number) => `KSh ${Math.round(n).toLocaleString()}`;
 const methodLabel = (g?: string) => {
   const k = String(g || "").toLowerCase();
-  if (["mpesa", "daraja", "jmsurf", "payhero", "sendmoney"].includes(k)) return "M-Pesa";
+  if (["mpesa", "daraja", "jmsurf", "mpesa_gateway", "sendmoney"].includes(k)) return "M-Pesa";
   if (k === "paystack") return "Paystack";
   if (k === "manual") return "Manual";
   return k ? k[0].toUpperCase() + k.slice(1) : "Other";

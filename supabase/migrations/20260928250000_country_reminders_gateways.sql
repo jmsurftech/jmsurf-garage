@@ -4,7 +4,7 @@
 --    database (not in the allowed list). "online" is for the new gateways.
 ALTER TABLE public.transactions DROP CONSTRAINT IF EXISTS transactions_payment_method_check;
 ALTER TABLE public.transactions ADD CONSTRAINT transactions_payment_method_check CHECK (payment_method = ANY (ARRAY[
-  'cash','mpesa','card','credit','split','mobile_money','bank_transfer','payhero','other','loyalty_points','credit_note','online']));
+  'cash','mpesa','card','credit','split','mobile_money','bank_transfer','mpesa_gateway','other','loyalty_points','credit_note','online']));
 
 -- 2. Country of the shop (ISO code). Existing shops trade in Kenya unless their currency says otherwise.
 ALTER TABLE public.business_settings ADD COLUMN IF NOT EXISTS country text;
@@ -70,9 +70,9 @@ SELECT bs.id,
             WHEN 'jmsurf'::text THEN (EXISTS ( SELECT 1
                FROM sendmoney_tenants st
               WHERE st.tenant_id = bs.tenant_id))
-            WHEN 'mpesa'::text THEN m.payhero_channel OR COALESCE(NULLIF(bs.mpesa_till_number, ''::text), bs.mpesa_shortcode, ''::text) ~ '^[0-9]{5,7}$'::text
-            WHEN 'payhero'::text THEN m.payhero_channel OR COALESCE(NULLIF(bs.mpesa_till_number, ''::text), bs.mpesa_shortcode, ''::text) ~ '^[0-9]{5,7}$'::text
-            WHEN 'bank'::text THEN m.payhero_channel
+            WHEN 'mpesa'::text THEN m.legacy_mpesa_channel OR COALESCE(NULLIF(bs.mpesa_till_number, ''::text), bs.mpesa_shortcode, ''::text) ~ '^[0-9]{5,7}$'::text
+            WHEN 'mpesa_gateway'::text THEN m.legacy_mpesa_channel OR COALESCE(NULLIF(bs.mpesa_till_number, ''::text), bs.mpesa_shortcode, ''::text) ~ '^[0-9]{5,7}$'::text
+            WHEN 'bank'::text THEN m.legacy_mpesa_channel
             WHEN 'daraja'::text THEN COALESCE(bs.mpesa_consumer_key, ''::text) <> ''::text AND COALESCE(bs.mpesa_consumer_secret, ''::text) <> ''::text AND COALESCE(bs.mpesa_passkey, ''::text) <> ''::text AND COALESCE(bs.mpesa_shortcode, ''::text) <> ''::text
             WHEN 'paystack'::text THEN COALESCE(bs.paystack_secret_key, ''::text) <> ''::text
             ELSE false
@@ -96,7 +96,7 @@ SELECT bs.id,
      CROSS JOIN LATERAL ( SELECT has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'super_admin'::app_role) AS manager,
             (EXISTS ( SELECT 1
                    FROM tenant_payout_channels c
-                  WHERE c.tenant_id = bs.tenant_id AND c.is_active AND c.payhero_channel_id IS NOT NULL)) AS payhero_channel) m
+                  WHERE c.tenant_id = bs.tenant_id AND c.is_active AND c.legacy_mpesa_channel_id IS NOT NULL)) AS legacy_mpesa_channel) m
   WHERE auth.uid() IS NOT NULL AND (bs.tenant_id = current_user_tenant_id() OR has_role(auth.uid(), 'super_admin'::app_role));
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()

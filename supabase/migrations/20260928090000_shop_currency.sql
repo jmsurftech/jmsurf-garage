@@ -43,9 +43,9 @@ SELECT bs.id,
     bs.updated_by,
     CASE bs.payment_provider
       WHEN 'jmsurf' THEN EXISTS (SELECT 1 FROM public.sendmoney_tenants st WHERE st.tenant_id = bs.tenant_id)
-      WHEN 'mpesa' THEN (m.payhero_channel OR coalesce(nullif(bs.mpesa_till_number, ''), bs.mpesa_shortcode, '') ~ '^[0-9]{5,7}$')
-      WHEN 'payhero' THEN (m.payhero_channel OR coalesce(nullif(bs.mpesa_till_number, ''), bs.mpesa_shortcode, '') ~ '^[0-9]{5,7}$')
-      WHEN 'bank' THEN m.payhero_channel
+      WHEN 'mpesa' THEN (m.legacy_mpesa_channel OR coalesce(nullif(bs.mpesa_till_number, ''), bs.mpesa_shortcode, '') ~ '^[0-9]{5,7}$')
+      WHEN 'mpesa_gateway' THEN (m.legacy_mpesa_channel OR coalesce(nullif(bs.mpesa_till_number, ''), bs.mpesa_shortcode, '') ~ '^[0-9]{5,7}$')
+      WHEN 'bank' THEN m.legacy_mpesa_channel
       WHEN 'daraja' THEN (coalesce(bs.mpesa_consumer_key, '') <> '' AND coalesce(bs.mpesa_consumer_secret, '') <> ''
                           AND coalesce(bs.mpesa_passkey, '') <> '' AND coalesce(bs.mpesa_shortcode, '') <> '')
       WHEN 'paystack' THEN coalesce(bs.paystack_secret_key, '') <> ''
@@ -58,7 +58,7 @@ CROSS JOIN LATERAL (
        OR public.has_role(auth.uid(), 'manager'::public.app_role)
        OR public.has_role(auth.uid(), 'super_admin'::public.app_role)) AS manager,
          EXISTS (SELECT 1 FROM public.tenant_payout_channels c
-                 WHERE c.tenant_id = bs.tenant_id AND c.is_active AND c.payhero_channel_id IS NOT NULL) AS payhero_channel
+                 WHERE c.tenant_id = bs.tenant_id AND c.is_active AND c.legacy_mpesa_channel_id IS NOT NULL) AS legacy_mpesa_channel
 ) m
 WHERE auth.uid() IS NOT NULL
   AND (bs.tenant_id = public.current_user_tenant_id()

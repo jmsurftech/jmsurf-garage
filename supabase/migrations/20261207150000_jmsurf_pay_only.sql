@@ -1,14 +1,14 @@
--- JMSURF PAY only (owner, 2026-12-07): PayHero is removed.
+-- JMSURF PAY only (owner, 2026-12-07): the old M-Pesa gateway is removed.
 -- Every shop collects M-Pesa through JMSURF PAY: the prompt shows JMSURF TECHNOLOGIES and the money goes
--- straight to the shop's own Till, Paybill or bank (sendmoney_tenants). Old PayHero rows stay for history
--- (payhero_transactions, tenant_payout_channels, mpesa_ref "payhero:..."). Apply as supabase_admin.
+-- straight to the shop's own Till, Paybill or bank (sendmoney_tenants). Old M-Pesa gateway rows stay for history
+-- (legacy_mpesa_transactions, tenant_payout_channels, mpesa_ref "mpesa:..."). Apply as supabase_admin.
 
 BEGIN;
 
 UPDATE public.business_settings SET payment_provider = 'jmsurf', updated_at = now()
- WHERE payment_provider IN ('mpesa', 'bank', 'payhero');
+ WHERE payment_provider IN ('mpesa', 'bank', 'mpesa_gateway');
 
--- mpesa_ready without the PayHero branches (same columns, same order).
+-- mpesa_ready without the old gateway branches (same columns, same order).
 CREATE OR REPLACE VIEW public.business_settings_safe WITH (security_barrier=true) AS  SELECT bs.id,
     bs.tenant_id,
     bs.business_name,
@@ -105,11 +105,11 @@ CREATE OR REPLACE VIEW public.business_settings_safe WITH (security_barrier=true
      CROSS JOIN LATERAL ( SELECT has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'super_admin'::app_role) AS manager) m
   WHERE auth.uid() IS NOT NULL AND (bs.tenant_id = current_user_tenant_id() OR has_role(auth.uid(), 'super_admin'::app_role));
 
-ALTER TABLE public.business_settings DROP COLUMN IF EXISTS payhero_api_username;
-ALTER TABLE public.business_settings DROP COLUMN IF EXISTS payhero_api_password;
-ALTER TABLE public.business_settings DROP COLUMN IF EXISTS payhero_channel_id;
-UPDATE public.platform_settings SET value = value - 'payhero', updated_at = now() WHERE key = 'payment' AND value ? 'payhero';
-UPDATE public.platform_settings SET value = value - 'payhero', updated_at = now() WHERE key = 'subscription_billing' AND value ? 'payhero';
-DROP FUNCTION IF EXISTS public.settle_payhero_payment(uuid, text, text, jsonb);
+ALTER TABLE public.business_settings DROP COLUMN IF EXISTS legacy_mpesa_api_username;
+ALTER TABLE public.business_settings DROP COLUMN IF EXISTS legacy_mpesa_api_password;
+ALTER TABLE public.business_settings DROP COLUMN IF EXISTS legacy_mpesa_channel_id;
+UPDATE public.platform_settings SET value = value - 'mpesa_gateway', updated_at = now() WHERE key = 'payment' AND value ? 'mpesa_gateway';
+UPDATE public.platform_settings SET value = value - 'mpesa_gateway', updated_at = now() WHERE key = 'subscription_billing' AND value ? 'mpesa_gateway';
+DROP FUNCTION IF EXISTS public.settle_legacy_mpesa_payment(uuid, text, text, jsonb);
 
 COMMIT;
