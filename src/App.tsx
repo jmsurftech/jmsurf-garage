@@ -1,4 +1,5 @@
 import { useBootCover } from "@/lib/bootScreen";
+import { CartProvider } from "@/shop/shopData";
 import { Toaster } from "@/components/ui/toaster";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { devicePersister, keepOnDevice } from "@/lib/queryPersist";
@@ -82,7 +83,8 @@ function GoTo({ origin }: { origin: string }) {
   return <PageLoader />;
 }
 /** A company's own website pages (shop, about, contact, portal): only on a company's pages. */
-const Site = ({ children }: { children: React.ReactNode }) => (COMPANY_MODE || DEV_MODE ? <>{children}</> : <Navigate to="/" replace />);
+// One cart for every shop page (product, cart, checkout and the layout around them).
+const Site = ({ children }: { children: React.ReactNode }) => (COMPANY_MODE || DEV_MODE ? <CartProvider>{children}</CartProvider> : <Navigate to="/" replace />);
 
 /**
  * A company's home: on its own domain staff go to their dashboard; visitors (and anyone on

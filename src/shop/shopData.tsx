@@ -113,8 +113,14 @@ const CART_KEY = "dash-cart";
 const CartCtx = createContext<{
   lines: CartLine[]; add: (id: string, qty?: number) => void; setQty: (id: string, qty: number) => void; remove: (id: string) => void; clear: () => void; count: number;
 }>({ lines: [], add: () => {}, setQty: () => {}, remove: () => {}, clear: () => {}, count: 0 });
+const HasCart = createContext(false);
 
+/** One cart for the whole shop: a provider inside another one just passes through, so pages
+ *  (product, cart, checkout) and their ShopLayout share the same cart. */
 export function CartProvider({ children }: { children: ReactNode }) {
+  return useContext(HasCart) ? <>{children}</> : <CartRoot>{children}</CartRoot>;
+}
+function CartRoot({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(() => {
     try { const v = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); return Array.isArray(v) ? v.filter((l) => l?.id && l.qty > 0) : []; } catch { return []; }
   });
@@ -124,7 +130,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const remove = useCallback((id: string) => setLines((ls) => ls.filter((l) => l.id !== id)), []);
   const clear = useCallback(() => setLines([]), []);
   const value = useMemo(() => ({ lines, add, setQty, remove, clear, count: lines.reduce((a, l) => a + l.qty, 0) }), [lines, add, setQty, remove, clear]);
-  return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
+  return <HasCart.Provider value={true}><CartCtx.Provider value={value}>{children}</CartCtx.Provider></HasCart.Provider>;
 }
 export const useCart = () => useContext(CartCtx);
 
