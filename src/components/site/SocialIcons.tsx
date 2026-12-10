@@ -1,6 +1,7 @@
 import { JMSURF_SOCIALS } from "@/lib/jmsurfSocials";
 import { getHostSlug } from "@/lib/host";
 import { cn } from "@/lib/utils";
+import { Mail } from "lucide-react";
 
 /**
  * JMSURF Technologies social profiles as a small icon row. Website (apex) only:
@@ -25,7 +26,7 @@ export function SocialIcons({ className, size = "sm" }: { className?: string; si
   );
 }
 
-/** Thin bar above the website header: "Follow JMSURF" + the icon row (all screen sizes). */
+/** Thin bar above the website header: the info@ email link + the icon row (all screen sizes). */
 export function SocialTopBar({ fixedLight }: { fixedLight?: boolean }) {
   if (getHostSlug()) return null;
   return (
@@ -33,7 +34,7 @@ export function SocialTopBar({ fixedLight }: { fixedLight?: boolean }) {
       ? "border-black/5 bg-[#f6f6f7] [&_a:hover]:bg-black/5 [&_a:hover]:text-[#15171c] [&_a]:text-[#15171c]/60 [&_p]:text-[#15171c]/60"
       : "border-border/60 bg-background/80 backdrop-blur-xl")}>
       <div className="mx-auto flex h-8 max-w-7xl items-center justify-end gap-2 px-4 sm:justify-between sm:px-6">
-        <p className="hidden text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground sm:block">Follow JMSURF Technologies</p>
+        <p className="hidden text-[11px] font-semibold text-muted-foreground sm:block"><a href="mailto:info@jmsurf.co.ke" className="inline-flex items-center gap-1 underline-offset-2 hover:underline"><Mail className="h-3 w-3 shrink-0" aria-hidden="true" />info@jmsurf.co.ke</a></p>
         <SocialIcons />
       </div>
     </div>
