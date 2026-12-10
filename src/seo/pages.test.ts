@@ -27,7 +27,6 @@ describe("website snapshots", () => {
     expect(p.jsonld.some((x: any) => x["@type"] === "Organization" && x.name === "JMSURF Technologies" && x.sameAs === COMPANY_SOCIALS && x.contactPoint)).toBe(true);
     expect(p.body).toContain("More from JMSURF");
     expect(p.body).toContain("Powered by");
-    expect(p.body).toContain("ODPC");
     // Company social profiles: in sameAs and as links in the crawler HTML (header + footer).
     for (const s of JMSURF_SOCIALS) {
       expect(COMPANY_SOCIALS).toContain(s.url);

@@ -479,7 +479,6 @@ export function Footer({ phone, email }: { phone: string; email: string }) {
         </nav>
         <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-border pt-8 text-center text-xs sm:flex-row sm:text-left">
           <p>© {new Date().getFullYear()} JMSURF Garage. All rights reserved.</p>
-          <p className="text-[11px] opacity-80">JMSURF TECHNOLOGIES LTD is registered with the ODPC (Kenya) as a Data Controller and Data Processor, reg. no. 194-9812-26EB.</p>
           <p>Powered by <a href="https://jmsurf.co.ke" className="font-bold tracking-wide text-foreground hover:text-primary">JMSURF TECHNOLOGIES</a></p>
         </div>
       </div>

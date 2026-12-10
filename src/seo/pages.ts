@@ -157,7 +157,6 @@ function footer(): string {
     + `<div class="mt-8 grid gap-8 sm:grid-cols-4">`
     + cols.map(([t, links]) => `<div><p class="font-display font-bold text-foreground">${esc(t)}</p><ul class="mt-3 space-y-2">${links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}</ul></div>`).join("")
     + `</div>${familyHtml()}`
-    + `<p class="mt-8">JMSURF TECHNOLOGIES LTD is registered with the ODPC (Kenya) as a Data Controller and Data Processor, reg. no. 194-9812-26EB.</p>`
     + `<p class="mt-2">© ${new Date().getFullYear()} JMSURF Garage. All rights reserved. Powered by <a href="https://jmsurf.co.ke" class="font-bold text-foreground">JMSURF TECHNOLOGIES</a>.</p>`
     + `</div></footer>`;
 }
