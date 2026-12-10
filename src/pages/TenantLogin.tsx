@@ -15,6 +15,8 @@ import { friendlyError } from "@/lib/friendlyError";
 import { safeNextPath } from "@/lib/safeNext";
 import { getHostSlug, tenantPath, APP_ORIGIN } from "@/lib/host";
 import { sendVerificationEmail, requestPasswordReset, resolveLoginEmail } from "@/lib/platformEmail";
+import SignInLockNotice from "@/components/auth/SignInLockNotice";
+import { isSigninLock, isWrongCredentials, signinFailed } from "@/lib/signinLock";
 
 
 function ForgotPassword({ slug }: { slug: string }) {
@@ -51,7 +53,7 @@ function ForgotPassword({ slug }: { slug: string }) {
   if (sent) {
     return (
       <p className="text-center text-sm text-muted-foreground mt-3">
-        Check your email for a temporary password. Sign in with it and you will be asked to set a new password straight away.
+        If that email is registered, a reset link is on its way. It works once and expires in 1 hour.
       </p>
     );
   }
@@ -191,6 +193,7 @@ export default function TenantLogin() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [needsVerification, setNeedsVerification] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [verifyEmail, setVerifyEmail] = useState("");
   // Holds the redirect while a fresh sign-in is checked against this shop.
   const checkingShop = useRef(false);
@@ -255,17 +258,23 @@ export default function TenantLogin() {
     }
     setLoading(true);
     setNeedsVerification(false);
+    setPaused(false);
     let signInEmail = email.trim();
     try {
       if (!/@/.test(signInEmail)) {
         const resolved = await resolveLoginEmail(signInEmail, password);
+        if (isSigninLock(resolved.error)) { setPaused(true); return; }
         if (!resolved.email) throw new Error(resolved.error || "Invalid phone or password.");
         signInEmail = resolved.email;
       }
       setShopError(null);
       checkingShop.current = true;
       const { data: signed, error } = await supabase.auth.signInWithPassword({ email: signInEmail, password });
-      if (error) { checkingShop.current = false; throw error; }
+      if (error) {
+        checkingShop.current = false;
+        if (isSigninLock(error) || (isWrongCredentials(error) && await signinFailed(signInEmail))) { setPaused(true); return; }
+        throw error;
+      }
       const allowed = tenant?.id && signed.user ? await belongsToShop(signed.user.id, tenant.id).catch(() => false) : false;
       if (!allowed) {
         await supabase.auth.signOut({ scope: "local" });
@@ -331,6 +340,7 @@ export default function TenantLogin() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {shopError && <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive" role="alert">{shopError}</p>}
+        {paused && <SignInLockNotice email={/@/.test(email) ? email : ""} />}
         <div className="relative">
           <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input type="text" required value={email} onChange={e => setEmail(e.target.value)}

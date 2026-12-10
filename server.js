@@ -40,6 +40,7 @@ import { startMigrationJobs, handleMigrateCallback, handleQboCallback, handleSou
 import { isEngageRoute, handleEngageRequest, startEngageJobs } from "./engage.js";
 import { requestStore, isPlatformAdmin } from "./platform.js";
 import { noindexHtml, indexableHtml, companyRobots, companyRobotsTxt, companySitemap } from "./companySeo.js";
+import { createSigninLock, isLockMessage, LOCK_MESSAGE } from "./signinLock.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1028,6 +1029,18 @@ async function handleEmailVerify(req, res) {
   return sendJson(res, 200, generic);
 }
 
+// --- Sign-in pauses (account, never network) -------------------------------------
+
+const signinLock = createSigninLock({
+  supabaseUrl: SUPABASE_URL,
+  serviceKey: SUPABASE_SERVICE_ROLE_KEY,
+  product: "JMSURF Garage",
+  resetUrl: `${STAFF_ORIGIN}/reset-password`,
+  send: (message) => deliverSavedSmtp(message),
+  emailShell,
+  esc,
+});
+
 // --- Forgotten password ---------------------------------------------------------
 
 /** Where a user's reset link should land: their shop address, else www. */
@@ -1056,6 +1069,8 @@ async function handlePasswordReset(req, res) {
     return sendJson(res, 503, { ok: false, error: "Password reset is unavailable right now. Contact support." });
   }
   if (throttled(`reset:${email}`, 60_000)) return sendJson(res, 200, generic);
+  // At most 3 reset links per account per hour (same reply either way).
+  if (!(await signinLock.resetAllowed(email))) return sendJson(res, 200, generic);
 
   const adminHeaders = {
     apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -1207,22 +1222,31 @@ async function handleResolveLogin(req, res) {
   const variants = [...new Set([digits, local, intl, `+${intl}`])];
   const list = variants.map((v) => `"${v}"`).join(",");
   const [profile] = await adminRows(`profiles?phone=in.(${encodeURIComponent(list)})&select=user_id&limit=1`);
-  if (!profile?.user_id) return invalid();
+  // No account with this phone: count the typed number like a real account would be
+  // counted, so the pause message looks the same either way.
+  const paused = () => sendJson(res, 429, { ok: false, locked: true, error: LOCK_MESSAGE });
+  const unknown = async () => ((await signinLock.failed(intl)) ? paused() : invalid());
+  if (!profile?.user_id) return unknown();
 
   const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${encodeURIComponent(profile.user_id)}`, {
     headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` },
   });
   const user = userResponse.ok ? await userResponse.json().catch(() => null) : null;
   const email = user?.email;
-  if (!email) return invalid();
+  if (!email) return unknown();
 
-  // Check the password the same way the sign-in form will.
+  // Check the password the same way the sign-in form will (the database's sign-in
+  // hook counts a wrong one against this account and pauses it after 5).
   const check = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: "POST",
     headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
-  if (!check.ok) return invalid();
+  if (!check.ok) {
+    const reply = await check.json().catch(() => null);
+    if (isLockMessage(reply?.msg || reply?.message || reply?.error_description)) return paused();
+    return invalid();
+  }
   const session = await check.json().catch(() => null);
   if (session?.access_token) {
     // Close the check session; the browser signs in with its own.
@@ -1426,6 +1450,7 @@ startMonitor((message) => deliverSavedSmtp(message));
 startGatewayReconciler();
 startHubReconciler();
 startReminders((message) => deliverSavedSmtp(message));
+signinLock.start();
 startCustomerAlerts((message) => (message.tenantId ? deliverForTenant(message.tenantId, message) : deliverSavedSmtp(message)));
 startErpJobs((tenantId, message) => deliverForTenant(tenantId, message));
 startContractJobs((tenantId, message) => deliverForTenant(tenantId, message));

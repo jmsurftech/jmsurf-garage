@@ -7,6 +7,36 @@ import { PasswordInput } from "@/components/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
+import { requestPasswordReset } from "@/lib/platformEmail";
+import { signOutOtherDevices } from "@/lib/signinLock";
+
+/** No link in the address: ask for the email and send a one-time reset link. */
+function RequestResetLink() {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/@/.test(email)) return;
+    setBusy(true);
+    try { await requestPasswordReset(email.trim()); } catch { /* same reply either way */ }
+    setBusy(false);
+    setSent(true);
+  };
+  return (
+    <AuthShell title="Reset your password" subtitle="We will email you a link to set a new password.">
+      {sent ? (
+        <p className="text-sm text-muted-foreground">If that email is registered, a reset link is on its way. It works once and expires in 1 hour. <a href="/login" className="font-semibold text-primary hover:underline">Back to sign in</a></p>
+      ) : (
+        <form onSubmit={send} className="space-y-4">
+          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email" className="fi h-12 text-base" autoFocus />
+          <Button type="submit" disabled={busy} className="h-12 w-full text-base">{busy ? "Sending…" : "Send reset link"}</Button>
+          <p className="text-center text-sm"><a href="/login" className="font-semibold text-primary hover:underline">Back to sign in</a></p>
+        </form>
+      )}
+    </AuthShell>
+  );
+}
 
 export default function ResetPassword() {
   const [password, setPassword] = useState("");
@@ -14,6 +44,8 @@ export default function ResetPassword() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
+  // Opened without a reset link (from "Forgot password?"): ask for the email instead.
+  const [askEmail] = useState(() => !window.location.hash.includes("type=recovery") && !new URLSearchParams(window.location.search).get("token_hash"));
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -54,6 +86,8 @@ export default function ResetPassword() {
     try {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
+      // A reset signs the account out on every other device.
+      await signOutOtherDevices();
       toast({ title: "Success", description: "Password updated! Redirecting..." });
       setTimeout(() => navigate("/dashboard"), 1500);
     } catch (err: any) {
@@ -62,6 +96,8 @@ export default function ResetPassword() {
       setLoading(false);
     }
   };
+
+  if (askEmail && !ready) return <RequestResetLink />;
 
   if (!ready) {
     return (

@@ -12,6 +12,8 @@ import { safeNextPath } from "@/lib/safeNext";
 import { APP_ORIGIN, isApexHost } from "@/lib/host";
 import { goToCompany, listMyCompanies, type MyCompany } from "@/lib/companySwitch";
 import { OrbSpinner } from "@/components/orbs";
+import SignInLockNotice from "@/components/auth/SignInLockNotice";
+import { isSigninLock, isWrongCredentials, signinFailed } from "@/lib/signinLock";
 
 /**
  * The one sign-in for every company's staff (app.jmsurfgarage.co.ke/login): land in your company
@@ -27,6 +29,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [choices, setChoices] = useState<{ companies: MyCompany[]; platform: boolean } | null>(null);
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
@@ -57,8 +60,10 @@ export default function Login() {
     e.preventDefault();
     if (!email.trim() || !password) return;
     setLoading(true);
+    setPaused(false);
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error && (isSigninLock(error) || (isWrongCredentials(error) && await signinFailed(email)))) { setPaused(true); return; }
       if (error || !data.user) throw new Error("That email and password don't match an account.");
       await route();
     } catch (err: any) {
@@ -94,6 +99,7 @@ export default function Login() {
           </div>
         ) : (
               <form onSubmit={handleSignIn} className="space-y-4">
+                {paused && <SignInLockNotice email={email} />}
                 <Field label="Email"><input type="email" autoComplete="email" className="fi h-12 text-base" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus disabled={loading} /></Field>
                 <Field label="Password">
                   <div className="relative">

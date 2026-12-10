@@ -12,6 +12,8 @@ import { resolveLoginEmail } from "@/lib/platformEmail";
 import { ACCENTS, mergeSite } from "@/lib/shopSite";
 import { portal, setToken, PortalError, type PortalShop } from "@/lib/portalApi";
 import { OrbSpinner } from "@/components/orbs";
+import SignInLockNotice from "@/components/auth/SignInLockNotice";
+import { isSigninLock, isWrongCredentials, signinFailed, SIGNIN_LOCK_MESSAGE } from "@/lib/signinLock";
 
 /** Where a signed-in staff account starts work. The route guard moves anyone
  *  without the dashboard permission on to their first allowed page. */
@@ -73,6 +75,7 @@ export default function ShopSignIn({ slug: hostSlug }: { slug?: string }) {
       const { data: signed, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         if (/confirm|verif/i.test(error.message)) throw new Error("Your email is not verified yet. Open the link we emailed you, then sign in.");
+        if (isSigninLock(error) || (isWrongCredentials(error) && await signinFailed(email))) throw new Error(SIGNIN_LOCK_MESSAGE);
         return false;
       }
       // A valid login from another shop is still refused here.
@@ -102,7 +105,7 @@ export default function ShopSignIn({ slug: hostSlug }: { slug?: string }) {
           nav(`${base}/order`, { replace: true });
           return;
         } catch (ex) {
-          if (ex instanceof PortalError && ex.status === 0) throw ex;
+          if (ex instanceof PortalError && (ex.status === 0 || isSigninLock(ex.message))) throw ex;
           // Not a customer of this shop (or wrong password): try staff next.
         }
       }
@@ -161,7 +164,7 @@ export default function ShopSignIn({ slug: hostSlug }: { slug?: string }) {
                 {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            {err && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
+            {err && (isSigninLock(err) ? <SignInLockNotice email={/@/.test(id) ? id : ""} /> : <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>)}
             <button type="submit" disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl font-semibold text-white shadow-lg transition hover:opacity-95 disabled:opacity-60" style={{ background: grad }}>
               {busy && <OrbSpinner className="h-4 w-4" />}{busy ? "Signing in…" : "Sign in"}
             </button>

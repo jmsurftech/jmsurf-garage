@@ -7,6 +7,8 @@ import { Field } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { OrbSpinner } from "@/components/orbs";
+import SignInLockNotice from "@/components/auth/SignInLockNotice";
+import { isSigninLock, isWrongCredentials, signinFailed, SIGNIN_LOCK_MESSAGE } from "@/lib/signinLock";
 
 export default function AdminLogin({ needsCode = false }: { needsCode?: boolean }) {
   const [email, setEmail] = useState("");
@@ -14,6 +16,7 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
   const [mfaCode, setMfaCode] = useState("");
   const { toast } = useToast();
@@ -32,8 +35,10 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setPaused(false);
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error && (isSigninLock(error) || (isWrongCredentials(error) && await signinFailed(email)))) { setPaused(true); return; }
       if (error) throw new Error(/invalid login/i.test(error.message) ? "Wrong email or password." : error.message);
       // Platform owners are listed in platform_admins (their saved role may be "admin").
       // Checked before anything opens; a slow answer is retried, not treated as "no".
@@ -86,7 +91,7 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
       navigate("/admin");
     } catch (err: any) {
       setMfaCode("");
-      toast({ title: "Wrong code", description: "Check your authenticator app and try the current code.", variant: "destructive" });
+      toast({ title: isSigninLock(err) ? "Account paused" : "Wrong code", description: isSigninLock(err) ? SIGNIN_LOCK_MESSAGE : "Check your authenticator app and try the current code.", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -149,6 +154,7 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
         </form>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
+          {paused && <SignInLockNotice email={email} />}
           <Field label="Email">
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

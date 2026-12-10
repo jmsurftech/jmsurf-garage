@@ -7,6 +7,8 @@ export type WhatsNewTag = "new" | "improved" | "fixed" | "notice";
 export interface WhatsNewEntry { slug: string; date: string; tag: WhatsNewTag; title: string; body: string }
 
 export const WHATS_NEW: WhatsNewEntry[] = [
+  { slug: "garage-safer-sign-in-2026-12-10", date: "2026-12-10", tag: "improved", title: "Safer sign-in: an account pauses, never your network",
+    body: "- After 5 wrong passwords or two-step codes in 15 minutes, that account pauses for 15 minutes. Other people on the same Wi-Fi or mobile network are never affected\n- The sign-in page then says so, with a button to email a reset link right there. Setting a new password unlocks the account at once and signs it out on other devices\n- You get an email when your account is paused and every time your password changes, so you know if someone else tried\n- Forgot password? on the sign-in page now always opens the reset form; reset links work once and expire after 1 hour" },
   { slug: "garage-jmsurf-pay-only-2026-12-07", date: "2026-12-07", tag: "improved", title: "All M-Pesa payments go through JMSURF Pay",
     body: "- Every M-Pesa prompt now comes from JMSURF Pay; the customer's phone shows JMSURF TECHNOLOGIES\n- The money still goes straight to your own Till, Paybill or bank\n- If M-Pesa is not connected yet, Settings → Payment gateways asks you to link your Till, Paybill or bank. Cash and other payments keep working\n- Past payments, receipts and reports are unchanged" },
   { slug: "garage-device-fixes-2026-12-07", date: "2026-12-07", tag: "improved", title: "Updates arrive at once, one-tap Install app, every button in reach on small screens",
