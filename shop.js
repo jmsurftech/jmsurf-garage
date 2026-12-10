@@ -14,6 +14,7 @@ import { promisify } from "node:util";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { pushSaleForShop, pushInvoiceForShop, invoicePromptStatus } from "./sendmoney.js";
 import { sendForShop } from "./messaging.js";
+import { LOCK_MESSAGE, clientIp, floodCheck, floodFail, accountKey, isPaused, failOnce, clearKey, resetAllowed } from "./portalLock.js";
 import { statementFor } from "./erp.js";
 import { portalCustomerRoutes, portalExtras, applyProfilePatch, setPortalMailer, PORTAL_CLOSED } from "./portal.js";
 
@@ -150,7 +151,7 @@ export function limit(key, max, windowMs) {
   arr.push(now); hits.set(key, arr);
   if (hits.size > 20000) hits.clear();
 }
-export const ipOf = (req) => str(req.headers["cf-connecting-ip"]) || str(req.headers["x-forwarded-for"]).split(",").pop()?.trim() || req.socket?.remoteAddress || "?";
+export const ipOf = (req) => clientIp(req);
 
 /** The shop's customer with this phone (any format), created if new. */
 async function findOrCreateCustomer(shop, phone, name, email) {
@@ -160,7 +161,7 @@ async function findOrCreateCustomer(shop, phone, name, email) {
 
 // --- account ---------------------------------------------------------------------
 async function register(req, b) {
-  limit(`reg:${ipOf(req)}`, 8, 3600_000);
+  limit(`reg:${ipOf(req)}`, 60, 3600_000);
   const shop = await theShop();
   if (!shop.portal) throw new HttpError(403, "The customer portal is not open yet. Ask the business to switch it on.");
   const name = clip(b.name, 120);
@@ -201,25 +202,47 @@ async function login(req, b) {
   const shop = await theShop();
   if (!shop.portal) throw new HttpError(403, "The customer portal is not open yet. Ask the business to switch it on.");
   const who = str(b.phone || b.login).toLowerCase();
-  limit(`login:${ipOf(req)}`, 20, 900_000);
-  limit(`login:${who}`, 8, 900_000);
-  const acc = who && await accountFor(shop, who, "id,password_hash,is_active,locked_until,failed_logins,mfa_enabled,totp_secret,must_change_password");
-  if (acc?.locked_until && new Date(acc.locked_until) > new Date()) throw new HttpError(429, "Too many wrong passwords. Try again in 15 minutes.");
-  const ok = acc && acc.is_active && await checkPassword(String(b.password || ""), acc.password_hash);
-  if (!ok) {
-    if (acc) {
-      const n = (acc.failed_logins || 0) + 1;
-      await db(`customer_accounts?id=eq.${acc.id}`, { method: "PATCH", body: { failed_logins: n >= 8 ? 0 : n, ...(n >= 8 ? { locked_until: new Date(Date.now() + 900_000).toISOString() } : {}) } });
+  floodCheck(req, "login", HttpError);
+  const acc = who && await accountFor(shop, who, "id,customer_id,phone,password_hash,is_active,mfa_enabled,totp_secret,must_change_password");
+  // One count per account (or per typed login when there is none), kept in the database.
+  const key = accountKey(acc, shop.id, who.includes("@") ? who : (phoneDigits(who) || who));
+  if (await isPaused(key)) throw new HttpError(429, LOCK_MESSAGE);
+  const wrong = async (message) => {
+    floodFail(req, "login");
+    if (await failOnce(key)) {
+      if (acc) void tellCustomer(shop, acc, "locked");
+      throw new HttpError(429, LOCK_MESSAGE);
     }
-    throw new HttpError(401, "Wrong phone number or password");
-  }
+    throw new HttpError(401, message);
+  };
+  const ok = acc && acc.is_active && await checkPassword(String(b.password || ""), acc.password_hash);
+  if (!ok) return wrong("Wrong phone number or password");
   if (acc.mfa_enabled && acc.totp_secret) {
     const code = str(b.code).replace(/\s/g, "");
     if (!code) return { mfa_required: true };
-    if (!totpCheck(acc.totp_secret, code)) throw new HttpError(401, "That authenticator code is wrong");
+    if (!totpCheck(acc.totp_secret, code)) return wrong("That authenticator code is wrong");
   }
+  await clearKey(key);
   await db(`customer_accounts?id=eq.${acc.id}`, { method: "PATCH", body: { failed_logins: 0, locked_until: null, last_login_at: new Date().toISOString() } });
   return { token: await newSession(acc.id), must_change_password: !!acc.must_change_password };
+}
+
+/** Pause notice / password changed: email when the customer has one, else SMS. Never blocks. */
+async function tellCustomer(shop, acc, kind) {
+  try {
+    const text = kind === "locked"
+      ? `${shop.name}: your account was paused after several wrong passwords. If it was you, wait 15 minutes or reset your password. If it was not you, reset your password now with Forgot password on the sign-in page.`
+      : `${shop.name}: your password was changed. If this was not you, reset it now with Forgot password on the sign-in page.`;
+    const subject = kind === "locked" ? `${shop.name}: your account was paused` : `${shop.name}: your password was changed`;
+    const c = acc.customer_id ? await one(`customers?id=eq.${acc.customer_id}&select=email`) : null;
+    if (c?.email && mailer) {
+      const m = await mailer(shop.id, { to: c.email, subject, text, html: `<p>${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>` }).catch(() => null);
+      if (m?.ok) return;
+    }
+    if (acc.phone) await sendForShop({ tenantId: shop.id, channel: "sms", to: acc.phone, text }).catch(() => null);
+  } catch (error) {
+    console.warn("[shop] sign-in notice not sent", error?.message);
+  }
 }
 
 // --- authenticator app (TOTP, RFC 6238) ----------------------------------------------
@@ -260,32 +283,46 @@ async function mfaDisable(req, b) {
 }
 
 async function forgot(req, b) {
-  limit(`forgot:${ipOf(req)}`, 5, 3600_000);
+  floodCheck(req, "forgot", HttpError);
+  floodFail(req, "forgot");
   const shop = await theShop();
   if (!shop.portal) throw new HttpError(403, "The customer portal is not open yet. Ask the business to switch it on.");
   const acc = await accountFor(shop, b.phone || b.login, "id,phone,customer_id,is_active");
-  if (acc && acc.is_active) {
+  // Same answer whether or not the account exists, and whether or not the code could be sent.
+  if (acc && acc.is_active && await resetAllowed(`ca:${acc.id}`)) {
     const phone = acc.phone;
-    limit(`forgot:${acc.id}`, 3, 3600_000);
     const code = String(randomInt(100000, 1000000));
-    await db(`customer_accounts?id=eq.${acc.id}`, { method: "PATCH", body: { reset_code_hash: sha(`${acc.id}:${code}`), reset_expires_at: new Date(Date.now() + 15 * 60_000).toISOString() } });
-    const text = `${shop.name}: your password reset code is ${code}. It expires in 15 minutes.`;
+    await db(`customer_accounts?id=eq.${acc.id}`, { method: "PATCH", body: { reset_code_hash: sha(`${acc.id}:${code}`), reset_expires_at: new Date(Date.now() + 10 * 60_000).toISOString() } });
+    await clearKey(`rc:${acc.id}`);
+    const text = `${shop.name}: your password reset code is ${code}. It expires in 10 minutes.`;
     let sent = await sendForShop({ tenantId: shop.id, channel: "sms", to: phone, text }).catch((e) => ({ ok: false, error: e.message }));
     const c = await one(`customers?id=eq.${acc.customer_id}&select=email`);
     if (c?.email && mailer) { const m = await mailer(shop.id, { to: c.email, subject: `${shop.name}: password reset code`, text, html: `<p>${text}</p>` }).catch(() => null); if (m?.ok) sent = { ok: true }; }
-    if (!sent?.ok) return { ok: false, error: `We could not send a code by SMS. Call ${shop.phone || "the shop"} to reset your password.` };
+    if (!sent?.ok) console.warn("[shop] reset code not sent", shop.id, sent?.error);
   }
   return { ok: true };
 }
 
 async function reset(req, b) {
   const shop = await theShop();
-  limit(`reset:${ipOf(req)}`, 10, 3600_000);
-  const acc = await accountFor(shop, b.phone || b.login, "id,reset_code_hash,reset_expires_at");
-  if (!acc || !acc.reset_code_hash || new Date(acc.reset_expires_at) < new Date() || sha(`${acc.id}:${str(b.code)}`) !== acc.reset_code_hash) throw new HttpError(400, "That code is wrong or has expired");
+  floodCheck(req, "reset", HttpError);
+  const acc = await accountFor(shop, b.phone || b.login, "id,customer_id,phone,reset_code_hash,reset_expires_at");
+  if (!acc || !acc.reset_code_hash || new Date(acc.reset_expires_at) < new Date() || sha(`${acc.id}:${str(b.code)}`) !== acc.reset_code_hash) {
+    floodFail(req, "reset");
+    // 5 wrong tries per code, then a new code is needed.
+    if (acc?.reset_code_hash && await failOnce(`rc:${acc.id}`)) {
+      await db(`customer_accounts?id=eq.${acc.id}`, { method: "PATCH", body: { reset_code_hash: null, reset_expires_at: null } });
+      await clearKey(`rc:${acc.id}`);
+      throw new HttpError(400, "Too many wrong codes. Ask for a new code.");
+    }
+    throw new HttpError(400, "That code is wrong or has expired");
+  }
   if (String(b.password || "").length < 6) throw new HttpError(400, "Use a password of at least 6 characters");
   await db(`customer_accounts?id=eq.${acc.id}`, { method: "PATCH", body: { password_hash: await hashPassword(String(b.password)), reset_code_hash: null, reset_expires_at: null, failed_logins: 0, locked_until: null, must_change_password: false } });
   await db(`customer_sessions?account_id=eq.${acc.id}`, { method: "DELETE" });
+  await clearKey(`ca:${acc.id}`);
+  await clearKey(`rc:${acc.id}`);
+  void tellCustomer(shop, acc, "password_changed");
   return { token: await newSession(acc.id) };
 }
 
@@ -362,6 +399,8 @@ async function profile(req, b) {
     if (!(await checkPassword(String(b.password || ""), acc.password_hash))) throw new HttpError(400, "Your current password is wrong");
     if (String(b.new_password).length < 6) throw new HttpError(400, "Use a password of at least 6 characters");
     await db(`customer_accounts?id=eq.${account.id}`, { method: "PATCH", body: { password_hash: await hashPassword(String(b.new_password)), must_change_password: false } });
+    await clearKey(`ca:${account.id}`);
+    void tellCustomer(shop, { id: account.id, customer_id: account.customer_id, phone: account.phone }, "password_changed");
   }
   return out;
 }

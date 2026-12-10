@@ -60,8 +60,12 @@ export function createSigninLock({ supabaseUrl, serviceKey, product, resetUrl, s
     }
   }
 
-  function message(kind, email, when) {
-    const link = resetUrl;
+  // product / resetUrl may be fixed text or async (userId) => text (shop name, the shop's own reset page).
+  const resolve = async (value, userId, fallback) => {
+    try { const v = typeof value === "function" ? await value(userId) : value; return v || fallback; } catch { return fallback; }
+  };
+
+  function message(kind, email, when, product, link) {
     const button = `<p style="margin:0 0 22px;"><a href="${esc(link)}" style="background-color:${buttonColor};color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-size:15px;display:inline-block;">Reset your password</a></p>`;
     const stamp = when.toLocaleString("en-GB", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
     if (kind === "locked") {
@@ -96,7 +100,7 @@ ${button}
     running = true;
     try {
       const list = await fetch(
-        `${supabaseUrl}/rest/v1/auth_signin_notices?sent_at=is.null&tries=lt.5&order=id.asc&limit=20&select=id,email,kind,created_at,tries`,
+        `${supabaseUrl}/rest/v1/auth_signin_notices?sent_at=is.null&tries=lt.5&order=id.asc&limit=20&select=id,user_id,email,kind,created_at,tries`,
         { headers: headers(), signal: AbortSignal.timeout(8000) },
       );
       if (!list.ok) return;
@@ -115,7 +119,9 @@ ${button}
         if (!row.email || age > 6 * 3600_000) continue;
         let error = null;
         try {
-          const mail = message(row.kind, row.email, new Date(row.created_at));
+          const name = await resolve(product, row.user_id, "JMSURF");
+          const link = await resolve(resetUrl, row.user_id, "");
+          const mail = message(row.kind, row.email, new Date(row.created_at), name, link);
           const result = await send({ to: row.email, ...mail });
           if (!result?.ok) error = result?.error || "not sent";
         } catch (ex) {
