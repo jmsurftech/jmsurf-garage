@@ -502,7 +502,13 @@ async function tradePrices(session, ids) {
   const c = await one(`customers?id=eq.${enc(cid)}&tenant_id=eq.${session.shop.id}&select=wholesale_eligible`).catch(() => null);
   if (!c?.wholesale_eligible) return null;
   const only = ids ? `&id=in.(${ids})` : "";
-  const rows = await db(`products?tenant_id=eq.${session.shop.id}&is_active=eq.true&show_online=eq.true${only}&or=(enable_wholesale.is.true,tier_prices.cs.${enc("[{}]")})&select=id,tier_prices,enable_wholesale,wholesale_price,wholesale_min_quantity&limit=5000`);
+  // Read in pages of 1,000 (the database's per-request limit), in a stable order.
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const got = await db(`products?tenant_id=eq.${session.shop.id}&is_active=eq.true&show_online=eq.true${only}&or=(enable_wholesale.is.true,tier_prices.cs.${enc("[{}]")})&select=id,tier_prices,enable_wholesale,wholesale_price,wholesale_min_quantity&order=id&offset=${from}&limit=1000`);
+    rows.push(...(got || []));
+    if (!got || got.length < 1000) break;
+  }
   const out = new Map();
   for (const p of rows || []) {
     const tiers = (Array.isArray(p.tier_prices) ? p.tier_prices : [])

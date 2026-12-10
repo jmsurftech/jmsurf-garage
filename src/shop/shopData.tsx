@@ -22,7 +22,9 @@ export type ShopInfo = {
 
 /** Public catalogue columns: the selling price only (trade prices never come from here). */
 const CATALOGUE_COLUMNS = "id,tenant_id,name,sku,category,subcategory,brand,price,unit,vat_rate,image_url,images,description,specs,min_order_qty,featured,tags,stock,kind,created_at,updated_at,compare_at_price";
-type TradePrices = Record<string, { min_qty: number; price: number }[]>;
+/** Rows per catalogue request (the database's per-request limit is 1,000). */
+const CATALOGUE_PAGE = 1000;
+type TradePrices =Record<string, { min_qty: number; price: number }[]>;
 
 /** Volume / wholesale prices for a signed-in trade customer (the business marked them wholesale eligible); {} for everyone else. */
 export function useTradePrices() {
@@ -44,8 +46,18 @@ export function useCatalogue() {
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const { data, error } = await sb.from("shop_catalogue").select(CATALOGUE_COLUMNS).eq("tenant_id", tenant!.id).order("name");
-      if (error) throw error;
+      // The database answers at most CATALOGUE_PAGE rows per request: read the first page with the
+      // total count, then the remaining pages at once (stable order: name, then id).
+      const page = (from: number, count = false) => sb.from("shop_catalogue").select(CATALOGUE_COLUMNS, count ? { count: "exact" } : undefined)
+        .eq("tenant_id", tenant!.id).order("name").order("id").range(from, from + CATALOGUE_PAGE - 1);
+      const first = await page(0, true);
+      if (first.error) throw first.error;
+      const total = Math.max(Number(first.count) || 0, (first.data || []).length);
+      const rest: Promise<any>[] = [];
+      for (let from = CATALOGUE_PAGE; from < total; from += CATALOGUE_PAGE) rest.push(page(from));
+      const more = await Promise.all(rest);
+      for (const m of more) if (m.error) throw m.error;
+      const data = [...(first.data || []), ...more.flatMap((m: any) => m.data || [])];
       return ((data || []) as any[]).map((r) => ({
         ...r, price: Number(r.price || 0), stock: r.stock === null ? null : Number(r.stock), min_order_qty: Number(r.min_order_qty || 1),
         images: [r.image_url, ...(Array.isArray(r.images) ? r.images : [])].filter((x: any, i: number, a: any[]) => x && a.indexOf(x) === i),
