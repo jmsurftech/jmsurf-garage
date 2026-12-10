@@ -131,5 +131,8 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=5 \
    || node -e "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 # run as the unprivileged node user (2026-10-18 security review)
+# Security: latest OS fixes; npm/corepack/yarn removed from the runtime image (the app runs with plain node;
+# the npm bundled in the node image carried tar/cross-spawn/brace-expansion/pacote CVEs).
+RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 USER node
 CMD ["node", "server.js"]
