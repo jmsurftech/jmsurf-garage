@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // JMSURF Garage online shop + customer portal (public, no staff login).
 //
-// Prices, stock, volume prices and minimum quantities always come from the
+// Prices, stock, trade prices and minimum quantities always come from the
 // database, never from the browser. A web order is a pending sale: when M-Pesa
 // (JMSURF PAY) confirms it, or staff record the payment, the database deducts
 // stock exactly like a till sale (online_order_follow_sale marks it paid).
@@ -490,6 +490,37 @@ async function contactForm(req, b) {
   return { ok: true };
 }
 
+// --- trade prices ------------------------------------------------------------------
+// Volume (tier) and wholesale prices are for the shop's trade customers only: a signed-in
+// customer whose customer record the business marked "wholesale eligible". Signed-out
+// visitors and ordinary customers see and pay the selling price; the public catalogue
+// (shop_catalogue) never carries trade prices.
+/** Trade prices for this session's customer: Map(product id -> [{ min_qty, price }]), or null. */
+async function tradePrices(session, ids) {
+  const cid = session?.account?.customer_id;
+  if (!cid) return null;
+  const c = await one(`customers?id=eq.${enc(cid)}&tenant_id=eq.${session.shop.id}&select=wholesale_eligible`).catch(() => null);
+  if (!c?.wholesale_eligible) return null;
+  const only = ids ? `&id=in.(${ids})` : "";
+  const rows = await db(`products?tenant_id=eq.${session.shop.id}&is_active=eq.true&show_online=eq.true${only}&or=(enable_wholesale.is.true,tier_prices.cs.${enc("[{}]")})&select=id,tier_prices,enable_wholesale,wholesale_price,wholesale_min_quantity&limit=5000`);
+  const out = new Map();
+  for (const p of rows || []) {
+    const tiers = (Array.isArray(p.tier_prices) ? p.tier_prices : [])
+      .map((t) => ({ min_qty: Math.max(1, Math.floor(Number(t?.min_qty) || 0)), price: Number(t?.price) }))
+      .filter((t) => t.price > 0);
+    if (p.enable_wholesale && Number(p.wholesale_price) > 0) tiers.push({ min_qty: Math.max(1, Number(p.wholesale_min_quantity) || 1), price: Number(p.wholesale_price) });
+    if (tiers.length) out.set(p.id, tiers.sort((a, b) => a.min_qty - b.min_qty));
+  }
+  return out;
+}
+
+/** The signed-in trade customer's prices for the shop pages ({} for everyone else). */
+async function myPrices(req) {
+  const session = await signedIn(req, false);
+  const trade = session ? await tradePrices(session) : null;
+  return { trade: !!trade, prices: trade ? Object.fromEntries(trade) : {} };
+}
+
 // --- checkout ----------------------------------------------------------------------
 /** Price for a quantity: the best volume price that applies, else the list price. */
 function unitPrice(item, qty) {
@@ -509,7 +540,9 @@ async function placeOrder(req, b) {
     .filter((l) => /^[0-9a-f-]{36}$/i.test(l.id) && l.qty > 0 && l.qty <= 10000);
   if (!lines.length) throw new HttpError(400, "Your cart is empty");
   const ids = [...new Set(lines.map((l) => l.id))].join(",");
-  const items = await db(`shop_catalogue?tenant_id=eq.${shop.id}&id=in.(${ids})&select=id,name,price,tier_prices,min_order_qty,stock,kind,vat_rate,image_url`);
+  const items = await db(`shop_catalogue?tenant_id=eq.${shop.id}&id=in.(${ids})&select=id,name,price,min_order_qty,stock,kind,vat_rate,image_url`);
+  // Trade (volume / wholesale) prices only for a signed-in wholesale-eligible customer.
+  const trade = await tradePrices(session, ids);
   const byId = new Map((items || []).map((i) => [i.id, i]));
   const costs = new Map(((await db(`products?id=in.(${ids})&select=id,cost_price`)) || []).map((p) => [p.id, Number(p.cost_price || 0)]));
   const sale = [];
@@ -518,7 +551,7 @@ async function placeOrder(req, b) {
     if (!it) throw new HttpError(409, "An item in your cart is no longer available. Refresh the shop.");
     if (l.qty < Number(it.min_order_qty || 1)) throw new HttpError(409, `${it.name}: the minimum order is ${it.min_order_qty}`);
     if (it.kind === "product" && !shop.sell_out_of_stock && l.qty > Number(it.stock || 0)) throw new HttpError(409, `${it.name}: only ${Math.max(0, Number(it.stock || 0))} left in stock`);
-    const price = unitPrice(it, l.qty);
+    const price = unitPrice({ price: it.price, tier_prices: trade?.get(it.id) || [] }, l.qty);
     sale.push({ id: it.id, product_id: it.id, name: it.name, price, quantity: l.qty, cost_price: costs.get(it.id) || 0, vat_rate: Number(it.vat_rate || 0), is_service: it.kind === "service", unit_type: "unit", stock_per_unit: 1, image_url: it.image_url });
   }
   const subtotal = Math.round(sale.reduce((a, i) => a + i.price * i.quantity, 0));
@@ -635,6 +668,7 @@ const ROUTES = {
   "/api/shop/c/forgot": forgot,
   "/api/shop/c/reset": reset,
   "/api/shop/c/me": me,
+  "/api/shop/c/prices": myPrices,
   "/api/shop/c/profile": profile,
   "/api/shop/c/statement": myStatement,
   "/api/shop/c/pay-claim": payClaim,

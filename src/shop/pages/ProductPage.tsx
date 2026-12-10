@@ -29,7 +29,7 @@ export default function ProductPage() {
   const maxQty = item.kind === "product" && !backorder ? Math.max(0, item.stock ?? 0) : 9999;
   const out = item.kind === "product" && !backorder && maxQty <= 0;
   const unit = priceFor(item, qty);
-  const tiers = [{ min_qty: minQty, price: item.price }, ...item.tier_prices.filter((t) => t.min_qty > minQty)];
+  const tiers = [{ min_qty: minQty, price: priceFor(item, minQty) }, ...item.tier_prices.filter((t) => t.min_qty > minQty)];
   const related = items.filter((i) => i.id !== item.id && i.category === item.category).slice(0, 5);
   const unitLabel = item.unit || (item.kind === "service" ? "booking" : "pc");
 

@@ -20,26 +20,47 @@ export type ShopInfo = {
   sell_out_of_stock?: boolean; approve_signups?: boolean; site?: Record<string, any>;
 };
 
+/** Public catalogue columns: the selling price only (trade prices never come from here). */
+const CATALOGUE_COLUMNS = "id,tenant_id,name,sku,category,subcategory,brand,price,unit,vat_rate,image_url,images,description,specs,min_order_qty,featured,tags,stock,kind,created_at,updated_at,compare_at_price";
+type TradePrices = Record<string, { min_qty: number; price: number }[]>;
+
+/** Volume / wholesale prices for a signed-in trade customer (the business marked them wholesale eligible); {} for everyone else. */
+export function useTradePrices() {
+  const token = getCustomerToken();
+  return useQuery({
+    queryKey: ["shop-trade-prices", token],
+    enabled: !!token,
+    staleTime: 60_000,
+    queryFn: async () => (await shopApi<{ prices?: TradePrices }>("c/prices", {}, token)).prices || {},
+  });
+}
+
 /** The live online catalogue (prices and stock straight from the ERP; refreshes every 30 s). */
 export function useCatalogue() {
   const { tenant } = useTenant();
-  return useQuery({
+  const q = useQuery({
     queryKey: ["shop-catalogue", tenant?.id],
     enabled: !!tenant?.id,
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const { data, error } = await sb.from("shop_catalogue").select("*").eq("tenant_id", tenant!.id).order("name");
+      const { data, error } = await sb.from("shop_catalogue").select(CATALOGUE_COLUMNS).eq("tenant_id", tenant!.id).order("name");
       if (error) throw error;
       return ((data || []) as any[]).map((r) => ({
         ...r, price: Number(r.price || 0), stock: r.stock === null ? null : Number(r.stock), min_order_qty: Number(r.min_order_qty || 1),
         images: [r.image_url, ...(Array.isArray(r.images) ? r.images : [])].filter((x: any, i: number, a: any[]) => x && a.indexOf(x) === i),
-        tier_prices: (Array.isArray(r.tier_prices) ? r.tier_prices : []).map((t: any) => ({ min_qty: Number(t.min_qty), price: Number(t.price) })).sort((a: any, b: any) => a.min_qty - b.min_qty),
+        tier_prices: [],
         specs: Array.isArray(r.specs) ? r.specs : [],
         compare_at_price: r.compare_at_price ? Number(r.compare_at_price) : null,
       })) as CatalogueItem[];
     },
   });
+  const { data: trade } = useTradePrices();
+  const data = useMemo(() => {
+    if (!q.data || !trade || !Object.keys(trade).length) return q.data;
+    return q.data.map((i) => (trade[i.id]?.length ? { ...i, tier_prices: trade[i.id] } : i));
+  }, [q.data, trade]);
+  return { ...q, data };
 }
 
 export function useShopCategories() {
