@@ -9,7 +9,7 @@ import { Helmet } from "react-helmet-async";
 import { motion, useInView } from "framer-motion";
 import {
   ArrowRight, Check, X, Menu, Smartphone, ShieldCheck, FileCheck, MessageSquare, WifiOff, Headset, Wallet,
-  ClipboardList, ClipboardCheck, FileText, ThumbsUp, Wrench, Receipt, BellRing, ChevronDown, MessageCircle, Phone, Mail,
+  ClipboardList, ClipboardCheck, FileText, ThumbsUp, Wrench, Receipt, BellRing, ChevronDown, Phone, Mail,
   Sun, Moon, Car, Store, Ship, SprayCan, Droplets, Truck, Gauge, Building2, Lock, History, UserRoundCog, MapPin,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +22,7 @@ import { kes } from "@/lib/garagePlans";
 import { useGarageCatalogue } from "@/hooks/useGarageCatalogue";
 import { useTheme } from "@/hooks/useTheme";
 import { track } from "@/lib/tracking";
+import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { JMSURF_FAMILY, CONTACT } from "@/lib/siteFacts";
 import { HOME, HOME_HEADINGS } from "@/seo/homeContent";
 import { HOME_META, canonicalUrl } from "@/seo/meta";
@@ -493,11 +494,7 @@ export function useSiteContact() {
 
 export function WhatsAppButton({ wa, text = "Hello, I'd like to know more about JMSURF Garage." }: { wa: string; text?: string }) {
   return (
-    <a href={`https://wa.me/${wa}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"
-      onClick={() => track("Contact", { method: "whatsapp" })}
-      className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-2xl transition-transform hover:scale-105" aria-label="Chat with us on WhatsApp">
-      <MessageCircle className="h-7 w-7" />
-    </a>
+    <WhatsAppFloat number={wa} text={text} />
   );
 }
 

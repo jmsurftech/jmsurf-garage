@@ -19,6 +19,7 @@ import { HOME, HOME_HEADINGS } from "./homeContent";
 import { CONTENT_LABELS, CONTENT_PAGES, FOOTER_GUIDES, CONTENT_PUBLISHED, PLAN_TABLE_HEADING, contentCrumbs, planTable, waLink, type Block, type ContentPage, type Table } from "./content";
 import { PHOTOS, photoSrc } from "@/lib/photos";
 import { JMSURF_SOCIAL_URLS, socialsHtml } from "@/lib/jmsurfSocials";
+import { waFloatHtml } from "@/lib/waFloat";
 import {
   HOME_META, LOGIN_META, OG_IMAGE, PRICING_META, PRIVACY_META, REGISTER_META, SOLUTIONS_META, TERMS_META,
   canonicalUrl, suiteMeta, type PageMeta,
@@ -168,7 +169,7 @@ export function familyHtml(): string {
 }
 
 const wrap = (main: string) =>
-  `<div class="min-h-screen bg-background font-body text-foreground">${header()}<main class="mx-auto max-w-5xl px-4 py-12 leading-relaxed sm:px-6">${main}</main>${footer()}</div>`;
+  `<div class="min-h-screen bg-background font-body text-foreground">${header()}<main class="mx-auto max-w-5xl px-4 py-12 leading-relaxed sm:px-6">${main}</main>${footer()}${waFloatHtml("Hello, I'd like to know more about JMSURF Garage.")}</div>`;
 
 const h2 = (t: string) => `<h2 class="mt-12 font-display text-2xl font-extrabold tracking-tight">${esc(t)}</h2>`;
 const h3 = (t: string) => `<h3 class="mt-6 font-display text-lg font-bold">${esc(t)}</h3>`;

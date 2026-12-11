@@ -1022,3 +1022,16 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
 .adm-ws .adm-who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 1.2; }
 .adm-ws .adm-role { display: inline-block; margin-top: 2px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, hsl(var(--primary)) 12%, transparent); color: var(--ws-brand-ink); font-size: 10.5px; font-weight: 600; line-height: 15px; }
 @media (max-width: 639px) { .adm-ws .adm-user { height: 36px; padding: 0 2px; border-color: transparent; background: transparent; box-shadow: none; } }
+
+/* JMSURF floating WhatsApp button (owner 12-11) - shared design, keep verbatim. */
+.jm-wa{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;align-items:center;gap:10px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.jm-wa__btn{width:56px;height:56px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.22);transition:transform .2s ease,box-shadow .2s ease;flex:none}
+.jm-wa__btn svg{width:30px;height:30px;fill:#fff;display:block}
+.jm-wa__label{order:-1;background:#fff;color:#111827;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:9px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap;opacity:0;transform:translateX(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.jm-wa:hover .jm-wa__btn,.jm-wa:focus-visible .jm-wa__btn{transform:scale(1.06);box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.jm-wa:hover .jm-wa__label,.jm-wa:focus-visible .jm-wa__label{opacity:1;transform:none}
+.jm-wa:focus-visible{outline:none}
+.jm-wa:focus-visible .jm-wa__btn{outline:3px solid #128C7E;outline-offset:3px}
+@media (hover:none){.jm-wa__label{display:none}}
+@media (prefers-reduced-motion:reduce){.jm-wa__btn,.jm-wa__label{transition:none}.jm-wa:hover .jm-wa__btn,.jm-wa:focus-visible .jm-wa__btn{transform:none}}
+@media print{.jm-wa{display:none}}
