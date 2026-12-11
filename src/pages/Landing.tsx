@@ -28,7 +28,7 @@ import { HOME, HOME_HEADINGS } from "@/seo/homeContent";
 import { HOME_META, canonicalUrl } from "@/seo/meta";
 import { FOOTER_GUIDES } from "@/seo/content";
 import { cn } from "@/lib/utils";
-import { SocialIcons, SocialTopBar } from "@/components/site/SocialIcons";
+import { SocialIcons, SocialTopBar, TechBehemothsBadge } from "@/components/site/SocialIcons";
 
 /* ------------------------------------------------------------------ bits */
 
@@ -480,6 +480,7 @@ export function Footer({ phone, email }: { phone: string; email: string }) {
         </nav>
         <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-border pt-8 text-center text-xs sm:flex-row sm:text-left">
           <p>© {new Date().getFullYear()} JMSURF Garage. All rights reserved.</p>
+          <TechBehemothsBadge className="border border-black/10" />
           <p>Powered by <a href="https://jmsurf.co.ke" className="font-bold tracking-wide text-foreground hover:text-primary">JMSURF TECHNOLOGIES</a></p>
         </div>
       </div>

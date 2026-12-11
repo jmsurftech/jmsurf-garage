@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { DashLogo } from "@/components/brand/DashLogo";
-import { SocialIcons, SocialTopBar } from "@/components/site/SocialIcons";
+import { SocialIcons, SocialTopBar, TechBehemothsBadge } from "@/components/site/SocialIcons";
 import { APP_ORIGIN } from "@/lib/host";
 import { CONTACT } from "@/lib/siteFacts";
 
@@ -33,6 +33,7 @@ export function SiteFooter() {
           <Link to="/privacy" className="hover:text-white">Privacy</Link>
           <Link to="/status" className="hover:text-white">Status</Link>
         </nav>
+        <TechBehemothsBadge />
         <p>© {new Date().getFullYear()} JMSURF Garage · <a href="https://www.jmsurf.co.ke" className="hover:text-white">Powered by <b className="tracking-wide">JMSURF TECHNOLOGIES</b></a></p>
       </div>
       <p className="mx-auto mt-6 max-w-6xl px-4 text-center text-xs sm:px-6 sm:text-left">

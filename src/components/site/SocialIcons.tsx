@@ -40,3 +40,17 @@ export function SocialTopBar({ fixedLight }: { fixedLight?: boolean }) {
     </div>
   );
 }
+
+/**
+ * TechBehemoths verification badge, their bot checks it daily, keep it (owner 12-11).
+ * Website (apex) only, like the icon row. Follow link on purpose (no nofollow).
+ */
+export function TechBehemothsBadge({ className }: { className?: string }) {
+  if (getHostSlug()) return null;
+  return (
+    <a href="https://techbehemoths.com/company/jmsurf-technologies" target="_blank" rel="noopener" data-techbehemoths-verification
+      className={cn("inline-flex items-center rounded bg-white px-2 py-1 opacity-90 transition-opacity hover:opacity-100", className)}>
+      <img src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg" alt="TechBehemoths Verification" width={120} height={30} loading="lazy" className="h-[30px] w-auto" />
+    </a>
+  );
+}

@@ -145,6 +145,9 @@ function header(): string {
     + `<a href="/login">Sign in</a><a href="/register" class="text-primary">Start free</a></nav></div></header>`;
 }
 
+// TechBehemoths verification badge, their bot checks it daily, keep it (owner 12-11)
+const TB_BADGE = `<p class="mt-4"><a href="https://techbehemoths.com/company/jmsurf-technologies" target="_blank" rel="noopener" data-techbehemoths-verification style="display:inline-flex;align-items:center;background:#fff;padding:4px 8px;border-radius:4px;border:1px solid rgba(0,0,0,.1);opacity:.9"><img src="https://cdn.techbehemoths.com/public/static/validation/tb-verified-logo.svg" alt="TechBehemoths Verification" width="120" height="30" loading="lazy" style="height:30px;width:auto"></a></p>`;
+
 function footer(): string {
   const cols: [string, [string, string][]][] = [
     ["Product", [["Modules", "/solutions"], ["Pricing", "/pricing"], ["How it works", "/#how"], ["Start free", "/register"], ["Sign in", "/login"]]],
@@ -159,6 +162,7 @@ function footer(): string {
     + cols.map(([t, links]) => `<div><p class="font-display font-bold text-foreground">${esc(t)}</p><ul class="mt-3 space-y-2">${links.map(([l, h]) => `<li><a href="${h}">${esc(l)}</a></li>`).join("")}</ul></div>`).join("")
     + `</div>${familyHtml()}`
     + `<p class="mt-2">© ${new Date().getFullYear()} JMSURF Garage. All rights reserved. Powered by <a href="https://jmsurf.co.ke" class="font-bold text-foreground">JMSURF TECHNOLOGIES</a>.</p>`
+    + TB_BADGE
     + `</div></footer>`;
 }
 
