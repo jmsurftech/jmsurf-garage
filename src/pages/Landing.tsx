@@ -22,7 +22,7 @@ import { kes } from "@/lib/garagePlans";
 import { useGarageCatalogue } from "@/hooks/useGarageCatalogue";
 import { useTheme } from "@/hooks/useTheme";
 import { track } from "@/lib/tracking";
-import WhatsAppFloat from "@/components/WhatsAppFloat";
+import FloatingActions from "@/components/FloatingActions";
 import { JMSURF_FAMILY, CONTACT } from "@/lib/siteFacts";
 import { HOME, HOME_HEADINGS } from "@/seo/homeContent";
 import { HOME_META, canonicalUrl } from "@/seo/meta";
@@ -494,7 +494,7 @@ export function useSiteContact() {
 
 export function WhatsAppButton({ wa, text = "Hello, I'd like to know more about JMSURF Garage." }: { wa: string; text?: string }) {
   return (
-    <WhatsAppFloat number={wa} text={text} />
+    <FloatingActions number={wa} text={text} />
   );
 }
 
