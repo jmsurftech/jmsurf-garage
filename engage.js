@@ -21,6 +21,7 @@
 // rate-limited per IP and never expose another company's data.
 // ---------------------------------------------------------------------------
 import { createHash, randomBytes } from "node:crypto";
+import { assertPublicHost } from "./netguard.js";
 import { sendForShop } from "./messaging.js";
 import { APP_ORIGIN, publicBase } from "./hosts.js";
 import { pushInvoiceForShop } from "./sendmoney.js";
@@ -117,6 +118,8 @@ function ticketToken(subject) { return str(subject).match(/\[(TKT-\d+)\]/i)?.[1]
 async function intakeForTenant(tenantId, cfg) {
   const password = await secret(tenantId, "helpdesk_imap_password");
   if (!cfg.imap_host || !cfg.imap_user || !password) return { skipped: true };
+  // Security 12-17: the helpdesk mail server must be a public address (never this server's own network).
+  await assertPublicHost(cfg.imap_host, "The mail server address is not reachable from the internet");
   const { ImapFlow, simpleParser } = await loadMail();
   const client = new ImapFlow({ host: cfg.imap_host, port: Number(cfg.imap_port || 993), secure: cfg.imap_tls !== false, auth: { user: cfg.imap_user, pass: password }, logger: false, socketTimeout: 60_000 });
   let created = 0, threaded = 0;

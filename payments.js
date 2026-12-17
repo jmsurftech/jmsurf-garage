@@ -796,6 +796,17 @@ async function activateSubscription(ctx, tenant, payment) {
   });
   if (!plan) return { error: "That package no longer exists." };
 
+  // Security 12-17: claim the payment first (one conditional update). Two checks arriving together
+  // (status poll + callback + hub) must never extend the package twice for one payment.
+  const claim = await db(`subscription_payments?id=eq.${encodeURIComponent(payment.id)}&status=neq.completed`, {
+    method: "PATCH",
+    body: { status: "completed" },
+    prefer: "return=representation",
+    token: ctx.token,
+  });
+  if (!claim.ok) return { error: "Could not record the payment. Please try again." };
+  if (!Array.isArray(claim.data) || !claim.data.length) return { planName: plan.name, already: true };
+
   const subscription = await dbRow(
     `subscriptions?tenant_id=eq.${encodeURIComponent(tenant.id)}` +
       `&select=id,plan_id,price,max_users,max_locations,current_period_end&order=created_at.desc&limit=1`,
@@ -840,12 +851,6 @@ async function activateSubscription(ctx, tenant, payment) {
       method: "PATCH", body: { status: "active", current_period_end: fields.current_period_end, updated_at: new Date().toISOString() }, token: ctx.token,
     }).catch((e) => console.error("[billing] module renew failed", m.module_key, e?.message));
   }
-
-  await db(`subscription_payments?id=eq.${encodeURIComponent(payment.id)}`, {
-    method: "PATCH",
-    body: { status: "completed" },
-    token: ctx.token,
-  });
 
   // The paid subscription invoice (one line per item), signed with KRA by the platform's own company.
   await issueSubscriptionInvoice(tenant, payment, plan, cycle, paidModules).catch((e) => console.error("[billing] subscription invoice", payment.id, e?.message));

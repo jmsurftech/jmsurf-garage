@@ -55,6 +55,9 @@ Deno.serve(async (req) => {
     );
 
     const isBillingFlow = source === "billing" || source === "subscription" || source === "activation";
+    // Security 12-17: a sale's transaction row is only ever updated inside the company it belongs to.
+    let txTenantId: string | null = null;
+    const scopeTx = (q: any) => (txTenantId ? q.eq("tenant_id", txTenantId) : q);
     const deny = (error: string) => new Response(JSON.stringify({ error }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     // Package payments go through the server (Billing page). The platform paybill is
     // never open to ordinary sign-ins here, or anyone could prompt any number.
@@ -103,6 +106,7 @@ Deno.serve(async (req) => {
         ? await tq.eq("id", reqTenantId).maybeSingle()
         : await tq.eq("slug", reqTenantSlug).maybeSingle();
       const resolvedTenantId = (tenantRow as any)?.id as string | undefined;
+      txTenantId = resolvedTenantId || null;
       // The public demo never sends real payment prompts (anyone can open it).
       if ((tenantRow as any)?.slug === "demo") return deny("Payments are switched off in the demo. Create your own free company to take real payments.");
       if (!resolvedTenantId) {
@@ -294,7 +298,7 @@ Deno.serve(async (req) => {
     if (preflightIssues.length > 0) {
       const errorMsg = preflightIssues.join(" ");
       if (transaction_id) {
-        await supabase.from("transactions").update({
+        await scopeTx(supabase.from("transactions").update({
           status: "failed",
           mpesa_error_message: errorMsg,
           mpesa_error_payload: {
@@ -305,7 +309,7 @@ Deno.serve(async (req) => {
             context: { transactionType, shortcode: stkShortcode, partyB, environment, configured_shortcode: shortcode, configured_till: rawTillNumber },
             captured_at: new Date().toISOString(),
           },
-        } as any).eq("id", transaction_id);
+        } as any).eq("id", transaction_id));
       }
       return new Response(JSON.stringify({
         success: false,
@@ -340,7 +344,7 @@ Deno.serve(async (req) => {
         ? `Daraja rejected your M-Pesa Consumer Key/Secret (HTTP ${tokenRes.status}). Open Settings → Payment Gateways → M-Pesa and re-paste the keys from your Daraja app, or enable "Use platform M-Pesa".`
         : `Could not reach Daraja to validate M-Pesa credentials (HTTP ${tokenRes.status}). Try again in a moment.`;
       if (transaction_id) {
-        await supabase.from("transactions").update({
+        await scopeTx(supabase.from("transactions").update({
           status: "failed",
           mpesa_error_message: authErrMsg,
           mpesa_error_payload: {
@@ -351,7 +355,7 @@ Deno.serve(async (req) => {
             payload: tokenData,
             captured_at: new Date().toISOString(),
           },
-        } as any).eq("id", transaction_id);
+        } as any).eq("id", transaction_id));
       }
       return new Response(JSON.stringify({
         success: false,
@@ -457,17 +461,17 @@ Deno.serve(async (req) => {
       };
 
       if (!accepted) {
-        await supabase.from("transactions").update({
+        await scopeTx(supabase.from("transactions").update({
           status: "failed",
           mpesa_error_message: responseBody.error,
           mpesa_error_payload: logPayload,
-        } as any).eq("id", transaction_id);
+        } as any).eq("id", transaction_id));
       } else {
         // Log accepted STK push so the receipt/transaction history retains
         // Daraja response codes, request IDs and timestamps for auditing.
-        await supabase.from("transactions").update({
+        await scopeTx(supabase.from("transactions").update({
           mpesa_error_payload: logPayload,
-        } as any).eq("id", transaction_id);
+        } as any).eq("id", transaction_id));
       }
     }
 

@@ -185,6 +185,50 @@ async function findAuthUserByEmail(email) {
 }
 
 /**
+ * Security 12-17: may the caller's company manage (reset password, remove, block, edit) this login?
+ * ok   = the login is in this company (member, or working in it now).
+ * sole = the login's home is this company and nowhere else: no membership in or ownership of another
+ *        company and not a platform admin. Only then may a company admin touch the login itself.
+ * Read with the backend key (never the caller's token); fails closed.
+ */
+async function controlOfLogin(ctx, userId) {
+  if (ctx.isSuperAdmin) {
+    const roles = ((await db(`user_roles?user_id=eq.${encodeURIComponent(userId)}&select=role`)).data || []).map((r) => String(r.role));
+    return { ok: true, sole: true, roles, ownsHere: false };
+  }
+  if (!ctx.tenantId || !userId || !SERVICE_KEY) return { ok: false, sole: false, roles: [], ownsHere: false };
+  const id = encodeURIComponent(userId);
+  const [prof, mems, owns, pa, roles] = await Promise.all([
+    db(`profiles?user_id=eq.${id}&select=tenant_id&limit=1`),
+    db(`tenant_members?user_id=eq.${id}&select=tenant_id,status`),
+    db(`tenants?owner_user_id=eq.${id}&select=id`),
+    db(`platform_admins?user_id=eq.${id}&select=user_id&limit=1`),
+    db(`user_roles?user_id=eq.${id}&select=role`),
+  ]);
+  if (!prof.ok || !mems.ok || !owns.ok || !pa.ok || !roles.ok) return { ok: false, sole: false, roles: [], ownsHere: false };
+  const memberships = mems.data || [];
+  const owned = (owns.data || []).map((t) => t.id);
+  const home = prof.data?.[0]?.tenant_id === ctx.tenantId;
+  const member = memberships.some((m) => m.tenant_id === ctx.tenantId);
+  // Other companies of the same group (same owner, or linked by JMSURF) count as home too.
+  const others = [...new Set([...memberships.map((m) => m.tenant_id), ...owned].filter((t) => t && t !== ctx.tenantId))];
+  let group = new Set();
+  if (others.length) {
+    const [ts, links] = await Promise.all([
+      db(`tenants?id=in.(${[ctx.tenantId, ...others].map(encodeURIComponent).join(",")})&select=id,owner_user_id`),
+      db(`company_link_members?tenant_id=in.(${[ctx.tenantId, ...others].map(encodeURIComponent).join(",")})&select=tenant_id,group_id`),
+    ]);
+    const owner = (ts.data || []).find((t) => t.id === ctx.tenantId)?.owner_user_id;
+    if (ts.ok && owner) for (const t of ts.data || []) if (t.owner_user_id === owner) group.add(t.id);
+    const myGroups = new Set((links.ok ? links.data || [] : []).filter((l) => l.tenant_id === ctx.tenantId).map((l) => l.group_id));
+    if (links.ok) for (const l of links.data || []) if (myGroups.has(l.group_id)) group.add(l.tenant_id);
+  }
+  const elsewhere = others.some((t) => !group.has(t));
+  const platform = (pa.data || []).length > 0;
+  return { ok: member || home, sole: home && !elsewhere && !platform, roles: (roles.data || []).map((r) => String(r.role)), ownsHere: owned.includes(ctx.tenantId), platform };
+}
+
+/**
  * Marks a login as verified. Staff accounts are created by their own shop
  * owner, so they must never be held back by a verification email.
  *
@@ -254,7 +298,7 @@ async function createStaff(req, res, body) {
 
   const email = str(body.email).toLowerCase();
   // The system makes the temporary password and emails it.
-  const password = str(body.password) || randomPassword();
+  const password = (ctx.isSuperAdmin && str(body.password)) || randomPassword();
   const displayName = str(body.display_name);
   const phone = str(body.phone);
   let role = str(body.role) || "cashier";
@@ -327,13 +371,18 @@ async function createStaff(req, res, body) {
     if (/already/i.test(message)) {
       const existing = await findAuthUserByEmail(email);
       if (!existing?.id) return sendJson(res, 400, { error: "That email already has an account" });
+      if (!ctx.isSuperAdmin) {
+        const pa = await db(`platform_admins?user_id=eq.${encodeURIComponent(existing.id)}&select=user_id&limit=1`);
+        if (!pa.ok || (pa.data || []).length) return sendJson(res, 400, { error: "That email cannot be added to a company" });
+      }
       const had = (await db(`tenant_members?tenant_id=eq.${tenantId}&user_id=eq.${existing.id}&select=id,status&limit=1`)).data?.[0];
       if (had?.status === "active") return sendJson(res, 400, { error: "That person is already in this company" });
       const row = { tenant_id: tenantId, user_id: existing.id, role, status: "active", invited_by: ctx.user.id, company_role_id: companyRole?.id || null,
         location_ids: Array.isArray(body.location_ids) && body.location_ids.length ? body.location_ids.map(str).filter(Boolean) : null };
       const ins = had ? await db(`tenant_members?id=eq.${had.id}`, { method: "PATCH", body: row }) : await db("tenant_members", { method: "POST", body: row });
       if (!ins.ok) return sendJson(res, 400, { error: "Could not add that person to the company" });
-      await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${existing.id}`, { method: "PUT", headers: adminHeaders(), body: JSON.stringify({ ban_duration: "none" }) }).catch(() => null);
+      // Security 12-17: adding an existing login never unblocks it and gives this company no power over it
+      // (password reset, removal, blocking need the login to belong to this company alone: controlOfLogin).
       const company = (await db(`tenants?id=eq.${tenantId}&select=business_name,name&limit=1`)).data?.[0];
       const cname = company?.business_name || company?.name || "a company";
       const url = await loginUrlFor(tenantId);
@@ -421,14 +470,17 @@ async function updateStaff(req, res, body) {
   const profile = (await db(`profiles?user_id=eq.${encodeURIComponent(userId)}&select=tenant_id&limit=1`)).data?.[0];
   const here = profile?.tenant_id === tenantId;
   const self = userId === ctx.user.id;
+  const control = await controlOfLogin(ctx, userId);
+  const sole = control.sole;
   const tenant = (await db(`tenants?id=eq.${tenantId}&select=owner_user_id&limit=1`)).data?.[0];
   const isOwner = member.is_owner || (!!tenant?.owner_user_id && tenant.owner_user_id === userId);
   const prof = {}; const mem = {};
-  if (body.display_name !== undefined && str(body.display_name)) prof.display_name = str(body.display_name).slice(0, 120);
-  if (body.phone !== undefined) prof.phone = str(body.phone) || null;
-  if (body.cost_per_hour !== undefined) prof.cost_per_hour = body.cost_per_hour === "" || body.cost_per_hour === null ? null : Number(body.cost_per_hour) || 0;
-  if (body.address !== undefined) prof.address = str(body.address).slice(0, 200) || null;
-  if (body.remarks !== undefined) prof.remarks = str(body.remarks).slice(0, 255) || null;
+  // Name, phone and other personal details belong to the login: only its own company may change them.
+  if (sole && body.display_name !== undefined && str(body.display_name)) prof.display_name = str(body.display_name).slice(0, 120);
+  if (sole && body.phone !== undefined) prof.phone = str(body.phone) || null;
+  if (sole && body.cost_per_hour !== undefined) prof.cost_per_hour = body.cost_per_hour === "" || body.cost_per_hour === null ? null : Number(body.cost_per_hour) || 0;
+  if (sole && body.address !== undefined) prof.address = str(body.address).slice(0, 200) || null;
+  if (sole && body.remarks !== undefined) prof.remarks = str(body.remarks).slice(0, 255) || null;
   if (body.location_ids !== undefined) {
     const ids = Array.isArray(body.location_ids) ? body.location_ids.map(str).filter(Boolean).slice(0, 50) : [];
     if (ids.length) {
@@ -472,7 +524,8 @@ async function updateStaff(req, res, body) {
       await db("user_roles", { method: "POST", body: { user_id: userId, role: nm.role || "cashier" } });
     }
     const ban = inactive && !others.length ? "876000h" : "none";
-    if (inactive ? !others.length : true) {
+    // Blocking / unblocking sign-in is for a login that belongs to this company alone (security 12-17).
+    if (sole && (inactive ? !others.length : true)) {
       const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${userId}`, { method: "PUT", headers: adminHeaders(), body: JSON.stringify({ ban_duration: ban }) });
       if (!r.ok) return sendJson(res, 400, { error: "Could not change that user's sign-in" });
     }
@@ -566,17 +619,21 @@ async function resetStaffPassword(req, res, body) {
   const userId = str(body.user_id);
   if (!userId) return sendJson(res, 400, { error: "Which staff member should be reset?" });
 
-  const target = (await db(`profiles?user_id=eq.${userId}&select=tenant_id,display_name&limit=1`, { token })).data?.[0];
-  const memberHere = ctx.tenantId ? (await db(`tenant_members?tenant_id=eq.${ctx.tenantId}&user_id=eq.${encodeURIComponent(userId)}&select=id&limit=1`)).data?.[0] : null;
+  const target = (await db(`profiles?user_id=eq.${encodeURIComponent(userId)}&select=tenant_id,display_name&limit=1`, { token })).data?.[0];
+  // Security 12-17: only a login whose home is this company alone (never one that was merely added here).
+  const control = await controlOfLogin(ctx, userId);
   if (!ctx.isSuperAdmin) {
-    if (!ctx.tenantId || (target?.tenant_id !== ctx.tenantId && !memberHere)) {
+    if (!ctx.tenantId || !control.ok) {
       return sendJson(res, 403, { error: "You can only reset passwords for staff in your own shop" });
+    }
+    if (!control.sole) {
+      return sendJson(res, 403, { error: "This person also uses another company, so their password can only be reset by them (Forgot password) or by JMSURF support." });
     }
   }
 
-  const targetRoles = ((await db(`user_roles?user_id=eq.${userId}&select=role`, { token })).data || [])
-    .map((r) => String(r.role));
+  const targetRoles = control.roles || [];
   if (!ctx.isSuperAdmin) {
+    if (control.ownsHere) return sendJson(res, 403, { error: "That account cannot be changed here" });
     // Owners can reset their staff; managers only staff below them. Nobody in
     // a shop can take over an owner or platform account this way.
     const protectedRoles = ctx.roles.includes("admin") ? ["admin", "super_admin"] : ["admin", "super_admin", "manager"];
@@ -608,7 +665,7 @@ async function resetStaffPassword(req, res, body) {
   }
 
 
-  const newPassword = str(body.password) || randomPassword();
+  const newPassword = (ctx.isSuperAdmin && str(body.password)) || randomPassword();
   if (newPassword.length < 6) {
     return sendJson(res, 400, { error: "The password must be at least 6 characters" });
   }
@@ -672,15 +729,17 @@ async function deleteStaff(req, res, body) {
     .data?.[0];
   const memberships = (await db(`tenant_members?user_id=eq.${encodeURIComponent(userId)}&select=id,tenant_id,role,company_role_id,location_ids,status`)).data || [];
   const mine = memberships.find((m) => m.tenant_id === ctx.tenantId);
-  if (!ctx.isSuperAdmin && (!ctx.tenantId || (target?.tenant_id !== ctx.tenantId && !mine))) {
+  const control = await controlOfLogin(ctx, userId);
+  if (!ctx.isSuperAdmin && (!ctx.tenantId || !control.ok || (target?.tenant_id !== ctx.tenantId && !mine))) {
     return sendJson(res, 403, { error: "You can only remove staff in your own shop" });
   }
-  // A person who also works in other companies keeps their sign-in: they only leave this company.
+  if (!ctx.isSuperAdmin && !control.sole && !mine) return sendJson(res, 403, { error: "You can only remove staff in your own shop" });
+  // A person who also works in other companies (or whose login is not this company's alone) keeps their sign-in: they only leave this company.
   const elsewhere = memberships.filter((m) => m.tenant_id !== ctx.tenantId && m.status === "active");
-  if (mine && elsewhere.length && !ctx.isSuperAdmin) {
+  if (mine && (elsewhere.length || !control.sole) && !ctx.isSuperAdmin) {
     if (mine.role === "admin" || mine.role === "super_admin") return sendJson(res, 403, { error: "The shop owner account cannot be removed here" });
     await db(`tenant_members?id=eq.${mine.id}`, { method: "DELETE" });
-    if (target?.tenant_id === ctx.tenantId) {
+    if (target?.tenant_id === ctx.tenantId && elsewhere.length) {
       const next = elsewhere[0];
       await db(`profiles?user_id=eq.${encodeURIComponent(userId)}`, { method: "PATCH", body: { tenant_id: next.tenant_id, company_role_id: next.company_role_id || null, location_ids: next.location_ids || null, status: "active" } });
       await db(`user_roles?user_id=eq.${encodeURIComponent(userId)}`, { method: "DELETE" });
@@ -689,9 +748,8 @@ async function deleteStaff(req, res, body) {
     return sendJson(res, 200, { success: true, message: "Removed from this company. They keep access to their other companies." });
   }
   if (!ctx.isSuperAdmin) {
-    const targetRoles = ((await db(`user_roles?user_id=eq.${userId}&select=role`, { token: ctx.token })).data || [])
-      .map((r) => String(r.role));
-    if (targetRoles.some((role) => ["admin", "super_admin"].includes(role))) {
+    const targetRoles = control.roles || [];
+    if (control.ownsHere || targetRoles.some((role) => ["admin", "super_admin"].includes(role))) {
       return sendJson(res, 403, { error: "The shop owner account cannot be removed here" });
     }
   }

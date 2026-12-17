@@ -12,6 +12,7 @@
 //   (X-JMSURF-Signature: t=…,v1=HMAC-SHA256(secret, t + "." + body)) with retries.
 // ---------------------------------------------------------------------------
 import { createHash, createHmac, randomBytes } from "node:crypto";
+import { publicFetch } from "./netguard.js";
 
 const URL_ = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
 const KEY = process.env.JMSURF_SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SERVICE_ROLE_KEY || "";
@@ -167,7 +168,8 @@ async function deliverOne(h, event, data) {
   const ts = Math.floor(Date.now() / 1000);
   const sig = `t=${ts},v1=${createHmac("sha256", h.secret).update(`${ts}.${body}`).digest("hex")}`;
   const started = Date.now();
-  const r = await fetch(h.url, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", "User-Agent": "JMSURF-DASH-Webhooks/1.0", "X-JMSURF-Event": event, "X-JMSURF-Signature": sig }, body }).catch((e) => ({ ok: false, status: 0, statusText: e.message }));
+  // Security 12-17: webhook endpoints must be public addresses (checked on every delivery), no redirects.
+  const r = await publicFetch(h.url, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Type": "application/json", "User-Agent": "JMSURF-DASH-Webhooks/1.0", "X-JMSURF-Event": event, "X-JMSURF-Signature": sig }, body }).catch((e) => ({ ok: false, status: 0, statusText: e.message }));
   const ms = Date.now() - started;
   const error = r.ok ? null : `HTTP ${r.status} ${r.statusText || ""}`.trim();
   await db(`erp_webhooks?id=eq.${h.id}`, { method: "PATCH", prefer: "return=minimal", body: { last_status: r.status, last_error: error, last_sent_at: new Date().toISOString() } }).catch(() => {});

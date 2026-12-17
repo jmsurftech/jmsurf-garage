@@ -56,6 +56,7 @@ COPY --from=build /app/server.js ./server.js
 COPY --from=build /app/signinLock.js ./signinLock.js
 COPY --from=build /app/portalLock.js ./portalLock.js
 COPY --from=build /app/fetchTimeout.js ./fetchTimeout.js
+COPY --from=build /app/netguard.js ./netguard.js
 COPY --from=build /app/payments.js ./payments.js
 COPY --from=build /app/sendmoney.js ./sendmoney.js
 COPY --from=build /app/staff.js ./staff.js

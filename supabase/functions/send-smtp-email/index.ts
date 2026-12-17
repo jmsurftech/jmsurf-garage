@@ -255,7 +255,9 @@ serve(async (req) => {
     );
 
     const userRoles = await getUserRoles(adminClient, user.id);
-    const isSuperAdmin = userRoles.includes("super_admin");
+    // Platform owner = super_admin role or a platform_admins row (checked here, never taken from the request).
+    const { data: paRow } = await adminClient.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle();
+    const isSuperAdmin = userRoles.includes("super_admin") || !!paRow;
 
     if (!userRoles.some((r) => ["admin", "manager", "super_admin"].includes(r))) {
       return new Response(JSON.stringify({ error: "Forbidden: insufficient role to send emails" }), {
@@ -300,7 +302,8 @@ serve(async (req) => {
         return new Response(JSON.stringify({ success: true, demo: true, message: "Email is not sent from the demo company." }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
     }
-    const preferPlatform = Boolean(use_platform_settings) || tenantOptsIntoPlatform || (isSuperAdmin && !tenant_id);
+    // Security 12-17: only the platform owner may ask for JMSURF's own sender from the request body.
+    const preferPlatform = (isSuperAdmin && Boolean(use_platform_settings)) || tenantOptsIntoPlatform || (isSuperAdmin && !tenant_id);
     const { smtpSettings, source } = await resolveSmtpSettings(adminClient, {
       tenantId: effectiveTenantId,
       preferPlatform,
@@ -316,6 +319,15 @@ serve(async (req) => {
     const rawRecipients = (Array.isArray(to) ? to : [to]).map((r: string) => String(r || "").trim());
     const recipients = [...new Set(rawRecipients.filter((r: string) => emailRegex.test(r)))];
     const invalidRecipients = rawRecipients.filter((r: string) => !emailRegex.test(r));
+
+    // Security 12-17: a company sends to a handful of people per call, never a mailing list.
+    const MAX_RECIPIENTS = isSuperAdmin ? 500 : 10;
+    if (recipients.length > MAX_RECIPIENTS) {
+      return new Response(JSON.stringify({ error: `Too many recipients (at most ${MAX_RECIPIENTS} per email)` }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (recipients.length === 0) {
       return new Response(JSON.stringify({ error: "No valid recipient emails found", invalidRecipients }), {

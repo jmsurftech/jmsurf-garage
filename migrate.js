@@ -19,6 +19,7 @@
 // the quota resets.
 // ---------------------------------------------------------------------------
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { assertPublicHost, publicFetch } from "./netguard.js";
 import { OLD_ROOT_HOST, SITE_ORIGIN, APP_ORIGIN } from "./hosts.js";
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
@@ -856,17 +857,19 @@ const docStatus = ({ draft, cancelled, total, balance, due }) =>
   draft ? "Draft" : cancelled ? "Void" : Number(balance) <= 0.004 ? "Paid" : Number(balance) < Number(total) ? "PartiallyPaid" : due && due < today() ? "Overdue" : "Sent";
 
 /** Only public https addresses: never this server's own network. */
-function safeUrl(raw, label = "Odoo") {
+async function safeUrl(raw, label = "Odoo") {
   let u;
   try { u = new URL(/^https?:\/\//i.test(str(raw)) ? str(raw) : `https://${str(raw)}`); } catch { throw new HttpError(400, `Enter the ${label} address, e.g. https://mycompany.${label === "Odoo" ? "odoo.com" : "erpnext.com"}`); }
   if (u.protocol !== "https:") throw new HttpError(400, `The ${label} address must start with https://`);
   if (/^(localhost|\[)/i.test(u.hostname) || /^\d+\.\d+\.\d+\.\d+$/.test(u.hostname) || /\.(local|internal|lan)$/i.test(u.hostname)) throw new HttpError(400, "That address is not reachable from the internet");
+  // Security 12-17: the name must resolve to public addresses only (no server-side requests inside).
+  await assertPublicHost(u.hostname).catch(() => { throw new HttpError(400, "That address is not reachable from the internet"); });
   return u.origin;
 }
 
 // ---- Odoo ---------------------------------------------------------------------
 async function odooRpc(url, service, method, args) {
-  const res = await fetch(`${url}/jsonrpc`, {
+  const res = await publicFetch(`${url}/jsonrpc`, {
     method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(90000),
     body: JSON.stringify({ jsonrpc: "2.0", method: "call", params: { service, method, args }, id: Date.now() }),
   }).catch(() => null);
@@ -1124,7 +1127,7 @@ export async function handleQboCallback(req, res, search) {
 Object.assign(migrateRoutes, {
   "/api/erp/migrate/odoo-connect": async (who, b) => {
     admin(who);
-    const url = safeUrl(b.url);
+    const url = await safeUrl(b.url);
     const dbName = str(b.db) || new URL(url).hostname.split(".")[0];
     const username = str(b.username); const key = str(b.api_key);
     if (!username || !key) throw new HttpError(400, "Enter the Odoo login email and an API key.");
@@ -1184,7 +1187,7 @@ const SOURCE_NAMES = { sage: "Sage", xero: "Xero", erpnext: "ERPNext", loyverse:
 /** GET returning JSON; 429 pauses the job, 401/403 asks to connect again. */
 async function getJson(url, headers, who) {
   await pace();
-  const res = await fetch(url, { headers: { Accept: "application/json", ...headers }, signal: AbortSignal.timeout(60000) }).catch(() => null);
+  const res = await publicFetch(url, { headers: { Accept: "application/json", ...headers }, signal: AbortSignal.timeout(60000) }).catch(() => null);
   if (!res) throw new HttpError(502, `Could not reach ${who}`);
   if (res.status === 429) throw new QuotaError(false);
   if (res.status === 401 || res.status === 403) throw new HttpError(401, `${who} refused access. Connect again.`);
@@ -1525,7 +1528,7 @@ Object.assign(migrateRoutes, {
   },
   "/api/erp/migrate/erpnext-connect": async (who, b) => {
     admin(who);
-    const url = safeUrl(b.url, "ERPNext");
+    const url = await safeUrl(b.url, "ERPNext");
     const key = str(b.api_key); const secret = str(b.api_secret);
     if (!key || !secret) throw new HttpError(400, "Enter the API key and API secret.");
     const c = { url, auth: `token ${key}:${secret}` };

@@ -853,14 +853,31 @@ async function ccRest(path, opts) {
 }
 const ccPassword = () => `${randomToken(18)}Aa1!`;
 
-/** The Call Centre login for an email: created when missing; returns its id. */
-async function ccUser(email, meta) {
-  const created = await ccFetch("/auth/v1/admin/users", { method: "POST", body: { email, password: ccPassword(), email_confirm: true, user_metadata: meta } });
+/** A Call Centre (dash-db) login found by exact email, or null. Never issues sign-in links. */
+async function ccFindUser(email) {
+  const want = str(email).toLowerCase();
+  const r = await ccFetch(`/auth/v1/admin/users?filter=${enc(want)}&per_page=100`);
+  if (!r.ok) throw new HttpError(502, "Could not reach the Call Centre logins");
+  return (r.data?.users || []).find((u) => str(u?.email).toLowerCase() === want) || null;
+}
+/** True only for a Call Centre login that this Garage company created (never anyone else's DASH login). */
+function ccOwnedBy(u, tenantId) {
+  if (!u || !tenantId) return false;
+  const a = u.app_metadata || {}, m = u.user_metadata || {};
+  if (str(a.garage_tenant_id)) return str(a.signup_source) === "garage" && str(a.garage_tenant_id) === tenantId;
+  return str(m.signup_source) === "garage" && str(m.garage_tenant_id) === tenantId;
+}
+
+/**
+ * The Call Centre login for an email, made for this Garage company: created when missing; returns its id.
+ * An email that already has a JMSURF login there that this garage did not create is refused (security 12-17).
+ */
+async function ccUser(email, meta, tenantId) {
+  const created = await ccFetch("/auth/v1/admin/users", { method: "POST", body: { email, password: ccPassword(), email_confirm: true, user_metadata: meta, app_metadata: { signup_source: "garage", garage_tenant_id: tenantId } } });
   if (created.ok && UUID.test(str(created.data?.id))) return created.data.id;
-  // Already a JMSURF login there (e.g. the person also uses DASH): find it through a sign-in link.
-  const link = await ccFetch("/auth/v1/admin/generate_link", { method: "POST", body: { type: "magiclink", email } });
-  const id = str(link.data?.id || link.data?.user?.id);
-  if (link.ok && UUID.test(id)) return id;
+  const existing = await ccFindUser(email);
+  if (existing && ccOwnedBy(existing, tenantId) && UUID.test(str(existing.id))) return existing.id;
+  if (existing) throw new HttpError(409, "This email already has a JMSURF login that was not made by this garage, so it cannot be used for the Call Centre here. Contact JMSURF support.");
   throw new HttpError(502, "Could not create the Call Centre login");
 }
 
@@ -889,7 +906,7 @@ async function ccCompany(tenantId) {
     country: str(bs?.country) || "KE", currency: str(bs?.currency) || "KES", billing_cycle: "monthly",
     start_apps: ["callcentre"], focus_app: "callcentre", signup_source: "garage",
     garage_tenant_id: tenantId, garage_slug: t.slug, terms_accepted: true, terms_version: "2026-11-14", terms_source: "jmsurf-garage",
-  });
+  }, tenantId);
   let ccTenant = "";
   for (let i = 0; i < 6 && !ccTenant; i++) {
     const p = await ccRest(`profiles?user_id=eq.${ownerId}&select=tenant_id&limit=1`).catch(() => []);
@@ -911,7 +928,12 @@ async function ccOpen(who, b) {
   if (!email) throw new HttpError(400, "Your login has no email address");
   const ccTenant = await ccCompany(who.tenantId);
   const linked = await one(`garage_cc_users?tenant_id=eq.${who.tenantId}&user_id=eq.${who.user.id}&select=cc_user_id`).catch(() => null);
-  const ccUserId = linked?.cc_user_id || await ccUser(email, { full_name: who.name, registration_type: "member", signup_source: "garage", garage_tenant_id: who.tenantId });
+  const ccUserId = linked?.cc_user_id || await ccUser(email, { full_name: who.name, registration_type: "member", signup_source: "garage", garage_tenant_id: who.tenantId }, who.tenantId);
+  // Only a login this garage created may be opened: never another person's DASH login (security 12-17).
+  const ccu = await ccFetch(`/auth/v1/admin/users/${enc(ccUserId)}`);
+  if (!ccu.ok || !ccOwnedBy(ccu.data, who.tenantId) || str(ccu.data?.email).toLowerCase() !== email) {
+    throw new HttpError(403, "This Call Centre login was not made by this garage. Contact JMSURF support.");
+  }
   const role = who.admin ? "admin" : who.manager ? "manager" : "cashier";
   await ccRest("tenant_members?on_conflict=tenant_id,user_id", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: { tenant_id: ccTenant, user_id: ccUserId, role, status: "active" } });
   // The Call Centre works in the person's current company: make it this Garage company's twin.

@@ -311,6 +311,31 @@ async function backupTick() {
   } finally { backupRunning = false; }
 }
 
+const keyOf = (r, key) => key.split(",").map((c) => String(r?.[c] ?? "")).join("\u0001");
+/**
+ * Keys in `list` that already exist in the table for a row of another company (stored tenant_id, or the
+ * stored row's parent for child tables). Looked up by the first key column, compared on the full key.
+ */
+async function foreignKeysTaken(tenantId, table, key, list, p) {
+  const cols = key.split(",");
+  const first = cols[0];
+  const owner = p ? p[0] : "tenant_id";
+  const mine = p ? new Set(await parentIds(tenantId, p[1])) : null;
+  const vals = [...new Set(list.map((r) => r?.[first]).filter((v) => v !== undefined && v !== null && v !== "").map(String))];
+  const taken = new Set();
+  const select = [...new Set([...cols, owner])].join(",");
+  for (let i = 0; i < vals.length; i += 100) {
+    const inList = vals.slice(i, i + 100).map((v) => `"${v.replace(/["\\]/g, "")}"`).join(",");
+    const found = await db(`${table}?${first}=in.(${enc(inList)})&select=${select}`);
+    if (!Array.isArray(found)) throw new Error("could not check existing rows");
+    for (const r of found) {
+      const ours = p ? mine.has(r[owner]) : r[owner] === tenantId;
+      if (!ours) taken.add(keyOf(r, key));
+    }
+  }
+  return taken;
+}
+
 /** Puts one module back: rows are upserted (nothing is deleted) and must belong to this company. */
 async function restoreModule(tenantId, mod, payload) {
   const def = BACKUP_MODULES[mod];
@@ -330,6 +355,9 @@ async function restoreModule(tenantId, mod, payload) {
       list = list.filter((r) => r && r.tenant_id === tenantId);
     }
     try {
+      // Security 12-17: a row whose key already exists in ANOTHER company must never be merged over.
+      const taken = await foreignKeysTaken(tenantId, table, key, list, p);
+      if (taken.size) list = list.filter((r) => !taken.has(keyOf(r, key)));
       for (let i = 0; i < list.length; i += 500) {
         await db(`${table}?on_conflict=${key}`, { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: list.slice(i, i + 500) });
       }
