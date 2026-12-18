@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Lock, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { PasswordInput } from "@/components/PasswordInput";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutOtherDevices } from "@/lib/signinLock";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,8 @@ export default function ForcePasswordChange() {
         data: { must_change_password: false },
       });
       if (error) throw error;
+      // Sign this account out on every other device; this one stays signed in.
+      await signOutOtherDevices();
       if (user?.id) {
         await supabase.from("profiles").update({ must_change_password: false } as any).eq("user_id", user.id);
       }

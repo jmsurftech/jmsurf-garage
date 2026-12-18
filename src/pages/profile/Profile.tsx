@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link2, UserRound, ShieldCheck, ShieldAlert, KeyRound, Save, Smartphone, Monitor, IdCard, Wallet, Plane, Mail, Phone, Trash2, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutOtherDevices } from "@/lib/signinLock";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -84,6 +85,8 @@ export default function Profile() {
     if (pw.next !== pw.confirm) return toast({ title: "The passwords do not match", variant: "destructive" });
     setBusy("pw");
     const { error } = await supabase.auth.updateUser({ password: pw.next });
+    // Sign this account out on every other device; this one stays signed in.
+    if (!error) await signOutOtherDevices();
     setBusy("");
     if (error) return toast({ title: "Not changed", description: error.message, variant: "destructive" });
     setPw({ next: "", confirm: "" }); toast({ title: "Password changed" });

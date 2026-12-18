@@ -7,6 +7,7 @@ import { unseenWhatsNew } from "@/lib/whatsNew";
 import { useAuth } from "@/hooks/useAuth";
 import { useTenant, useTenantLoginPath } from "@/hooks/useTenant";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutOtherDevices } from "@/lib/signinLock";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
@@ -109,6 +110,8 @@ export default function UserProfileMenu({ variant = "default", settings = false,
     }
     setSaving(true);
     const { error } = await supabase.auth.updateUser({ password: newPassword });
+    // Sign this account out on every other device; this one stays signed in.
+    if (!error) await signOutOtherDevices();
     setSaving(false);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });

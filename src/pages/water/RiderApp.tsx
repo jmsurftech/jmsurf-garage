@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PageHeader, Panel, StatTile, StatGrid, PageLoader, EmptyState, Pill, Segmented, Field } from "@/components/kit";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutOtherDevices } from "@/lib/signinLock";
 import { useAuth } from "@/hooks/useAuth";
 import { useTenant } from "@/hooks/useTenant";
 import { useToast } from "@/hooks/use-toast";
@@ -399,6 +400,8 @@ function RiderSettings() {
     if (pw !== pw2) { toast({ title: "The two passwords don't match", variant: "destructive" }); return; }
     setSavingPw(true);
     const { error } = await supabase.auth.updateUser({ password: pw });
+    // Sign this account out on every other device; this one stays signed in.
+    if (!error) await signOutOtherDevices();
     setSavingPw(false);
     if (error) { toast({ title: "Could not change the password", description: error.message, variant: "destructive" }); return; }
     setPw(""); setPw2("");
