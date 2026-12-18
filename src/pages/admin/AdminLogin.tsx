@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Turnstile, humanToken, type TurnstileHandle } from "@/components/auth/Turnstile";
+import { passwordSignIn } from "@/lib/humanCheck";
 import { supabase } from "@/integrations/supabase/client";
 import { requestPasswordReset } from "@/lib/platformEmail";
 import { ShieldCheck, Mail, Lock, Eye, EyeOff } from "lucide-react";
@@ -18,6 +20,8 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
   const [forgotMode, setForgotMode] = useState(false);
   const [paused, setPaused] = useState(false);
   const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  // Turnstile human check (12-18): password sign-in and reset links need its token.
+  const human = useRef<TurnstileHandle>(null);
   const [mfaCode, setMfaCode] = useState("");
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -37,7 +41,8 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
     setLoading(true);
     setPaused(false);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const captchaToken = await humanToken(human.current);
+      const { error } = await passwordSignIn(email, password, captchaToken);
       if (error && (isSigninLock(error) || (isWrongCredentials(error) && await signinFailed(email)))) { setPaused(true); return; }
       if (error) throw new Error(/invalid login/i.test(error.message) ? "Wrong email or password." : error.message);
       // Platform owners are listed in platform_admins (their saved role may be "admin").
@@ -69,6 +74,7 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
     } catch (err: any) {
       toast({ title: "Could not sign in", description: err.message, variant: "destructive" });
     } finally {
+      human.current?.reset();
       setLoading(false);
     }
   };
@@ -109,13 +115,14 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
     if (!email) { toast({ title: "Enter your email first", variant: "destructive" }); return; }
     setLoading(true);
     try {
-      const result = await requestPasswordReset(email);
+      const result = await requestPasswordReset(email, await humanToken(human.current));
       if (!result.ok) throw new Error(result.error || "Could not send the reset link");
       toast({ title: "Reset link sent", description: "Check your email for the password reset link." });
       setForgotMode(false);
     } catch (err: any) {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     } finally {
+      human.current?.reset();
       setLoading(false);
     }
   };
@@ -147,6 +154,7 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
           <Field label="Admin email">
             <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="fi h-12 text-base" autoFocus />
           </Field>
+          <Turnstile ref={human} action="reset" />
           <button type="submit" disabled={loading} className={btn}>
             {loading && <OrbSpinner className="h-4 w-4" />} {loading ? "Sending…" : "Send reset link"}
           </button>
@@ -170,6 +178,7 @@ export default function AdminLogin({ needsCode = false }: { needsCode?: boolean 
               </button>
             </div>
           </Field>
+          <Turnstile ref={human} action="signin" />
           <button type="submit" disabled={loading || !email || !password} className={btn}>
             {loading ? <OrbSpinner className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />} {loading ? "Signing in…" : "Sign in"}
           </button>

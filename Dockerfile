@@ -54,6 +54,7 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/seo-pages ./seo-pages
 COPY --from=build /app/server.js ./server.js
 COPY --from=build /app/signinLock.js ./signinLock.js
+COPY --from=build /app/humancheck.js ./humancheck.js
 COPY --from=build /app/portalLock.js ./portalLock.js
 COPY --from=build /app/fetchTimeout.js ./fetchTimeout.js
 COPY --from=build /app/netguard.js ./netguard.js

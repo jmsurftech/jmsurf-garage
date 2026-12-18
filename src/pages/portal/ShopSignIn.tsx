@@ -1,3 +1,4 @@
+import { passwordSignIn } from "@/lib/humanCheck";
 import { useEffect, useRef, useState } from "react";
 import { belongsToShop, WRONG_SHOP_MESSAGE } from "@/lib/shopAccess";
 import { resolveTenantBySlug } from "@/hooks/useTenant";
@@ -72,7 +73,8 @@ export default function ShopSignIn({ slug: hostSlug }: { slug?: string }) {
     if (!tenant) throw new Error("Could not open this company. Check your internet and try again.");
     checkingShop.current = true;
     try {
-      const { data: signed, error } = await supabase.auth.signInWithPassword({ email, password });
+      // Shop pages run on a company's own domain (no Turnstile widget there): the server signs in (12-18).
+      const { data: signed, error } = await passwordSignIn(email, password, "");
       if (error) {
         if (/confirm|verif/i.test(error.message)) throw new Error("Your email is not verified yet. Open the link we emailed you, then sign in.");
         if (isSigninLock(error) || (isWrongCredentials(error) && await signinFailed(email))) throw new Error(SIGNIN_LOCK_MESSAGE);

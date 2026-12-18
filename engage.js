@@ -793,7 +793,8 @@ engageRoutes["/api/erp/session/link-login"] = async (who, b) => {
   if (!email || !password) throw new HttpError(400, "Enter the other login's email and password");
   if (email === str(who.user.email).toLowerCase()) throw new HttpError(400, "That is the login you are using now");
   const anon = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: anon, "Content-Type": "application/json" }, body: JSON.stringify({ email, password }), signal: AbortSignal.timeout(15000) });
+  // Signed in already, proving another login's password: the service key = GoTrue skips its human check (12-18).
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: anon, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ email, password }), signal: AbortSignal.timeout(15000) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.user?.id) throw new HttpError(400, "That email and password did not match a JMSURF Garage login");
   // The check opened a session for the other login: end it straight away.

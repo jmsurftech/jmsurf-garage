@@ -1,3 +1,4 @@
+import { passwordSignIn } from "@/lib/humanCheck";
 import { useState, useEffect, useRef } from "react";
 import { setBrand, tabTitle } from "@/lib/brand";
 import { isErpHost, SITE_ORIGIN } from "@/lib/host";
@@ -269,7 +270,8 @@ export default function TenantLogin() {
       }
       setShopError(null);
       checkingShop.current = true;
-      const { data: signed, error } = await supabase.auth.signInWithPassword({ email: signInEmail, password });
+      // This page runs on a company's own domain (no Turnstile widget there): the server signs in (12-18).
+      const { data: signed, error } = await passwordSignIn(signInEmail, password, "");
       if (error) {
         checkingShop.current = false;
         if (isSigninLock(error) || (isWrongCredentials(error) && await signinFailed(signInEmail))) { setPaused(true); return; }

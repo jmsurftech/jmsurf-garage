@@ -1,6 +1,7 @@
 import AuthShell from "@/components/auth/AuthShell";
 import PageHead from "@/components/PageHead";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Turnstile, humanToken, type TurnstileHandle } from "@/components/auth/Turnstile";
 import { supabase } from "@/integrations/supabase/client";
 import { Store, Lock, Eye, EyeOff } from "lucide-react";
 import { PasswordInput } from "@/components/PasswordInput";
@@ -15,13 +16,25 @@ function RequestResetLink() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [problem, setProblem] = useState("");
+  // Turnstile human check (12-18): the server sends no reset link without its token.
+  const human = useRef<TurnstileHandle>(null);
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/@/.test(email)) return;
     setBusy(true);
-    try { await requestPasswordReset(email.trim()); } catch { /* same reply either way */ }
-    setBusy(false);
-    setSent(true);
+    setProblem("");
+    try {
+      const result = await requestPasswordReset(email.trim(), await humanToken(human.current));
+      // Same reply for every address; only a failed security check is shown.
+      if ((result as { captcha?: boolean }).captcha) throw new Error(result.error);
+      setSent(true);
+    } catch (err: any) {
+      setProblem(err?.message || "Could not send the reset link. Try again.");
+    } finally {
+      human.current?.reset();
+      setBusy(false);
+    }
   };
   return (
     <AuthShell title="Reset your password" subtitle="We will email you a link to set a new password.">
@@ -30,6 +43,8 @@ function RequestResetLink() {
       ) : (
         <form onSubmit={send} className="space-y-4">
           <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Enter your email" className="fi h-12 text-base" autoFocus />
+          <Turnstile ref={human} action="reset" />
+          {problem && <p role="alert" className="text-sm text-destructive">{problem}</p>}
           <Button type="submit" disabled={busy} className="h-12 w-full text-base">{busy ? "Sending…" : "Send reset link"}</Button>
           <p className="text-center text-sm"><a href="/login" className="font-semibold text-primary hover:underline">Back to sign in</a></p>
         </form>

@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { Turnstile, humanToken, type TurnstileHandle } from "@/components/auth/Turnstile";
+import { passwordSignIn } from "@/lib/humanCheck";
 import { useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { LOGIN_META } from "@/seo/meta";
@@ -31,6 +33,8 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [paused, setPaused] = useState(false);
   const [choices, setChoices] = useState<{ companies: MyCompany[]; platform: boolean } | null>(null);
+  // Turnstile human check: GoTrue refuses a password sign-in without its token (12-18).
+  const human = useRef<TurnstileHandle>(null);
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
@@ -62,13 +66,15 @@ export default function Login() {
     setLoading(true);
     setPaused(false);
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const captchaToken = await humanToken(human.current);
+      const { data, error } = await passwordSignIn(email.trim(), password, captchaToken);
       if (error && (isSigninLock(error) || (isWrongCredentials(error) && await signinFailed(email)))) { setPaused(true); return; }
+      if (error && /security check/i.test(error.message)) throw new Error(error.message);
       if (error || !data.user) throw new Error("That email and password don't match an account.");
       await route();
     } catch (err: any) {
       toast({ title: "Couldn't sign in", description: err?.message, variant: "destructive" });
-    } finally { setLoading(false); }
+    } finally { human.current?.reset(); setLoading(false); }
   };
 
   return (
@@ -107,6 +113,7 @@ export default function Login() {
                     <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-label={show ? "Hide password" : "Show password"}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
                   </div>
                 </Field>
+                <Turnstile ref={human} action="signin" />
                 <button type="submit" disabled={!email.trim() || !password || loading}
                   className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 disabled:opacity-50">
                   {loading ? <OrbSpinner className="h-4 w-4" /> : null}

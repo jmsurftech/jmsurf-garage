@@ -1042,3 +1042,12 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
 @media (hover:none){.jm-wa__label,.jm-top__label{display:none}}
 @media (prefers-reduced-motion:reduce){.jm-wa__btn,.jm-wa__label,.jm-top,.jm-top__btn,.jm-top__label{transition:none!important}.jm-wa:hover .jm-wa__btn,.jm-wa:focus-visible .jm-wa__btn,.jm-top:hover .jm-top__btn,.jm-top:focus-visible .jm-top__btn{transform:none}}
 @media print{.jm-fab{display:none}}
+
+/* Turnstile human check on sign-in / sign-up / reset forms (12-18) */
+.auth-human {
+  min-height: 65px;
+}
+.auth-human .turnstile-box {
+  display: flex;
+  justify-content: center;
+}

@@ -4,6 +4,8 @@ export function friendlyError(err: any): string {
   const m = raw.toLowerCase();
 
   // Auth
+  if (m.includes("captcha"))
+    return "The security check expired or failed. Please try again.";
   if (m.includes("phone number already belongs") || m.includes("profiles_phone_unique") || m.includes("customer_accounts_phone_unique"))
     return "This phone number already belongs to another account. Every account needs its own number.";
   if (m.includes("invalid login credentials") || m.includes("invalid_grant"))

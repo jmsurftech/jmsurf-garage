@@ -73,13 +73,13 @@ export function sendPlatformEmail(input: {
 }
 
 /** Emails a fresh account confirmation link to someone who has not verified yet. */
-export function sendVerificationEmail(email: string, redirectTo: string) {
-  return callEmailApi("verify", { email, redirectTo });
+export function sendVerificationEmail(email: string, redirectTo: string, captchaToken = "") {
+  return callEmailApi("verify", { email, redirectTo, captchaToken });
 }
 
 /** Emails a one-time password reset link. */
-export function requestPasswordReset(email: string) {
-  return callEmailApi("password-reset", { email });
+export function requestPasswordReset(email: string, captchaToken = "") {
+  return callEmailApi("password-reset", { email, captchaToken });
 }
 
 /** Frees an email whose old login has no shop left behind it, so sign-up can reuse it. */
@@ -88,8 +88,8 @@ export function releaseOrphanLogin(email: string) {
 }
 
 /** Looks up the account email for a phone number; needs the right password. */
-export function resolveLoginEmail(phone: string, password: string) {
-  return callEmailApi("resolve-login", { phone, password }) as Promise<PlatformEmailResult & { email?: string }>;
+export function resolveLoginEmail(phone: string, password: string, captchaToken = "") {
+  return callEmailApi("resolve-login", { phone, password, captchaToken }) as Promise<PlatformEmailResult & { email?: string }>;
 }
 
 /** Emails a newly registered shop owner their login address. */

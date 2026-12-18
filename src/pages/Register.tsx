@@ -1,5 +1,6 @@
 import AuthShell from "@/components/auth/AuthShell";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { Turnstile, humanToken, type TurnstileHandle } from "@/components/auth/Turnstile";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { REGISTER_META } from "@/seo/meta";
@@ -67,6 +68,8 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [marketing, setMarketing] = useState(false);
+  // Turnstile human check (12-18): GoTrue creates no account without its token.
+  const human = useRef<TurnstileHandle>(null);
 
   const set = (key: string, val: string | number) => setForm(f => ({ ...f, [key]: val }));
 
@@ -92,10 +95,11 @@ export default function Register() {
     if (!canNext()) return;
     setLoading(true);
     try {
-      const signUp = () => supabase.auth.signUp({
+      const signUp = (captchaToken: string) => supabase.auth.signUp({
         email: form.businessEmail,
         password: form.password,
         options: {
+            captchaToken,
             data: {
             full_name: form.contactName,
             registration_type: "tenant",
@@ -135,11 +139,15 @@ export default function Register() {
       const taken = (r: Awaited<ReturnType<typeof signUp>>) =>
         /already (been )?registered|already exists/i.test(r.error?.message || "")
         || (!r.error && !!r.data.user && (!r.data.user.identities || r.data.user.identities.length === 0));
-      let result = await signUp();
-      // A login left over from a removed shop blocks the email: free it and try once more.
+      let result = await signUp(await humanToken(human.current));
+      // A login left over from a removed shop blocks the email: free it and try once more
+      // (a token works once: the check runs again for the second try).
       if (taken(result)) {
         const freed = await releaseOrphanLogin(form.businessEmail.trim().toLowerCase()).catch(() => null);
-        if (freed?.released) result = await signUp();
+        if (freed?.released) {
+          human.current?.reset();
+          result = await signUp(await humanToken(human.current));
+        }
       }
       if (taken(result)) {
         throw new Error("An account with this email already exists. Please use a different email or sign in.");
@@ -187,6 +195,7 @@ export default function Register() {
     } catch (err: any) {
       toast({ title: "Could not create account", description: friendlyError(err), variant: "destructive" });
     } finally {
+      human.current?.reset();
       setLoading(false);
     }
   };
@@ -399,6 +408,7 @@ export default function Register() {
                 <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[hsl(var(--primary))]" />
                 <span className="text-muted-foreground">Send me JMSURF Garage product news and offers by email or SMS (optional). You can stop them at any time.</span>
               </label>
+              <Turnstile ref={human} action="signup" />
             </div>
           )}
 

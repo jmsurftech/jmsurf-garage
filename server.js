@@ -10,6 +10,7 @@ import { configureStaff, isStaffRoute, handleStaffRequest, domainVerifyResponse,
 import { shopBrand, brandHtml, serveBrandAsset } from "./shopBrand.js";
 import { ROOT_HOST, OLD_ROOT_HOST, APP_HOST, APP_ORIGIN, SITE_ORIGIN, SHOP_ORIGIN, slugLike, publicBaseFor, oldHostRedirect, LIVE_DOMAIN_STATUSES } from "./hosts.js";
 import { isGatewayRoute, handleGatewayRequest, startGatewayReconciler } from "./gateways.js";
+import { coveredHost, captchaToken, verifyHuman, HUMAN_CHECK_MESSAGE } from "./humancheck.js";
 import { startRecurringScheduler } from "./recurring.js";
 import { startMonitor, handleErrorReport } from "./monitor.js";
 import { isMessagingRoute, handleMessagingRequest } from "./messaging.js";
@@ -89,7 +90,8 @@ const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   // Cloudflare adds its Web Analytics beacon to every page.
   // Meta Pixel and Google Analytics load only when their IDs are set (see /tracking.js).
-  "script-src 'self' 'inline-speculation-rules' https://static.cloudflareinsights.com https://connect.facebook.net https://www.googletagmanager.com",
+  // challenges.cloudflare.com = Turnstile human check on sign-in / sign-up / reset (12-18).
+  "script-src 'self' 'inline-speculation-rules' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://connect.facebook.net https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
@@ -98,7 +100,7 @@ const CONTENT_SECURITY_POLICY = [
   `connect-src 'self' blob: data: ${DB_ORIGINS} https://${ROOT_HOST} wss://${ROOT_HOST} https://*.${ROOT_HOST} wss://*.${ROOT_HOST} https://cloudflareinsights.com https://www.facebook.com https://connect.facebook.net https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
-  "frame-src 'self' blob: https://app.jmsurfcallcentre.co.ke https://checkout.paystack.com https://*.paystack.co https://www.youtube-nocookie.com https://player.vimeo.com",
+  "frame-src 'self' blob: https://challenges.cloudflare.com https://app.jmsurfcallcentre.co.ke https://checkout.paystack.com https://*.paystack.co https://www.youtube-nocookie.com https://player.vimeo.com",
   "form-action 'self' https://checkout.paystack.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -165,6 +167,22 @@ async function customDomain(rawHost) {
 }
 async function customDomainSlug(rawHost) {
   return (await customDomain(rawHost))?.slug || null;
+}
+
+/** Real client address (Cloudflare first, then the proxy's). */
+function clientIp(req) {
+  return String(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+}
+
+/**
+ * Turnstile human check for the server's own public entry points. On our own addresses the
+ * browser must send a good token; a company's own domain (not on the Turnstile widget) has no
+ * widget, so it passes; any other host fails.
+ */
+async function humanOk(req, body) {
+  const host = req.headers.host;
+  if (coveredHost(host)) return verifyHuman(captchaToken(body?.captchaToken), clientIp(req));
+  return !!(await customDomain(host));
 }
 
 /**
@@ -961,6 +979,13 @@ async function handleEmailVerify(req, res) {
       (u) => String(u.email || "").toLowerCase() === email,
     ) || null;
   }
+  // Human check (12-18), except straight after sign-up (that form already passed it): the
+  // sign-up page asks for this email for a login made in the last 15 minutes.
+  const justSignedUp = !!user && !user.email_confirmed_at && Date.now() - Date.parse(user.created_at || 0) < 15 * 60_000;
+  if (!justSignedUp && !(await humanOk(req, body))) {
+    recentSends.delete(`verify:${email}`);
+    return sendJson(res, 400, { ok: false, captcha: true, error: HUMAN_CHECK_MESSAGE });
+  }
   if (!user) return sendJson(res, 200, generic);
   if (user.email_confirmed_at) {
     return sendJson(res, 200, {
@@ -1068,6 +1093,7 @@ async function handlePasswordReset(req, res) {
   if (!SUPABASE_SERVICE_ROLE_KEY) {
     return sendJson(res, 503, { ok: false, error: "Password reset is unavailable right now. Contact support." });
   }
+  if (!(await humanOk(req, body))) return sendJson(res, 400, { ok: false, captcha: true, error: HUMAN_CHECK_MESSAGE });
   if (throttled(`reset:${email}`, 60_000)) return sendJson(res, 200, generic);
   // At most 3 reset links per account per hour (same reply either way).
   if (!(await signinLock.resetAllowed(email))) return sendJson(res, 200, generic);
@@ -1203,6 +1229,33 @@ async function handleReleaseOrphan(req, res) {
   }
 }
 
+async function handleCustomDomainSignIn(req, res) {
+  if (!(await customDomain(req.headers.host)) || !SUPABASE_SERVICE_ROLE_KEY) {
+    return sendJson(res, 400, { error_code: "use_main_sign_in", msg: "Use the sign-in form on this page." });
+  }
+  const body = await readJsonBody(req).catch(() => ({}));
+  const email = String(body.email || "").trim().toLowerCase();
+  const password = String(body.password || "");
+  if (!emailRegex.test(email) || !password || password.length > 200) {
+    return sendJson(res, 400, { error_code: "invalid_credentials", msg: "Invalid login credentials" });
+  }
+  if (throttled(`domain-login:${clientIp(req)}:${email}`, 2_000)) {
+    return sendJson(res, 429, { error_code: "over_request_rate_limit", msg: "Too many attempts. Wait a few seconds and try again." });
+  }
+  // Service key = GoTrue skips its human check (this host cannot show the widget). The database's
+  // sign-in hook still counts wrong passwords and pauses the account after 5.
+  const reply = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+    signal: AbortSignal.timeout(15_000),
+  }).catch(() => null);
+  if (!reply) return sendJson(res, 503, { error_code: "unavailable", msg: "Could not reach the sign-in service. Try again." });
+  const data = await reply.json().catch(() => ({}));
+  if (!reply.ok) return sendJson(res, reply.status, { error_code: data.error_code || data.code || "", msg: data.msg || data.message || data.error_description || "Could not sign in" });
+  return sendJson(res, 200, { access_token: data.access_token, refresh_token: data.refresh_token });
+}
+
 async function handleResolveLogin(req, res) {
   const body = await readJsonBody(req);
   const invalid = () => sendJson(res, 401, { ok: false, error: "Invalid phone or password" });
@@ -1216,6 +1269,7 @@ async function handleResolveLogin(req, res) {
   if (throttled(`phone-login:${ip}:${digits}`, 5_000)) {
     return sendJson(res, 429, { ok: false, error: "Too many attempts. Wait a few seconds and try again." });
   }
+  if (!(await humanOk(req, body))) return sendJson(res, 400, { ok: false, captcha: true, error: HUMAN_CHECK_MESSAGE });
 
   const local = digits.startsWith("254") ? `0${digits.slice(3)}` : digits.startsWith("0") ? digits : `0${digits}`;
   const intl = `254${local.slice(1)}`;
@@ -1237,9 +1291,10 @@ async function handleResolveLogin(req, res) {
 
   // Check the password the same way the sign-in form will (the database's sign-in
   // hook counts a wrong one against this account and pauses it after 5).
+  // The human check was done above; the service key tells GoTrue not to ask again.
   const check = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
   if (!check.ok) {
@@ -1819,6 +1874,10 @@ createServer(async (req, res) => {
     try { body = await readJsonBody(req); } catch { body = {}; }
     return handleErrorReport(req, res, body, sendJson);
   }
+
+  // Password sign-in on a company's own domain: the Turnstile widget cannot run there (not one of
+  // its hosts) and GoTrue asks for it, so the server signs in for that page. Own domains only.
+  if (pathname === "/api/auth/sign-in" && req.method === "POST") return await handleCustomDomainSignIn(req, res);
 
   if (pathname.startsWith("/api/email/")) {
     if (req.method === "OPTIONS") {
