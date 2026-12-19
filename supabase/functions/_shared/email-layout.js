@@ -9,7 +9,7 @@ export const SYSTEM_BRAND = {
   name: "JMSURF Garage",
   word: "Garage", // shown in brand red
   url: "https://jmsurfgarage.co.ke",
-  logo: "https://jmsurfgarage.co.ke/jm-icon-192.png",
+  logo: "https://img.jmsurf.co.ke/email-logos/garage.png", // edge-cached (1-year immutable) so it shows at once
 };
 
 const BRAND = "#e11d2e";
