@@ -124,18 +124,10 @@ function messageFor(stage, sub, tenant, cfg, support) {
   return { text, subject, link: vars.link };
 }
 
-function emailHtml(subject, text, link) {
+/** The reminder as a layout; the send route draws it in the one JMSURF email layout. */
+function emailLayout(subject, text, link) {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  return `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#f5f5f4;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;">
-<tr><td style="padding:28px 32px;">
-<p style="margin:0 0 18px;font-size:18px;font-weight:bold;color:#f97316;">JMSURF Garage</p>
-<p style="margin:0 0 14px;font-size:17px;font-weight:bold;color:#0f172a;">${esc(subject)}</p>
-<p style="margin:0 0 22px;font-size:15px;line-height:23px;">${esc(text.replace(link, "").replace(/[:\s.]+$/, ""))}.</p>
-<a href="${link}" style="display:inline-block;background:#f97316;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px;">Renew now</a>
-<p style="margin:24px 0 0;font-size:12px;color:#6b7280;">You are receiving this because you run a shop on JMSURF Garage.</p>
-</td></tr></table></td></tr></table></body></html>`;
+  return { heading: subject, paragraphs: [`${esc(text.replace(link, "").replace(/[:\s.]+$/, ""))}.`], button: { label: "Renew now", url: link } };
 }
 
 /** Subscriptions of live shops with their end date. */
@@ -186,7 +178,7 @@ async function deliver(sub, stage, cfg, channels, support, { force = false } = {
     let r;
     try {
       r = channel === "email"
-        ? await (sendEmail ? sendEmail({ to: recipient, subject: msg.subject, text: msg.text, html: emailHtml(msg.subject, msg.text, msg.link) }) : { ok: false, error: "Email is not set up" })
+        ? await (sendEmail ? sendEmail({ to: recipient, subject: msg.subject, text: msg.text, layout: emailLayout(msg.subject, msg.text, msg.link) }) : { ok: false, error: "Email is not set up" })
         : await sendPlatform(channel, recipient, msg.text);
     } catch (e) { r = { ok: false, error: e.message }; }
     await db(`subscription_reminders?subscription_id=eq.${sub.id}&period_end=eq.${encodeURIComponent(sub.end)}&stage=eq.${encodeURIComponent(stageKey)}&channel=eq.${channel}`, {

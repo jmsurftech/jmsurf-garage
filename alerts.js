@@ -113,7 +113,7 @@ async function debtAlerts(tenantId, shop, rules, today) {
     if (rules.debt.customer_email && c.email && sendEmail) {
       const id = await claim(tenantId, d.invoice_id, stage, "email", c.email);
       if (id) {
-        const r = await sendEmail({ tenantId, to: c.email, subject: `${d.invoice_number}: payment ${stageLabel(days)}`, text: msg, html: `<p>${msg.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p><p><a href="${shop.origin}/account">See your account</a></p>` }).catch((e) => ({ ok: false, error: e.message }));
+        const r = await sendEmail({ tenantId, to: c.email, subject: `${d.invoice_number}: payment ${stageLabel(days)}`, layout: { paragraphs: String(msg).split(/\n{2,}/).map((p) => p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>")), button: { label: "See your account", url: `${shop.origin}/account` } } }).catch((e) => ({ ok: false, error: e.message }));
         await finish(id, r?.ok !== false, r?.error || "sent");
       }
     }
@@ -189,7 +189,7 @@ async function restockAlerts(tenantId, shop, rules, today) {
       results.sms = res.ok ? "sent" : res.error;
     }
     if (ch.email !== false && c.email && sendEmail) {
-      const res = await sendEmail({ tenantId, to: c.email, subject: `${shop.name}: ${r.kind === "visit" ? "visit reminder" : r.kind === "custom" ? str(r.title) || "reminder" : "time to restock"}`, text, html: `<p>${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p><p><a href="${shop.origin}/account">Open your account</a></p>` }).catch((e) => ({ ok: false, error: e.message }));
+      const res = await sendEmail({ tenantId, to: c.email, subject: `${shop.name}: ${r.kind === "visit" ? "visit reminder" : r.kind === "custom" ? str(r.title) || "reminder" : "time to restock"}`, layout: { paragraphs: String(text).split(/\n{2,}/).map((p) => p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>")), button: { label: "Open your account", url: `${shop.origin}/account` } } }).catch((e) => ({ ok: false, error: e.message }));
       results.email = res?.ok === false ? res.error : "sent";
     }
     if (rules.restock.staff_inapp) {

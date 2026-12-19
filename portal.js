@@ -113,17 +113,16 @@ async function emailStaff(ctx, userId, subject, lines, link) {
   if (!to.length) return;
   const url = link ? `${await companyOrigin(ctx.tenantId)}${link}` : null;
   const text = `${lines.join("\n")}${url ? `\n\nOpen it: ${url}` : ""}`;
-  const html = `<div style="font-family:Arial,sans-serif;color:#222;max-width:560px">${lines.map((l) => `<p>${esc(l)}</p>`).join("")}${url ? `<p><a href="${esc(url)}" style="background:#A8121B;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Open in JMSURF Garage</a></p>` : ""}</div>`;
-  await mailer(ctx.tenantId, { to, subject, text, html }).catch(() => null);
+  const layout = { heading: subject, paragraphs: lines.map(esc), ...(url ? { button: { label: "Open in JMSURF Garage", url } } : {}), support: false };
+  await mailer(ctx.tenantId, { to, subject, text, layout }).catch(() => null);
 }
 
 /** Email the customer (new reply, …). Never from the demo company. */
 async function emailCustomer(ctx, customer, subject, lines, path) {
   if (!mailer || !customer?.email || await isDemoTenant(ctx.tenantId)) return null;
   const url = `${await companyOrigin(ctx.tenantId)}${path}`;
-  const name = str(ctx.shop?.name) || "Your supplier";
-  const html = `<div style="font-family:Arial,sans-serif;color:#222;max-width:560px"><h2 style="color:#A8121B">${esc(name)}</h2>${lines.map((l) => `<p>${esc(l)}</p>`).join("")}<p><a href="${esc(url)}" style="background:#A8121B;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Open your account</a></p></div>`;
-  return mailer(ctx.tenantId, { to: customer.email, subject, text: `${lines.join("\n")}\n\n${url}`, html }).catch(() => null);
+  const layout = { heading: subject, paragraphs: lines.map(esc), button: { label: "Open your account", url } };
+  return mailer(ctx.tenantId, { to: customer.email, subject, layout }).catch(() => null);
 }
 
 // ------------------------------------------------------------------ home extras

@@ -42,7 +42,7 @@ async function tick(deliverEmail) {
       if (to) {
         await deliverEmail(n.tenant_id, {
           to: [to], subject: `Reminder: ${title}`, text: `${title}\n\n${text}\n\nSet for ${when(n.remind_at)} in your JMSURF Garage notebook.`,
-          html: `<p style="font-size:15px;font-weight:700;margin:0 0 8px">${esc(title)}</p><p style="font-size:14px;line-height:22px;white-space:pre-line;margin:0">${esc(text)}</p><p style="font-size:12px;color:#6b7280;margin-top:16px">Set for ${esc(when(n.remind_at))} in your JMSURF Garage notebook.</p>`,
+          layout: { heading: title, paragraphs: text ? [esc(text).replace(/\n/g, "<br>")] : [], rows: [["Set for", when(n.remind_at)]], support: false },
         }).catch((e) => errors.push(`email: ${e.message}`));
       } else errors.push("email: no email address");
     }

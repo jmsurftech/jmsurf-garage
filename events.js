@@ -112,20 +112,10 @@ async function claim(a, slot, userId, channel, recipient) {
 }
 const finish = (id, ok, detail) => db(`alert_log?id=eq.${id}`, { method: "PATCH", prefer: "return=minimal", body: { status: ok ? "sent" : "failed", detail: str(detail).slice(0, 300) || null } }).catch(() => undefined);
 
-function emailHtml(rules, a, name) {
+/** The alert as a layout; the send route draws it in the one JMSURF email layout with the company's name. */
+function emailLayout(rules, a, name) {
   const link = a.link ? `${rules.origin}${a.link}` : rules.origin;
-  return `<!doctype html><html><body style="margin:0;background:#f5f6f8;font-family:Arial,Helvetica,sans-serif;color:#1f2328">
-<table width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e6e8eb">
-<tr><td style="background:#a8121b;color:#fff;padding:16px 24px;font-weight:bold;font-size:15px">${esc(rules.company)}</td></tr>
-<tr><td style="padding:24px">
-<p style="margin:0 0 6px;color:#6a737d;font-size:13px">Hello ${esc(name || "there")},</p>
-<h1 style="margin:0 0 10px;font-size:19px;line-height:1.35">${esc(a.title)}</h1>
-${a.body ? `<p style="margin:0 0 18px;font-size:14px;line-height:1.55;color:#3b4148">${esc(a.body)}</p>` : ""}
-<a href="${esc(link)}" style="display:inline-block;background:#a8121b;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:bold;font-size:14px">Open in JMSURF Garage</a>
-</td></tr>
-<tr><td style="padding:14px 24px;border-top:1px solid #eef0f2;color:#8a9199;font-size:11px">You get this because of your company's notification settings (System → Notifications). Powered by JMSURF TECHNOLOGIES.</td></tr>
-</table></td></tr></table></body></html>`;
+  return { heading: a.title, greeting: `Hello ${name || "there"},`, paragraphs: a.body ? [esc(a.body)] : [], button: { label: "Open in JMSURF Garage", url: link }, support: false };
 }
 
 /** Sends one alert to its people. Returns true when nothing is left for later. */
@@ -148,7 +138,7 @@ async function deliver(a, slot, { quietNow }) {
     if (ch.email && p.email && sendEmail) {
       const id = await claim(a, slot, p.user_id, "email", p.email);
       if (id) {
-        const r = await sendEmail(a.tenant_id, { to: p.email, subject: a.title, html: emailHtml(rules, a, p.name), text: `${a.title}\n\n${a.body || ""}\n\n${rules.origin}${a.link || ""}` }).catch((e) => ({ ok: false, error: e.message }));
+        const r = await sendEmail(a.tenant_id, { to: p.email, subject: a.title, layout: emailLayout(rules, a, p.name), text: `${a.title}\n\n${a.body || ""}\n\n${rules.origin}${a.link || ""}` }).catch((e) => ({ ok: false, error: e.message }));
         await finish(id, r?.ok !== false, r?.error);
       }
     }

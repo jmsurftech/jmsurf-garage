@@ -68,7 +68,7 @@ async function notifyAndEmail(c, title, body) {
   const link = `${APP_ORIGIN}/contracts/${c.id}`;
   await deliverEmail(c.tenant_id, { to: [to], subject: title, text: `${body}
 
-Open the contract: ${link}`, html: `<p style="font-size:15px;line-height:23px;margin:0">${body.replace(/[&<>]/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[x])}</p><p style="margin-top:16px"><a href="${link}">Open the contract</a></p>` })
+Open the contract: ${link}`, layout: { paragraphs: [body.replace(/[&<>]/g, (x) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[x])], button: { label: "Open the contract", url: link }, support: false } })
     .catch((e) => console.error("[contracts] email", e.message));
 }
 async function notify(c, title, body) {

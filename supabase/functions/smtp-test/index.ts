@@ -63,8 +63,7 @@ Deno.serve(async (req) => {
       const result = await sendPlatformEmail({
         to,
         subject: "JMSURF DASH email test",
-        html: `<p>This is a test message from JMSURF DASH.</p><p>Your email settings are working.</p>`,
-        text: "This is a test message from JMSURF DASH. Your email settings are working.",
+        layout: { heading: "Email is working", support: false },
       });
       return json({
         ok: true,

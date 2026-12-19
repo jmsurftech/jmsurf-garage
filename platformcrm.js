@@ -50,13 +50,9 @@ async function audienceOf(a) {
 }
 const fill = (text, p) => str(text).replace(/\{\{\s*name\s*\}\}/gi, str(p.name).split(" ")[0] || "there").replace(/\{\{\s*company\s*\}\}/gi, str(p.company) || "your company");
 
-function mailHtml(subject, body) {
-  return `<!doctype html><html><body style="margin:0;background:#f5f6f8;font-family:Arial,Helvetica,sans-serif;color:#1f2328"><table width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e6e8eb">
-<tr><td style="background:#a8121b;color:#fff;padding:16px 24px;font-weight:bold">JMSURF Garage</td></tr>
-<tr><td style="padding:24px;font-size:15px;line-height:1.6">${esc(body).replace(/\n/g, "<br>")}</td></tr>
-<tr><td style="padding:14px 24px;border-top:1px solid #eef0f2;color:#8a9199;font-size:11px">JMSURF Garage · Powered by JMSURF TECHNOLOGIES · <a href="https://jmsurfgarage.co.ke" style="color:#a8121b">jmsurfgarage.co.ke</a> · info@jmsurf.co.ke · +254 712 504 593</td></tr>
-</table></td></tr></table></body></html>`;
+/** Plain text as a layout (short lines); the send route draws it in the one JMSURF email layout. */
+function mailLayout(heading, body, button) {
+  return { heading, paragraphs: str(body).split(/\n{2,}/).map((p) => esc(p).replace(/\n/g, "<br>")), ...(button ? { button } : {}) };
 }
 
 export const isPlatformCrmRoute = (p) => p === "/api/admin/crm/audience" || p === "/api/admin/crm/send" || p === "/api/admin/alerts/test" || p === "/api/admin/company/open";
@@ -117,7 +113,7 @@ export async function handlePlatformCrm(req, res, pathname, body, { sendJson, re
         let r;
         if (c.channel === "email") {
           if (!/@/.test(str(p.email))) continue;
-          r = await deliverEmail({ to: str(p.email), subject: fill(c.subject || c.name, p), html: mailHtml(c.subject, fill(c.body, p)), text: fill(c.body, p) }).catch((e) => ({ ok: false, error: e.message }));
+          r = await deliverEmail({ to: str(p.email), subject: fill(c.subject || c.name, p), layout: mailLayout(fill(c.subject || c.name, p), fill(c.body, p)) }).catch((e) => ({ ok: false, error: e.message }));
         } else {
           if (!str(p.phone)) continue;
           r = await sendPlatform(c.channel, str(p.phone), fill(c.body, p)).catch((e) => ({ ok: false, error: e.message }));
@@ -162,7 +158,7 @@ async function sendOwnerAlert(a, everyChannel = false) {
   const result = { email: 0, sms: 0, whatsapp: 0, errors: [] };
   if (!s.emails.length && !s.phones.length) result.errors.push("no alert recipients set (Admin → Notifications)");
   if (ch.email && deliver) for (const to of s.emails) {
-    const r = await deliver({ to, subject: a.title, html: mailHtml(a.title, `${a.title}\n\n${a.body || ""}\n\n${link}`), text: `${a.title}\n\n${a.body || ""}\n\n${link}` }).catch((e) => ({ ok: false, error: e.message }));
+    const r = await deliver({ to, subject: a.title, layout: { ...mailLayout(a.title, a.body || ""), button: { label: "Open admin", url: link }, support: false } }).catch((e) => ({ ok: false, error: e.message }));
     if (r?.ok) result.email++; else result.errors.push(`email ${to}: ${r?.error || "failed"}`);
   }
   for (const c of ["sms", "whatsapp"]) if (ch[c]) for (const to of s.phones) {
@@ -191,7 +187,7 @@ JMSURF support replied to your ticket #${t.number} (${str(t.subject)}):
 ${str(m.body)}
 
 Reply or close the ticket here: ${link}`;
-      const r = await deliver({ to, subject, html: mailHtml(subject, text), text }).catch((e) => ({ ok: false, error: e.message }));
+      const r = await deliver({ to, subject, layout: { ...mailLayout(`Reply to ticket #${t.number}`, str(m.body)), button: { label: "Open the ticket", url: link } } }).catch((e) => ({ ok: false, error: e.message }));
       if (!r?.ok) detail = str(r?.error) || "failed";
     }
     // Marked either way so one bad address never blocks the queue; the reply is in the app regardless.

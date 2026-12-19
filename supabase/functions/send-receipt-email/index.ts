@@ -1,6 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+// @ts-ignore plain JS module shared with the app server (same file as emailLayout.js)
+import { renderEmail, companyBrand } from "../_shared/email-layout.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -173,61 +175,27 @@ serve(async (req) => {
     const items = (receipt.items || []) as Array<{ name: string; quantity: number; price: number; vat_rate: number }>;
     const date = new Date(receipt.created_at);
 
-    const itemRows = items
-      .map(
-        (i) =>
-          `<tr>
-            <td style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;">${esc(i.name)}</td>
-            <td style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;text-align:center;">${esc(i.quantity)}</td>
-            <td style="padding:8px 0;border-bottom:1px solid #eee;font-size:14px;text-align:right;">${formatKES(i.price * i.quantity)}</td>
-          </tr>`
-      )
-      .join("");
-
-    const html = `
-<!DOCTYPE html>
-<html><head><meta charset="utf-8"></head>
-<body style="margin:0;padding:0;background:#f4f4f5;font-family:Arial,sans-serif;">
-  <div style="max-width:480px;margin:32px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-    <div style="background:#18181b;color:#fff;padding:24px;text-align:center;">
-      <h1 style="margin:0;font-size:20px;">${esc(brandName)}</h1>
-      <p style="margin:4px 0 0;font-size:12px;opacity:0.7;">Sale Receipt</p>
-    </div>
-    <div style="padding:24px;">
-      <table style="width:100%;font-size:13px;color:#555;margin-bottom:16px;">
-        <tr><td>Date</td><td style="text-align:right;">${esc(date.toLocaleDateString("en-KE"))}</td></tr>
-        <tr><td>Time</td><td style="text-align:right;">${esc(date.toLocaleTimeString("en-KE"))}</td></tr>
-        <tr><td>Cashier</td><td style="text-align:right;">${esc(receipt.cashier_name || "—")}</td></tr>
-        <tr><td>Receipt #</td><td style="text-align:right;">${esc(String(receipt.id || "").slice(0, 8).toUpperCase())}</td></tr>
-      </table>
-      <hr style="border:none;border-top:1px dashed #ddd;margin:16px 0;">
-      <table style="width:100%;border-collapse:collapse;">
-        <thead>
-          <tr style="font-size:12px;color:#888;text-transform:uppercase;">
-            <th style="text-align:left;padding-bottom:8px;">Item</th>
-            <th style="text-align:center;padding-bottom:8px;">Qty</th>
-            <th style="text-align:right;padding-bottom:8px;">Total</th>
-          </tr>
-        </thead>
-        <tbody>${itemRows}</tbody>
-      </table>
-      <hr style="border:none;border-top:1px dashed #ddd;margin:16px 0;">
-      <table style="width:100%;font-size:14px;">
-        <tr><td>Subtotal</td><td style="text-align:right;">${formatKES(receipt.subtotal)}</td></tr>
-        <tr><td>VAT (incl.)</td><td style="text-align:right;">${formatKES(receipt.tax)}</td></tr>
-        ${receipt.discount > 0 ? `<tr><td>Discount</td><td style="text-align:right;color:#ef4444;">-${formatKES(receipt.discount)}</td></tr>` : ""}
-      </table>
-      <div style="margin-top:12px;padding:12px;background:#f4f4f5;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:16px;font-weight:bold;">TOTAL</span>
-        <span style="font-size:18px;font-weight:bold;">${formatKES(receipt.total)}</span>
-      </div>
-      <p style="margin-top:8px;font-size:12px;color:#888;">Payment: <strong>${esc(String(receipt.payment_method || "").toUpperCase())}</strong></p>
-      ${receipt.mpesa_ref ? `<p style="font-size:12px;color:#888;">M-Pesa Ref: ${esc(receipt.mpesa_ref)}</p>` : ""}
-      <hr style="border:none;border-top:1px dashed #ddd;margin:16px 0;">
-      <p style="text-align:center;font-size:12px;color:#aaa;">Thank you for shopping with us!</p>
-    </div>
-  </div>
-</body></html>`;
+    // The company's own name and logo in the one JMSURF email layout.
+    let brandUrl: string | null = null;
+    let brandLogo: string | null = null;
+    if (effectiveTenantId) {
+      const { data: t } = await supabase.from("tenants").select("slug, logo_url").eq("id", effectiveTenantId).maybeSingle();
+      if ((t as any)?.slug) brandUrl = `https://app.jmsurfgarage.co.ke/${(t as any).slug}`;
+      brandLogo = (t as any)?.logo_url || null;
+    }
+    const { html, text } = renderEmail({
+      heading: "Thank you for your purchase",
+      highlight: { label: "Total paid", value: formatKES(receipt.total) },
+      table: items.length ? { head: ["Item", "Qty", "Total"], right: [1, 2], rows: items.map((i) => [String(i.name ?? ""), String(i.quantity ?? ""), formatKES(i.price * i.quantity)]) } : undefined,
+      rows: [
+        ["Receipt", String(receipt.id || "").slice(0, 8).toUpperCase()],
+        ["Date", `${date.toLocaleDateString("en-KE")} ${date.toLocaleTimeString("en-KE")}`],
+        ["Subtotal", formatKES(receipt.subtotal)],
+        ["VAT (incl.)", formatKES(receipt.tax)],
+        ...(receipt.discount > 0 ? [["Discount", `-${formatKES(receipt.discount)}`]] : []),
+        ["Payment", `${String(receipt.payment_method || "").toUpperCase()}${receipt.mpesa_ref ? ` (${receipt.mpesa_ref})` : ""}`],
+      ],
+    }, companyBrand({ name: brandName, url: brandUrl, logo: brandLogo }));
 
     const emailSubject = `Receipt from ${brandName} — ${formatKES(receipt.total)}`;
 
@@ -263,7 +231,7 @@ serve(async (req) => {
       from: fromAddress,
       to: email,
       subject: emailSubject,
-      content: "auto",
+      content: text,
       html,
     });
 

@@ -171,17 +171,9 @@ async function recipients(tenantId, module, r, a) {
   return [];
 }
 
-function emailHtml(co, subject, body, link) {
-  const paras = str(body).split(/\n{2,}/).map((p) => `<p style="margin:0 0 12px;font-size:14px;line-height:1.55;color:#3b4148">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-  return `<!doctype html><html><body style="margin:0;background:#f5f6f8;font-family:Arial,Helvetica,sans-serif;color:#1f2328">
-<table width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
-<table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e6e8eb">
-<tr><td style="background:#a8121b;color:#fff;padding:16px 24px;font-weight:bold;font-size:15px">${esc(co.name)}</td></tr>
-<tr><td style="padding:24px">
-<h1 style="margin:0 0 12px;font-size:19px;line-height:1.35">${esc(subject)}</h1>
-${paras}
-${link ? `<a href="${esc(link)}" style="display:inline-block;background:#a8121b;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:bold;font-size:14px">Open in JMSURF Garage</a>` : ""}
-</td></tr></table></td></tr></table></body></html>`;
+/** The workflow email as a layout; the send route draws it in the one JMSURF email layout with the company's name. */
+function emailLayout(co, subject, body, link) {
+  return { heading: subject, paragraphs: str(body).split(/\n{2,}/).map((p) => esc(p).replace(/\n/g, "<br>")), ...(link ? { button: { label: "Open in JMSURF Garage", url: link } } : {}), support: false };
 }
 
 // ---- actions --------------------------------------------------------------------------
@@ -199,7 +191,7 @@ async function runAction(rule, module, r, a, vars, co, chain) {
     const sent = [], failed = [];
     for (const p of people) {
       const link = p.staff ? vars.link : null;
-      const res = await sendEmail(tenantId, { to: p.email, subject, html: emailHtml(co, subject, body, link), text: `${body}${link ? `\n\n${link}` : ""}` }).catch((e) => ({ ok: false, error: e.message }));
+      const res = await sendEmail(tenantId, { to: p.email, subject, layout: emailLayout(co, subject, body, link), text: `${body}${link ? `\n\n${link}` : ""}` }).catch((e) => ({ ok: false, error: e.message }));
       (res?.ok === false ? failed : sent).push(p.email);
     }
     return { type: "email", ok: sent.length > 0, detail: `${sent.length ? `Sent to ${sent.join(", ")}` : ""}${failed.length ? `${sent.length ? "; " : ""}not sent to ${failed.join(", ")}` : ""}` };

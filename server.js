@@ -8,7 +8,7 @@ import { configurePayments, isPaymentsRoute, handlePaymentsRequest } from "./pay
 import { handleSendMoneyRequest, startSendMoneyReconciler, startInvoicePromptReconciler } from "./sendmoney.js";
 import { configureStaff, isStaffRoute, handleStaffRequest, domainVerifyResponse, startDomainPayments } from "./staff.js";
 import { shopBrand, brandHtml, serveBrandAsset } from "./shopBrand.js";
-import { ROOT_HOST, OLD_ROOT_HOST, APP_HOST, APP_ORIGIN, SITE_ORIGIN, SHOP_ORIGIN, slugLike, publicBaseFor, oldHostRedirect, LIVE_DOMAIN_STATUSES } from "./hosts.js";
+import { ROOT_HOST, OLD_ROOT_HOST, APP_HOST, APP_ORIGIN, SITE_ORIGIN, SHOP_ORIGIN, slugLike, publicBaseFor, publicBase, oldHostRedirect, LIVE_DOMAIN_STATUSES } from "./hosts.js";
 import { isGatewayRoute, handleGatewayRequest, startGatewayReconciler } from "./gateways.js";
 import { coveredHost, captchaToken, verifyHuman, HUMAN_CHECK_MESSAGE } from "./humancheck.js";
 import { startRecurringScheduler } from "./recurring.js";
@@ -41,6 +41,7 @@ import { startMigrationJobs, handleMigrateCallback, handleQboCallback, handleSou
 import { isEngageRoute, handleEngageRequest, startEngageJobs } from "./engage.js";
 import { requestStore, isPlatformAdmin } from "./platform.js";
 import { noindexHtml, indexableHtml, companyRobots, companyRobotsTxt, companySitemap } from "./companySeo.js";
+import { renderEmail, finishEmail, companyBrand, lines as mailLines } from "./emailLayout.js";
 import { createSigninLock, isLockMessage, LOCK_MESSAGE } from "./signinLock.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -578,8 +579,7 @@ async function handleEmailTest(req, res) {
     const result = await sendViaResend(resend, {
       to,
       subject: "JMSURF Garage email test",
-      text: "This is a test message from JMSURF Garage. Your email settings are working.",
-      html: "<p>This is a test message from JMSURF Garage.</p><p>Your email settings are working.</p>",
+      ...renderEmail({ heading: "Email is working", support: false }),
     });
     return sendJson(res, 200, { ...result, to });
   }
@@ -617,8 +617,7 @@ async function handleEmailTest(req, res) {
       from,
       to,
       subject: "JMSURF Garage email test",
-      text: "This is a test message from JMSURF Garage. Your email settings are working.",
-      html: "<p>This is a test message from JMSURF Garage.</p><p>Your email settings are working.</p>",
+      ...renderEmail({ heading: "Email is working", support: false }),
     });
     return sendJson(res, 200, {
       ok: true,
@@ -675,6 +674,7 @@ async function handleEmailSend(req, res) {
     return sendJson(res, 400, { ok: false, error: "A subject and message are required" });
   }
 
+  Object.assign(body, finishEmail({ subject: String(body.subject), html: body.html, text: body.text }));
   const viaMail = await sendViaJmsurfMail({ to: recipients, subject: String(body.subject), html: body.html, text: body.text, replyTo: body.replyTo, fromName: body.fromName });
   if (viaMail?.ok) return sendJson(res, 200, viaMail);
   const saved = await loadSavedSmtp(auth.authHeader);
@@ -726,21 +726,9 @@ const esc = (value) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** Wraps message content in the JMSURF Garage email shell. */
-function emailShell(title, innerHtml) {
-  return `<!DOCTYPE html><html><body style="margin:0;padding:24px;background-color:#f5f5f4;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border:1px solid #e5e7eb;border-radius:8px;">
-<tr><td style="padding:28px 32px;">
-<p style="margin:0 0 18px;font-size:18px;font-weight:bold;color:#0f172a;">JMSURF Garage</p>
-<p style="margin:0 0 14px;font-size:16px;font-weight:bold;color:#0f172a;">${esc(title)}</p>
-${innerHtml}
-<p style="margin:24px 0 0;font-size:13px;line-height:20px;color:#6b7280;">JMSURF Garage · <a href="https://jmsurfgarage.co.ke" style="color:#6b7280;">jmsurfgarage.co.ke</a> · Powered by JMSURF TECHNOLOGIES<br>Devan Plaza, 5th Floor, Westlands, Nairobi, Kenya<br>Support: info@jmsurf.co.ke · +254 712 504 593 (call or WhatsApp)</p>
-</td></tr></table></td></tr></table></body></html>`;
-}
-
 /** Sends a message using the email settings saved in the admin portal. */
-async function deliverSavedSmtp({ to, subject, html, text, replyTo }) {
+async function deliverSavedSmtp(message) {
+  const { to, subject, html, text, replyTo } = finishEmail(message);
   const viaMail = await sendViaJmsurfMail({ to, subject, html, text, replyTo });
   if (viaMail?.ok) return viaMail;
   if (viaMail) console.warn("[mail] JMSURF Mail failed, using the backup route:", viaMail.error);
@@ -820,6 +808,7 @@ async function deliverForTenant(tenantId, message) {
   // Nothing leaves the public demo.
   if (await isDemoTenant(tenantId)) return { ok: true, demo: true, from: "demo" };
   const shop = await tenantSmtp(tenantId);
+  message = finishEmail(message, await tenantMailBrand(tenantId, shop?.shopName));
   // The sender chosen for this kind of email (quotes, invoices, statements…), else "everything else", else the default.
   const who = shop?.senders?.[message.purpose] || shop?.senders?.other || null;
   message = { ...message, replyTo: message.replyTo || who?.email || shop?.replyTo || undefined, bcc: shop?.bcc };
@@ -839,6 +828,18 @@ async function deliverForTenant(tenantId, message) {
   const config = normalizeSmtp(saved);
   if (!config) return { ok: false, stage: "settings", error: "No mail server is configured yet" };
   return sendViaSmtp(config, { ...message, fromName: fromName || config.fromName });
+}
+
+/** The company's own name, address and logo on the emails it sends its customers (cached a minute). */
+const mailBrandCache = new Map();
+async function tenantMailBrand(tenantId, fallbackName) {
+  const hit = mailBrandCache.get(tenantId);
+  if (hit && Date.now() - hit.at < 60_000) return hit.brand;
+  const [t] = await adminRows(`tenants?id=eq.${encodeURIComponent(tenantId)}&select=business_name,logo_url&limit=1`).catch(() => []);
+  const url = await publicBase(tenantId).catch(() => null);
+  const brand = companyBrand({ name: t?.business_name || fallbackName, url, logo: t?.logo_url });
+  mailBrandCache.set(tenantId, { at: Date.now(), brand });
+  return brand;
 }
 
 /** Owner/manager test of the shop's email setup (own server or JMSURF's). */
@@ -861,8 +862,7 @@ async function handleTenantEmailTest(req, res) {
   const message = {
     to,
     subject: "Email test from JMSURF Garage",
-    text: "Your shop's email settings are working.",
-    html: emailShell("Email is working", `<p style="margin:0;font-size:15px;line-height:22px;">Receipts and messages from <strong>${esc(shop?.shopName || "your shop")}</strong> will reach customers.</p>`),
+    layout: { heading: "Email is working", paragraphs: [`Emails from <b>${esc(shop?.shopName || "your company")}</b> will reach customers.`], support: false },
   };
 
   // Test the values typed on screen when an own server is being set up.
@@ -876,7 +876,7 @@ async function handleTenantEmailTest(req, res) {
       encryption: typed.encryption === "tls" ? "starttls" : typed.encryption,
     });
     if (!config) return sendJson(res, 400, { ok: false, error: "Fill in the server, username and password" });
-    return sendJson(res, 200, { ...(await sendViaSmtp(config, message)), via: "shop" });
+    return sendJson(res, 200, { ...(await sendViaSmtp(config, finishEmail(message, await tenantMailBrand(profile.tenant_id, shop?.shopName)))), via: "shop" });
   }
   const result = await deliverForTenant(profile.tenant_id, message);
   return sendJson(res, 200, { ...result, via: shop?.config ? "shop" : "jmsurf" });
@@ -1033,19 +1033,14 @@ async function handleEmailVerify(req, res) {
     });
   }
 
-  const html = emailShell(
-    "Confirm your email address",
-    `<p style="margin:0 0 14px;font-size:15px;line-height:22px;">Confirm your email address to activate your JMSURF Garage account.</p>
-<p style="margin:0 0 22px;"><a href="${esc(url)}" style="background-color:#0f172a;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-size:15px;display:inline-block;">Confirm email address</a></p>
-<p style="margin:0 0 14px;font-size:14px;line-height:21px;color:#4b5563;">If the button does not work, copy this address into your browser:<br>${esc(url)}</p>
-<p style="margin:0;font-size:14px;line-height:21px;color:#4b5563;">If you did not create this account, you can ignore this message.</p>`,
-  );
-
   const result = await deliverSavedSmtp({
     to: email,
     subject: "Confirm your JMSURF Garage email address",
-    html,
-    text: `Confirm your JMSURF Garage email address:\n\n${url}\n\nIf you did not create this account, ignore this message.`,
+    layout: {
+      heading: "Confirm your email address",
+      button: { label: "Confirm email", url },
+      notice: { tone: "info", text: "Didn't create this account? Ignore this email." },
+    },
   });
   if (!result.ok) {
     recentSends.delete(`verify:${email}`);
@@ -1062,8 +1057,6 @@ const signinLock = createSigninLock({
   product: "JMSURF Garage",
   resetUrl: `${STAFF_ORIGIN}/reset-password`,
   send: (message) => deliverSavedSmtp(message),
-  emailShell,
-  esc,
 });
 
 // --- Forgotten password ---------------------------------------------------------
@@ -1117,18 +1110,14 @@ async function handlePasswordReset(req, res) {
   // The link opens the shop's own reset page, which exchanges the one-time
   // token for a session and then asks for the new password.
   const url = `${await shopResetUrl(userId)}?token_hash=${encodeURIComponent(hashed)}&type=recovery`;
-  const html = emailShell(
-    "Reset your password",
-    `<p style="margin:0 0 14px;font-size:15px;line-height:22px;">Someone asked to reset the password for your JMSURF Garage account.</p>
-<p style="margin:0 0 22px;"><a href="${esc(url)}" style="background-color:#0f172a;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-size:15px;display:inline-block;">Choose a new password</a></p>
-<p style="margin:0 0 14px;font-size:14px;line-height:21px;color:#4b5563;">If the button does not work, copy this address into your browser:<br>${esc(url)}</p>
-<p style="margin:0;font-size:14px;line-height:21px;color:#4b5563;">If you did not ask for this, ignore this message. Your password stays the same.</p>`,
-  );
   const result = await deliverSavedSmtp({
     to: email,
     subject: "Reset your JMSURF Garage password",
-    html,
-    text: `Reset your JMSURF Garage password:\n\n${url}\n\nIf you did not ask for this, ignore this message.`,
+    layout: {
+      heading: "Reset your password",
+      button: { label: "Choose a new password", url },
+      notice: { tone: "info", text: "Didn't ask? Ignore this email. Your password stays the same." },
+    },
   });
   if (!result.ok) {
     recentSends.delete(`reset:${email}`);
@@ -1330,18 +1319,15 @@ async function handleEmailWelcome(req, res) {
   const name = String(registered.tenant.contact_name || registered.tenant.business_name || "there").slice(0, 120);
   const loginUrl = `${STAFF_ORIGIN}/login`;
   const siteUrl = registered.tenant.slug ? publicBaseFor(registered.tenant.slug) : "";
-  const html = emailShell(
-    "Your garage is ready",
-    `<p style="margin:0 0 14px;font-size:15px;line-height:22px;">Hi ${esc(name)}, your JMSURF Garage workspace is set up and ready to use. Every module you chose is free for 14 days.</p>
-<p style="margin:0 0 22px;"><a href="${esc(loginUrl)}" style="background-color:#a8121b;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-size:15px;display:inline-block;">Open your garage</a></p>
-<p style="margin:0;font-size:14px;line-height:21px;color:#4b5563;">Sign in at ${esc(loginUrl)}${siteUrl ? `<br>Your customers' page: ${esc(siteUrl)}` : ""}</p>`,
-  );
-
   const result = await deliverSavedSmtp({
     to: email,
     subject: "Welcome to JMSURF Garage",
-    html,
-    text: `Hi ${name}, your JMSURF Garage workspace is ready.\n\nSign in: ${loginUrl}${siteUrl ? `\nYour customers' page: ${siteUrl}` : ""}`,
+    layout: {
+      heading: `Welcome, ${name}`,
+      paragraphs: ["Your JMSURF Garage workspace is ready. Every module you chose is free for 14 days."],
+      rows: [["Sign in at", loginUrl.replace(/^https:\/\//, "")], ...(siteUrl ? [["Your customers' page", siteUrl.replace(/^https:\/\//, "")]] : [])],
+      button: { label: "Open your garage", url: loginUrl },
+    },
   });
   return sendJson(res, 200, result);
 }
@@ -1372,19 +1358,11 @@ async function handleEmailSignupAlert(req, res) {
     ["Registered", new Date().toLocaleString("en-KE", { timeZone: "Africa/Nairobi" })],
   ].filter(([, value]) => String(value || "").trim());
 
-  const list = rows
-    .map(
-      ([label, value]) =>
-        `<tr><td style="padding:6px 12px 6px 0;font-size:14px;color:#6b7280;">${esc(label)}</td><td style="padding:6px 0;font-size:14px;color:#0f172a;">${esc(value)}</td></tr>`,
-    )
-    .join("");
-
   const result = await deliverSavedSmtp({
     to: "alert@jmsurf.co.ke",
     replyTo: email,
     subject: `New JMSURF Garage signup: ${String(tenant.business_name || email).slice(0, 80)}`,
-    html: emailShell("A new shop just registered", `<table role="presentation">${list}</table>`),
-    text: rows.map(([label, value]) => `${label}: ${value}`).join("\n"),
+    layout: { heading: "New garage signed up", rows: rows.map(([label, value]) => [label, String(value)]), support: false },
   });
   return sendJson(res, 200, result);
 }
@@ -1421,10 +1399,9 @@ async function handleEmailDocument(req, res) {
   }
   const [tenant] = await adminRows(`tenants?id=eq.${encodeURIComponent(profile.tenant_id)}&select=business_name&limit=1`);
   const shopName = String(tenant?.business_name || "Our shop").slice(0, 120);
-  const html = emailShell(subject, `<p style="margin:0;font-size:15px;line-height:23px;">${esc(message).replace(/\n/g, "<br/>")}</p>`);
   const filename = String(body.filename || "document.pdf").replace(/[^\w.\- ]/g, "_").slice(0, 80);
   const result = await deliverForTenant(profile.tenant_id, {
-    to, subject, html, text: `${message}\n\n${shopName}`, replyTo: body.replyTo || undefined, purpose: String(body.purpose || "other").slice(0, 20),
+    to, subject, layout: { heading: subject, paragraphs: message.split(/\n{2,}/).map((p) => mailLines(p.trim())).filter(Boolean), support: false }, replyTo: body.replyTo || undefined, purpose: String(body.purpose || "other").slice(0, 20),
     attachments: [...(pdf ? [{ filename, content: pdf, contentType: "application/pdf" }] : []), ...more],
   });
   return sendJson(res, 200, result);
@@ -1466,29 +1443,18 @@ async function handleEmailReceipt(req, res) {
     `${currency} ${Number(n || 0).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
   const items = Array.isArray(receipt.items) ? receipt.items : [];
-  const lines = items
-    .map(
-      (item) =>
-        `<tr><td style="padding:6px 0;font-size:14px;">${esc(item.name)} x${esc(item.quantity)}</td><td style="padding:6px 0;font-size:14px;text-align:right;">${money(Number(item.price) * Number(item.quantity))}</td></tr>`,
-    )
-    .join("");
-
   const shopName = String(tenant.business_name || "JMSURF Garage").slice(0, 120);
-  const html = emailShell(
-    `Receipt from ${shopName}`,
-    `<table role="presentation" width="100%">${lines}
-<tr><td style="padding:10px 0 0;border-top:1px solid #e5e7eb;font-size:15px;font-weight:bold;">Total</td><td style="padding:10px 0 0;border-top:1px solid #e5e7eb;font-size:15px;font-weight:bold;text-align:right;">${money(receipt.total)}</td></tr></table>
-<p style="margin:18px 0 0;font-size:14px;color:#4b5563;">Paid by ${esc(receipt.payment_method || "cash")}${receipt.mpesa_ref ? ` (${esc(receipt.mpesa_ref)})` : ""}</p>
-<p style="margin:6px 0 0;font-size:14px;color:#4b5563;">Thank you for your business.</p>${terms ? `
-<div style="margin:16px 0 0;padding-top:10px;border-top:1px dashed #d1d5db;font-size:12px;color:#4b5563;"><strong>Terms &amp; conditions</strong><br/>${esc(terms).replace(/\n/g, "<br/>")}</div>` : ""}
-`,
-  );
-
   const result = await deliverForTenant(profile.tenant_id, {
     to, purpose: "invoices",
     subject: `Your receipt from ${shopName}`,
-    html,
-    text: `Receipt from ${shopName}\nTotal: ${money(receipt.total)}\n\nThank you for your business.${terms ? `\n\nTerms & conditions:\n${terms}` : ""}`,
+    layout: {
+      heading: "Thank you for your purchase",
+      highlight: { label: "Total paid", value: money(receipt.total) },
+      table: items.length ? { head: ["Item", "Amount"], right: [1], rows: items.map((item) => [`${item.name} x${item.quantity}`, money(Number(item.price) * Number(item.quantity))]) } : undefined,
+      rows: [["Paid by", `${receipt.payment_method || "cash"}${receipt.mpesa_ref ? ` (${receipt.mpesa_ref})` : ""}`]],
+      ...(terms ? { notice: { tone: "info", text: `<b>Terms &amp; conditions</b><br>${mailLines(terms)}` } } : {}),
+      support: false,
+    },
   });
   return sendJson(res, 200, result);
 }
@@ -1527,7 +1493,7 @@ startWaterAlerts((message) => deliverSavedSmtp(message));
 startGarageJobs();
 
 // Staff account routes reuse the reply helper and the saved email settings.
-configureStaff({ sendJson, deliverEmail: deliverSavedSmtp, emailShell });
+configureStaff({ sendJson, deliverEmail: deliverSavedSmtp });
 
 // An account with an authenticator app may only use the API after entering
 // its code (session level aal2). The token's signature is checked later by
@@ -1815,7 +1781,7 @@ createServer(async (req, res) => {
   // Admin → Companies and Users (platform owner only).
   if (isPlatformAdminRoute(pathname)) {
     const body = req.method === "POST" ? await readJsonBody(req).catch(() => ({})) : {};
-    return await handlePlatformAdmin(req, res, pathname, body, { sendJson, requireSuperAdmin, deliverEmail: deliverSavedSmtp, emailShell });
+    return await handlePlatformAdmin(req, res, pathname, body, { sendJson, requireSuperAdmin, deliverEmail: deliverSavedSmtp });
   }
   if (pathname === "/api/migrate/oauth/callback" && req.method === "GET") return await handleMigrateCallback(req, res, search);
   if (pathname === "/api/migrate/qbo/callback" && req.method === "GET") return await handleQboCallback(req, res, search);

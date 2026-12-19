@@ -2,6 +2,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { sendPlatformEmail } from "../_shared/platform-smtp.ts";
+// @ts-ignore plain JS module shared with the app server (same file as emailLayout.js)
+import { finishEmail } from "../_shared/email-layout.js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -136,7 +138,9 @@ async function sendEmailBatch(params: {
   subject: string;
   htmlBody: string;
 }) {
-  const { smtpSettings, recipients, subject, htmlBody } = params;
+  const { smtpSettings, recipients, subject } = params;
+  // Drawn in the one JMSURF email layout.
+  const { html: htmlBody, text } = finishEmail({ subject, html: params.htmlBody });
 
   const port = parseInt(String(smtpSettings.smtp_port || "465"), 10) || 465;
   const encryption = normalizeEncryption(smtpSettings.encryption || "ssl");
@@ -166,7 +170,7 @@ async function sendEmailBatch(params: {
         from: fromAddress,
         to: recipients,
         subject,
-        content: "auto",
+        content: text,
         html: htmlBody,
       }),
       SMTP_SEND_TIMEOUT_MS,

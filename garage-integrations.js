@@ -41,6 +41,7 @@ import {
 } from "./integrations-core.js";
 import { createHmac } from "node:crypto";
 import { PUBLIC_ORIGIN } from "./hosts.js";
+import { renderEmail } from "./emailLayout.js";
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
 const ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
@@ -230,7 +231,7 @@ async function platformTest(b) {
       const r = await fetch(`${MAIL_URL}/api/v1/emails`, {
         method: "POST", signal: AbortSignal.timeout(20000),
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to: [to], subject: "JMSURF Garage: mail test", text: "This test came through JMSURF MAIL. Platform email is working.", tags: ["garage"] }),
+        body: JSON.stringify({ from, to: [to], subject: "JMSURF Garage: mail test", ...renderEmail({ heading: "Email is working", paragraphs: ["This test came through JMSURF MAIL."], support: false }), tags: ["garage"] }),
       });
       const j = await r.json().catch(() => ({}));
       return r.ok ? { ok: true, message: `JMSURF MAIL accepted the test (id ${j?.id || "?"}).` } : { ok: false, error: str(j?.error?.message || j?.error || j?.message) || `JMSURF MAIL replied ${r.status}` };

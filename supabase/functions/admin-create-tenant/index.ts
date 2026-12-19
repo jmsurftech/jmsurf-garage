@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.98.0";
-import { sendTemplateEmail } from "../_shared/transactional-email-templates/send-email.ts";
+import { sendPlatformEmail } from "../_shared/platform-smtp.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -114,13 +114,16 @@ Deno.serve(async (req) => {
     };
 
     try {
-      const result = await sendTemplateEmail("welcome", email, {
-        idempotencyKey: `welcome-${userId || email}`,
-        templateData: {
-          name: contact_name || business_name,
-          loginUrl: store_slug ? `https://${store_slug}.jmsurfdash.co.ke/login` : "https://jmsurfdash.co.ke/login",
+      const result = await sendPlatformEmail({
+        to: email,
+        subject: "Welcome to JMSURF Garage",
+        layout: {
+          heading: `Welcome, ${contact_name || business_name || "there"}`,
+          paragraphs: ["Your JMSURF Garage workspace is ready."],
+          button: { label: "Open your garage", url: "https://app.jmsurfgarage.co.ke/login" },
         },
       });
+
       await logWelcome(result.sent ? "sent" : "suppressed");
     } catch (emailErr) {
       const message = emailErr instanceof Error ? emailErr.message : String(emailErr);

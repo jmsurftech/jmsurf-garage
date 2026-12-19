@@ -236,7 +236,7 @@ async function tellCustomer(shop, acc, kind) {
     const subject = kind === "locked" ? `${shop.name}: your account was paused` : `${shop.name}: your password was changed`;
     const c = acc.customer_id ? await one(`customers?id=eq.${acc.customer_id}&select=email`) : null;
     if (c?.email && mailer) {
-      const m = await mailer(shop.id, { to: c.email, subject, text, html: `<p>${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>` }).catch(() => null);
+      const m = await mailer(shop.id, { to: c.email, subject, layout: { heading: kind === "locked" ? "Your sign-in was paused" : "Your password was changed", paragraphs: kind === "locked" ? ["Too many wrong passwords. Try again in 15 minutes."] : [], notice: { tone: "danger", text: "Not you? Use Forgot password on the sign-in page now." } } }).catch(() => null);
       if (m?.ok) return;
     }
     if (acc.phone) await sendForShop({ tenantId: shop.id, channel: "sms", to: acc.phone, text }).catch(() => null);
@@ -297,7 +297,7 @@ async function forgot(req, b) {
     const text = `${shop.name}: your password reset code is ${code}. It expires in 10 minutes.`;
     let sent = await sendForShop({ tenantId: shop.id, channel: "sms", to: phone, text }).catch((e) => ({ ok: false, error: e.message }));
     const c = await one(`customers?id=eq.${acc.customer_id}&select=email`);
-    if (c?.email && mailer) { const m = await mailer(shop.id, { to: c.email, subject: `${shop.name}: password reset code`, text, html: `<p>${text}</p>` }).catch(() => null); if (m?.ok) sent = { ok: true }; }
+    if (c?.email && mailer) { const m = await mailer(shop.id, { to: c.email, subject: `${shop.name}: password reset code`, layout: { heading: "Your password reset code", highlight: { label: "Reset code", value: String(code) }, notice: { tone: "info", text: "Expires in 10 minutes. Didn't ask? Ignore this email." } } }).catch(() => null); if (m?.ok) sent = { ok: true }; }
     if (!sent?.ok) console.warn("[shop] reset code not sent", shop.id, sent?.error);
   }
   return { ok: true };

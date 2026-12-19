@@ -47,8 +47,7 @@ async function notify(subject, lines) {
   const to = await alertRecipient();
   if (!to) return;
   const text = lines.join("\n");
-  const html = `<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">${lines.map((l) => `<p style="margin:0 0 8px">${escapeHtml(l)}</p>`).join("")}<p style="color:#888;font-size:12px">JMSURF Garage monitoring · ${new Date().toISOString()}</p></div>`;
-  try { await sendMail({ to, subject: `[JMSURF Garage] ${subject}`, text, html }); }
+  try { await sendMail({ to, subject: `[JMSURF Garage] ${subject}`, text, layout: { heading: subject, paragraphs: lines.map(escapeHtml), support: false } }); }
   catch (e) { console.error("[monitor] alert email failed", e.message); }
 }
 

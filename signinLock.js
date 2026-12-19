@@ -14,7 +14,7 @@ export function isLockMessage(text) {
   return /too many wrong attempts/i.test(String(text || ""));
 }
 
-export function createSigninLock({ supabaseUrl, serviceKey, product, resetUrl, send, emailShell, esc, buttonColor = "#0f172a" }) {
+export function createSigninLock({ supabaseUrl, serviceKey, product, resetUrl, send }) {
   const headers = () => ({ apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" });
 
   async function rpc(name, args) {
@@ -65,32 +65,29 @@ export function createSigninLock({ supabaseUrl, serviceKey, product, resetUrl, s
     try { const v = typeof value === "function" ? await value(userId) : value; return v || fallback; } catch { return fallback; }
   };
 
+  // Returns { subject, layout }: the send route draws it in the one JMSURF email layout.
   function message(kind, email, when, product, link) {
-    const button = `<p style="margin:0 0 22px;"><a href="${esc(link)}" style="background-color:${buttonColor};color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-size:15px;display:inline-block;">Reset your password</a></p>`;
     const stamp = when.toLocaleString("en-GB", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    const rows = [["Account", email], ["When", `${stamp} EAT`]];
+    const button = link ? { label: "Reset password", url: link } : undefined;
     if (kind === "locked") {
       return {
         subject: `Your ${product} account was paused`,
-        html: emailShell(
-          "Your account was paused",
-          `<p style="margin:0 0 14px;font-size:15px;line-height:22px;">Your ${esc(product)} account (${esc(email)}) was paused at ${esc(stamp)} after several wrong passwords.</p>
-<p style="margin:0 0 14px;font-size:15px;line-height:22px;">If it was you, wait 15 minutes or reset your password. If it was not you, reset your password now.</p>
-${button}
-<p style="margin:0;font-size:14px;line-height:21px;color:#4b5563;">If the button does not work, copy this address into your browser:<br>${esc(link)}</p>`,
-        ),
-        text: `Your ${product} account (${email}) was paused at ${stamp} after several wrong passwords.\n\nIf it was you, wait 15 minutes or reset your password. If it was not you, reset your password now:\n${link}`,
+        layout: {
+          heading: "Your sign-in was paused",
+          paragraphs: ["Too many wrong passwords. Try again in 15 minutes, or reset your password."],
+          rows, button,
+          notice: { tone: "danger", text: "Not you? Reset your password now." },
+        },
       };
     }
     return {
       subject: `Your ${product} password was changed`,
-      html: emailShell(
-        "Your password was changed",
-        `<p style="margin:0 0 14px;font-size:15px;line-height:22px;">The password for your ${esc(product)} account (${esc(email)}) was changed at ${esc(stamp)}.</p>
-<p style="margin:0 0 14px;font-size:15px;line-height:22px;">If this was you, there is nothing more to do. If it was not you, reset your password now.</p>
-${button}
-<p style="margin:0;font-size:14px;line-height:21px;color:#4b5563;">If the button does not work, copy this address into your browser:<br>${esc(link)}</p>`,
-      ),
-      text: `The password for your ${product} account (${email}) was changed at ${stamp}.\n\nIf this was you, there is nothing more to do. If it was not you, reset your password now:\n${link}`,
+      layout: {
+        heading: "Your password was changed",
+        rows, button,
+        notice: { tone: "danger", text: "Not you? Reset your password now." },
+      },
     };
   }
 

@@ -153,7 +153,7 @@ async function intakeForTenant(tenantId, cfg) {
           await notify(tenantId, `New ticket ${number}: ${subject}`, `From ${fromName} <${fromAddr}>`, `/apps/helpdesk/ticket/${ticket.id}`, "ticket");
           if (cfg.auto_ack !== false) {
             const s = await engageSettings(tenantId);
-            await deliverEmail(tenantId, { to: fromAddr, subject: `[${number}] ${subject}`, text: `Hello ${fromName},\n\nThank you for contacting ${s.name}. Your request has been received as ticket ${number} and our team will reply soon. Reply to this email to add more details.\n\n${s.name}`, html: emailHtml(s.name, `<p>Hello ${esc(fromName)},</p><p>Thank you for contacting ${esc(s.name)}. Your request has been received as ticket <b>${esc(number)}</b> and our team will reply soon.</p><p>Reply to this email to add more details.</p>`) }).catch(() => {});
+            await deliverEmail(tenantId, { to: fromAddr, subject: `[${number}] ${subject}`, text: `Hello ${fromName},\n\nThank you for contacting ${s.name}. Your request has been received as ticket ${number} and our team will reply soon. Reply to this email to add more details.\n\n${s.name}`, layout: { heading: `We got your message: ticket ${number}`, greeting: `Hello ${fromName},`, paragraphs: ["Our team will reply soon. Reply to this email to add more details."] } }).catch(() => {});
           }
           created++;
         }
@@ -164,8 +164,9 @@ async function intakeForTenant(tenantId, cfg) {
   return { created, threaded };
 }
 
-function emailHtml(company, inner, footer = "") {
-  return `<!doctype html><html><body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#15171c"><table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px"><table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#fff;border-radius:14px;overflow:hidden"><tr><td style="background:#a8121b;color:#fff;padding:16px 24px;font-weight:bold;font-size:16px">${esc(company)}</td></tr><tr><td style="padding:24px;font-size:15px;line-height:1.6">${inner}</td></tr><tr><td style="padding:14px 24px;font-size:12px;color:#6b7280;border-top:1px solid #eee">${footer || `${esc(company)} · Sent with JMSURF Garage`}</td></tr></table></td></tr></table></body></html>`;
+/** A company's message (its own words, already HTML) as a layout: the send route draws it in the one JMSURF email layout. */
+function emailLayout(inner, extra = {}) {
+  return { html: inner, ...extra };
 }
 
 async function helpdeskTick() {
@@ -321,9 +322,8 @@ async function campaignTick(base) {
     const name = q.name || "there";
     const body = md(str(c.rec.data?.body).replace(/\{name\}/g, name));
     const pre = str(c.rec.data?.preheader);
-    const html = emailHtml(c.t?.business_name || "", `${pre ? `<div style="display:none;max-height:0;overflow:hidden">${esc(pre)}</div>` : ""}${body}<img src="${o}/api/m/o/${q.token}.gif" width="1" height="1" alt="" style="display:block">`,
-      `${esc(c.t?.business_name || "")} · <a href="${o}/api/m/u/${q.token}" style="color:#6b7280">Unsubscribe</a>`);
-    const r = await deliverEmail(q.tenant_id, { to: q.email, subject: c.rec.title.replace(/\{name\}/g, name), html, text: str(c.rec.data?.body).replace(/\{name\}/g, name) + `\n\nUnsubscribe: ${o}/api/m/u/${q.token}` }).catch((e) => ({ ok: false, error: e.message }));
+    const layout = emailLayout(`${body}<img src="${o}/api/m/o/${q.token}.gif" width="1" height="1" alt="" style="display:block">`, { ...(pre ? { preheader: pre } : {}), unsubscribe: `${o}/api/m/u/${q.token}` });
+    const r = await deliverEmail(q.tenant_id, { to: q.email, subject: c.rec.title.replace(/\{name\}/g, name), layout }).catch((e) => ({ ok: false, error: e.message }));
     await patch(`marketing_sends?id=eq.${q.id}`, r.ok ? { status: "sent", sent_at: new Date().toISOString() } : { status: "failed", error: str(r.error).slice(0, 300) });
   }
   // Finished campaigns.
@@ -450,7 +450,7 @@ async function journeyTick() {
     const msg = fill(step.message, vars);
     const ch = str(step.channel).toLowerCase();
     let r;
-    if (ch.startsWith("email")) r = e.email ? await deliverEmail(e.tenant_id, { to: e.email, subject: msg.split("\n")[0].slice(0, 120) || s.name, text: msg, html: emailHtml(s.name, md(msg)) }).catch((x) => ({ ok: false, error: x.message })) : { ok: false, error: "no email" };
+    if (ch.startsWith("email")) r = e.email ? await deliverEmail(e.tenant_id, { to: e.email, subject: msg.split("\n")[0].slice(0, 120) || s.name, layout: emailLayout(md(msg)) }).catch((x) => ({ ok: false, error: x.message })) : { ok: false, error: "no email" };
     else r = e.phone ? await sendForShop({ tenantId: e.tenant_id, channel: ch.startsWith("whatsapp") ? "whatsapp" : "sms", to: e.phone, text: msg }).catch((x) => ({ ok: false, error: x.message })) : { ok: false, error: "no phone" };
     const next = steps[e.step + 1];
     await patch(`journey_enrollments?id=eq.${e.id}`, { step: e.step + 1, done: !next, next_at: new Date(Date.now() + Number(next?.wait || 0) * 86400_000).toISOString(), log: [...(e.log || []), { step: e.step, at: new Date().toISOString(), ok: !!r?.ok, error: r?.ok ? undefined : str(r?.error).slice(0, 200) }] });
@@ -691,7 +691,7 @@ export const engageRoutes = {
     const text = str(b.body);
     if (!text) throw new HttpError(400, "Write a reply");
     const s = await engageSettings(who.tenantId);
-    const r = await deliverEmail(who.tenantId, { to, subject: `[${t.number}] ${t.title.replace(/^\[TKT-\d+\]\s*/i, "")}`, text: `${text}\n\n${s.name}`, html: emailHtml(s.name, md(text)), replyTo: s.e.helpdesk?.imap_user || undefined });
+    const r = await deliverEmail(who.tenantId, { to, subject: `[${t.number}] ${t.title.replace(/^\[TKT-\d+\]\s*/i, "")}`, text: `${text}\n\n${s.name}`, layout: emailLayout(md(text)), replyTo: s.e.helpdesk?.imap_user || undefined });
     if (!r.ok) throw new HttpError(502, `Not sent: ${r.error}`);
     await addEvent(who.tenantId, t.id, text, { from: "agent", channel: "email", to, user_id: who.user.id });
     if (b.stage && ["in_progress", "waiting", "resolved"].includes(b.stage)) await patch(`app_records?id=eq.${t.id}`, { stage: b.stage, updated_at: new Date().toISOString() });
@@ -719,7 +719,7 @@ export const engageRoutes = {
     const c = await recordFor(who, b.id, "email_marketing", "campaign");
     const s = await engageSettings(who.tenantId);
     const to = str(b.to) || who.user.email;
-    const r = await deliverEmail(who.tenantId, { to, subject: `[Test] ${c.title}`, html: emailHtml(s.name, md(str(c.data?.body).replace(/\{name\}/g, "Customer"))), text: str(c.data?.body) });
+    const r = await deliverEmail(who.tenantId, { to, subject: `[Test] ${c.title}`, layout: emailLayout(md(str(c.data?.body).replace(/\{name\}/g, "Customer"))) });
     if (!r.ok) throw new HttpError(502, `Not sent: ${r.error}`);
     return { ok: true, to };
   },

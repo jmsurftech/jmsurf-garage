@@ -53,6 +53,7 @@ COPY --from=build /app/dist ./dist
 # Public website pages with their text in the HTML (scripts/prerender.mjs).
 COPY --from=build /app/seo-pages ./seo-pages
 COPY --from=build /app/server.js ./server.js
+COPY --from=build /app/emailLayout.js ./emailLayout.js
 COPY --from=build /app/signinLock.js ./signinLock.js
 COPY --from=build /app/humancheck.js ./humancheck.js
 COPY --from=build /app/portalLock.js ./portalLock.js

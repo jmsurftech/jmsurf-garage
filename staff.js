@@ -39,26 +39,17 @@ async function loginUrlFor(_tenantId) {
 
 /** Emails a temporary password; the person chooses their own at first sign-in. */
 async function emailTempPassword({ to, name, password, loginUrl, invited, company }) {
-  const intro = invited
-    ? `You have been added to ${escHtml(company || "your company")} on JMSURF Garage.`
-    : "Your JMSURF Garage password was reset.";
   const result = await deliverEmail({
     to,
     subject: invited ? `You're invited to ${company || "JMSURF Garage"}` : "Your JMSURF Garage temporary password",
-    html: emailShell(
-      invited ? "Welcome aboard" : "Your password was reset",
-      `<p style="margin:0 0 14px;font-size:15px;">Hi ${escHtml(name || "there")}, ${intro}</p>
-<p style="margin:0 0 6px;font-size:15px;">Sign in with:</p>
-<p style="margin:0 0 4px;font-size:15px;">Email: <b>${escHtml(to)}</b></p>
-<p style="margin:0 0 14px;font-size:15px;">Temporary password: <b style="font-family:monospace;font-size:16px;">${escHtml(password)}</b></p>
-<p style="margin:0 0 14px;font-size:15px;"><a href="${escHtml(loginUrl)}" style="display:inline-block;background:#a8121b;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600;">Sign in</a></p>
-<p style="margin:0 0 14px;font-size:15px;">You will be asked to choose your own password straight after signing in.</p>`,
-    ),
-    text: `${invited ? `You have been added to ${company || "your company"} on JMSURF Garage.` : "Your JMSURF Garage password was reset."}
-Email: ${to}
-Temporary password: ${password}
-Sign in: ${loginUrl}
-You will choose your own password after signing in.`,
+    layout: {
+      heading: invited ? `Join ${company || "your company"} on JMSURF Garage` : "Your password was reset",
+      paragraphs: [invited ? `Hi ${escHtml(name || "there")}, you were added to <b>${escHtml(company || "your company")}</b>.` : "Sign in with this password, then choose your own."],
+      highlight: { label: "Temporary password", value: password },
+      rows: [["Email", to]],
+      button: { label: "Sign in", url: loginUrl },
+      notice: { tone: "info", text: "You choose your own password straight after signing in." },
+    },
   }).catch(() => ({ ok: false }));
   return Boolean(result?.ok);
 }
@@ -75,12 +66,10 @@ let sendJson = (res, status, body) => {
   res.end(JSON.stringify(body));
 };
 let deliverEmail = async () => ({ ok: false, error: "Email is not configured" });
-let emailShell = (title, inner) => `<h1>${title}</h1>${inner}`;
 
 export function configureStaff(helpers = {}) {
   if (helpers.sendJson) sendJson = helpers.sendJson;
   if (helpers.deliverEmail) deliverEmail = helpers.deliverEmail;
-  if (helpers.emailShell) emailShell = helpers.emailShell;
 }
 
 export function isStaffRoute(pathname) {
@@ -386,7 +375,7 @@ async function createStaff(req, res, body) {
       const company = (await db(`tenants?id=eq.${tenantId}&select=business_name,name&limit=1`)).data?.[0];
       const cname = company?.business_name || company?.name || "a company";
       const url = await loginUrlFor(tenantId);
-      if (typeof deliverEmail === "function") await deliverEmail({ to: email, subject: `You were added to ${cname} on JMSURF Garage`, text: `Hello ${displayName},\n\nYou now have access to ${cname} on JMSURF Garage. Sign in with your usual email and password, then pick ${cname} from your companies.\n\n${url}`, html: `<p>Hello ${displayName},</p><p>You now have access to <b>${cname}</b> on JMSURF Garage. Sign in with your usual email and password, then pick <b>${cname}</b> from your companies.</p><p><a href="${url}">${url}</a></p>` }).catch(() => null);
+      if (typeof deliverEmail === "function") await deliverEmail({ to: email, subject: `You were added to ${cname} on JMSURF Garage`, layout: { heading: `You now have access to ${cname}`, paragraphs: [`Hello ${escHtml(displayName)}, sign in with your usual email and password, then pick <b>${escHtml(cname)}</b> from your companies.`], button: { label: "Sign in", url } } }).catch(() => null);
       return sendJson(res, 200, { success: true, user_id: existing.id, existing: true, message: `${email} already uses JMSURF Garage: they were added to ${cname} with this role and told by email.` });
     }
     return sendJson(res, 400, { error: message || "Could not create that staff login" });

@@ -164,18 +164,23 @@ async function mailLink(ctx, { to, name, company, link, invited }) {
     : "Use the button below to choose a new password. The link works once.";
   const r = await ctx.deliverEmail({
     to, subject: invited ? `Set your password for ${company} on JMSURF Garage` : "Reset your JMSURF Garage password",
-    html: ctx.emailShell(title, `<p style="margin:0 0 14px;font-size:15px;">Hi ${esc(name || "there")}, ${intro}</p>
-<p style="margin:0 0 14px;"><a href="${esc(link)}" style="display:inline-block;background:#a8121b;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600;">${invited ? "Set my password" : "Choose a new password"}</a></p>
-<p style="margin:0 0 6px;font-size:13px;color:#6b7280;">Then sign in at ${esc(APP)}/login with ${esc(to)}.</p>`),
-    text: `${invited ? `You were added to ${company} on JMSURF Garage.` : "Reset your JMSURF Garage password."}\n${link}\nThen sign in at ${APP}/login with ${to}.`,
+    layout: {
+      heading: title,
+      paragraphs: [`Hi ${esc(name || "there")}, ${intro}`],
+      rows: [["Sign in at", `${APP}/login`], ["Email", to]],
+      button: { label: invited ? "Set my password" : "Choose a new password", url: link },
+    },
   }).catch(() => ({ ok: false }));
   return Boolean(r?.ok);
 }
 async function mailAttached(ctx, { to, name, company }) {
   const r = await ctx.deliverEmail({
     to, subject: `You were added to ${company} on JMSURF Garage`,
-    html: ctx.emailShell(`You were added to ${company}`, `<p style="margin:0 0 14px;font-size:15px;">Hi ${esc(name || "there")}, you now have access to <b>${esc(company)}</b>. Sign in with your usual email and password at <a href="${esc(APP)}/login">${esc(APP)}/login</a> and pick it from your companies.</p>`),
-    text: `You now have access to ${company} on JMSURF Garage. Sign in at ${APP}/login and pick it from your companies.`,
+    layout: {
+      heading: `You now have access to ${company}`,
+      paragraphs: [`Hi ${esc(name || "there")}, sign in with your usual email and password, then pick <b>${esc(company)}</b> from your companies.`],
+      button: { label: "Sign in", url: `${APP}/login` },
+    },
   }).catch(() => ({ ok: false }));
   return Boolean(r?.ok);
 }

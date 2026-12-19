@@ -5,6 +5,8 @@
 // admin portal is set to (platform_settings.smtp): Resend when a provider key
 // is saved, otherwise the configured SMTP server.
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+// @ts-ignore plain JS module shared with the app server (same file as emailLayout.js)
+import { finishEmail } from "./email-layout.js";
 
 const SEND_TIMEOUT_MS = 20000;
 
@@ -110,7 +112,9 @@ export async function getPlatformSmtpConfig(
 export type PlatformEmail = {
   to: string | string[];
   subject: string;
-  html: string;
+  html?: string;
+  /** Blocks for the shared layout (heading, paragraphs, rows, button…); drawn instead of html. */
+  layout?: Record<string, unknown>;
   text?: string;
   replyTo?: string;
   /** Overrides the saved sender name for this message only. */
@@ -121,7 +125,9 @@ export type PlatformEmail = {
  * Sends an email through the admin-configured SMTP server.
  * Throws SmtpNotConfiguredError when no SMTP settings are saved.
  */
-export async function sendPlatformEmail(email: PlatformEmail): Promise<{ sent: true; from: string }> {
+export async function sendPlatformEmail(input: PlatformEmail): Promise<{ sent: true; from: string }> {
+  // Drawn in the one JMSURF email layout (a `layout` message, or older HTML placed inside the same card).
+  const email = finishEmail(input) as PlatformEmail;
   const config = await getPlatformSmtpConfig();
   if (!config) throw new SmtpNotConfiguredError();
 

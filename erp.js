@@ -106,21 +106,21 @@ export async function statementFor(customerId, from, to) {
   };
 }
 
-function statementHtml(shop, customer, st, message) {
+/** The statement as a layout; the send route draws it in the one JMSURF email layout with the company's name. */
+function statementLayout(shop, customer, st, message) {
   const ccy = shop.currency || "KES";
-  const rowsHtml = st.lines.map((l) => `<tr><td style="padding:6px 8px;border-bottom:1px solid #eee">${niceDate(l.date)}</td><td style="padding:6px 8px;border-bottom:1px solid #eee">${esc(l.kind === "invoice" ? "Invoice" : l.kind === "payment" ? "Payment" : "Credit note")} ${esc(l.ref)}<div style="color:#888;font-size:12px">${esc(l.detail)}</div></td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${l.debit ? money(l.debit) : ""}</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${l.credit ? money(l.credit) : ""}</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${money(l.balance)}</td></tr>`).join("");
   const pay = [shop.mpesa_till_number && `M-Pesa Till ${shop.mpesa_till_number}`, shop.mpesa_shortcode && `Paybill ${shop.mpesa_shortcode}${shop.mpesa_account_reference ? `, account ${shop.mpesa_account_reference}` : ""}`, shop.bank_details].filter(Boolean).map(esc).join("<br>");
-  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:680px;margin:0 auto;color:#1f1a17">
-  <div style="background:#A8121B;color:#fff;padding:20px 24px;border-radius:12px 12px 0 0"><div style="font-size:20px;font-weight:bold">${esc(shop.business_name)}</div><div style="opacity:.85">Statement of account</div></div>
-  <div style="border:1px solid #eee;border-top:0;padding:20px 24px;border-radius:0 0 12px 12px">
-  <p>Dear ${esc(customer.name)},</p>
-  ${message ? `<p>${esc(message)}</p>` : ""}
-  <p>Here is your statement for <b>${niceDate(st.from)} – ${niceDate(st.to)}</b>.</p>
-  <table style="width:100%;border-collapse:collapse;font-size:14px;margin:12px 0"><tr><td>Opening balance</td><td style="text-align:right">${ccy} ${money(st.opening)}</td></tr><tr><td>Invoiced</td><td style="text-align:right">${ccy} ${money(st.invoiced)}</td></tr><tr><td>Payments & credits</td><td style="text-align:right">${ccy} ${money(st.received)}</td></tr><tr><td style="font-weight:bold;padding-top:6px">Balance due</td><td style="text-align:right;font-weight:bold;font-size:18px;color:#A8121B;padding-top:6px">${ccy} ${money(st.closing)}</td></tr></table>
-  ${st.lines.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#faf6f2;text-align:left"><th style="padding:6px 8px">Date</th><th style="padding:6px 8px">Transaction</th><th style="padding:6px 8px;text-align:right">Charges</th><th style="padding:6px 8px;text-align:right">Credits</th><th style="padding:6px 8px;text-align:right">Balance</th></tr></thead><tbody>${rowsHtml}</tbody></table>` : "<p>No transactions in this period.</p>"}
-  ${pay ? `<p style="margin-top:16px"><b>How to pay</b><br>${pay}</p>` : ""}
-  <p style="margin-top:16px"><a href="${shop?.portal_origin || PORTAL_ORIGIN}/portal/login" style="background:#A8121B;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:bold">View your account online</a></p>
-  <p style="color:#888;font-size:12px;margin-top:20px">${esc(shop.business_name)}${shop.business_phone ? ` · ${esc(shop.business_phone)}` : ""}${shop.business_email ? ` · ${esc(shop.business_email)}` : ""}</p></div></div>`;
+  const kind = (l) => (l.kind === "invoice" ? "Invoice" : l.kind === "payment" ? "Payment" : "Credit note");
+  return {
+    heading: "Statement of account",
+    greeting: `Dear ${str(customer.name) || "customer"},`,
+    paragraphs: [message ? esc(message) : "", `Your statement for <b>${niceDate(st.from)} – ${niceDate(st.to)}</b>.${st.lines.length ? "" : " No transactions in this period."}`],
+    highlight: { label: "Balance due", value: `${ccy} ${money(st.closing)}` },
+    rows: [["Opening balance", `${ccy} ${money(st.opening)}`], ["Invoiced", `${ccy} ${money(st.invoiced)}`], ["Payments & credits", `${ccy} ${money(st.received)}`]],
+    ...(st.lines.length ? { table: { head: ["Date", "Transaction", "Charges", "Credits", "Balance"], right: [2, 3, 4], rows: st.lines.map((l) => [niceDate(l.date), `${kind(l)} ${str(l.ref)}`.trim(), l.debit ? money(l.debit) : "", l.credit ? money(l.credit) : "", money(l.balance)]) } } : {}),
+    button: { label: "View your account online", url: `${shop?.portal_origin || PORTAL_ORIGIN}/portal/login` },
+    ...(pay ? { notice: { tone: "info", text: `<b>How to pay</b><br>${pay}` } } : {}),
+  };
 }
 
 async function logEmail(tenantId, to, subject, ok, detail, userId) {
@@ -138,7 +138,7 @@ async function sendStatement(tenantId, customerId, from, to, { message = "", sms
     else if (!deliverEmail) out.email = { ok: false, error: "Email is not set up" };
     else {
       const subject = `${shop.business_name}: statement ${niceDate(from)} – ${niceDate(to)}`;
-      const r = await deliverEmail(tenantId, { purpose: "statements", to: customer.email, subject, html: statementHtml(shop, customer, st, message), text: `Your balance due is ${shop.currency || "KES"} ${money(st.closing)}. View it at ${shop?.portal_origin || PORTAL_ORIGIN}/portal/login` });
+      const r = await deliverEmail(tenantId, { purpose: "statements", to: customer.email, subject, layout: statementLayout(shop, customer, st, message), text: `Your balance due is ${shop.currency || "KES"} ${money(st.closing)}. View it at ${shop?.portal_origin || PORTAL_ORIGIN}/portal/login` });
       out.email = r?.ok ? { ok: true } : { ok: false, error: r?.error || "Not sent" };
       await logEmail(tenantId, customer.email, subject, !!r?.ok, r?.error || r?.response, userId);
     }
@@ -410,7 +410,7 @@ async function portalPassword(who, b) {
   let sent = null;
   if (b.send === "sms" && c.phone) sent = await sendForShop({ tenantId: who.tenantId, channel: "sms", to: c.phone, text, userId: who.user.id }).catch((e) => ({ ok: false, error: e.message }));
   if (b.send === "email" && c.email && deliverEmail) {
-    const r = await deliverEmail(who.tenantId, { to: c.email, subject: `${shop.business_name}: your account password`, text, html: `<p>${esc(text)}</p>` });
+    const r = await deliverEmail(who.tenantId, { to: c.email, subject: `${shop.business_name}: your account password`, layout: { heading: "Your account password", highlight: { label: "Password", value: pw }, button: { label: "Sign in", url: `${shop?.portal_origin || PORTAL_ORIGIN}/portal/login` }, notice: { tone: "info", text: "Sign in with your phone number, then change it." } } });
     sent = r?.ok ? { ok: true } : { ok: false, error: r?.error || "Not sent" };
   }
   return { ok: true, password: pw, phone: acc.phone || phone, sent };
@@ -425,7 +425,7 @@ async function requestInfo(who, b) {
   const text = `${shop.business_name}: Hi ${str(c.name).split(" ")[0]}, ${ask} Sign in at ${shop?.portal_origin || PORTAL_ORIGIN}/portal/login`;
   const out = {};
   if (c.phone) out.sms = await sendForShop({ tenantId: who.tenantId, channel: "sms", to: c.phone, text, userId: who.user.id }).catch((e) => ({ ok: false, error: e.message }));
-  if (c.email && deliverEmail) out.email = await deliverEmail(who.tenantId, { to: c.email, subject: `${shop.business_name}: a few more details please`, text, html: `<p>${esc(text)}</p>` }).catch((e) => ({ ok: false, error: e.message }));
+  if (c.email && deliverEmail) out.email = await deliverEmail(who.tenantId, { to: c.email, subject: `${shop.business_name}: a few more details please`, layout: { heading: "A few more details please", paragraphs: [esc(ask)], button: { label: "Open your account", url: `${shop?.portal_origin || PORTAL_ORIGIN}/portal/login` } } }).catch((e) => ({ ok: false, error: e.message }));
   return { ok: true, ...out };
 }
 
@@ -473,9 +473,16 @@ async function remindPayment(who, b) {
       if (r.ok) { out.sms++; sent = true; } else out.failed.push(`SMS ${first}: ${r.error}`);
     }
     if (b.email !== false && email && deliverEmail) {
-      const rowsHtml = list.map((i) => `<tr><td style="padding:6px 8px;border-bottom:1px solid #eee">${esc(i.invoice_number)}</td><td style="padding:6px 8px;border-bottom:1px solid #eee">${i.due_date ? esc(niceDate(i.due_date)) : "—"}</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">KES ${money(Number(i.total) - Number(i.amount_paid || 0))}${links.get(i.id) ? ` <a href="${esc(links.get(i.id))}" style="color:#A8121B;font-weight:bold;margin-left:6px">Pay now</a>` : ""}</td></tr>`).join("");
-      const html = `<div style="font-family:Arial,sans-serif;color:#222;max-width:560px"><h2 style="color:#A8121B">${esc(name)}</h2><p>${esc(lead)}</p><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="background:#faf6f2"><th style="text-align:left;padding:6px 8px">Invoice</th><th style="text-align:left;padding:6px 8px">Due</th><th style="text-align:right;padding:6px 8px">Balance</th></tr></thead><tbody>${rowsHtml}</tbody></table><p style="font-size:16px"><b>Total due: KES ${money(due)}</b></p><p><a href="${list.length === 1 && links.get(list[0].id) ? esc(links.get(list[0].id)) : `${shop?.portal_origin || PORTAL_ORIGIN}/account`}" style="background:#A8121B;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Pay now</a></p>${payLine ? `<p style="font-size:13px;color:#555">You can also pay${esc(payLine)}.</p>` : ""}<p style="font-size:13px;color:#555">Thank you for shopping with us.</p></div>`;
-      const r = await deliverEmail(who.tenantId, { purpose: "reminders", to: email, subject: `${name}: payment reminder (KES ${money(due)})`, text, html }).catch((e) => ({ ok: false, error: e.message }));
+      const one1 = list.length === 1 && links.get(list[0].id);
+      const layout = {
+        heading: "Payment reminder",
+        paragraphs: [esc(lead), ...(payLine ? [`You can also pay${esc(payLine)}.`] : [])],
+        highlight: { label: "Total due", value: `KES ${money(due)}` },
+        table: { head: ["Invoice", "Due", "Balance"], right: [2], rows: list.map((i) => [str(i.invoice_number), i.due_date ? niceDate(i.due_date) : "—", `KES ${money(Number(i.total) - Number(i.amount_paid || 0))}`]) },
+        button: { label: "Pay now", url: one1 ? links.get(list[0].id) : `${shop?.portal_origin || PORTAL_ORIGIN}/account` },
+        ...(list.length > 1 && links.size ? { bullets: { title: "Pay one invoice", items: list.filter((i) => links.get(i.id)).map((i) => `<a href="${esc(links.get(i.id))}" style="color:#e11d2e;font-weight:600;text-decoration:none">${esc(i.invoice_number)}</a>`) } } : {}),
+      };
+      const r = await deliverEmail(who.tenantId, { purpose: "reminders", to: email, subject: `${name}: payment reminder (KES ${money(due)})`, text, layout }).catch((e) => ({ ok: false, error: e.message }));
       if (r && r.ok === false) out.failed.push(`Email ${first}: ${r.error}`); else { out.email++; sent = true; }
     }
     if (!sent && !phone && !email) out.skipped++;
@@ -487,19 +494,35 @@ async function remindPayment(who, b) {
 // Payslips: email (full payslip) and SMS (summary) after approval
 // =========================================================================
 
-function payslipHtml(shop, run, s, e) {
+/** The payslip as a layout; the send route draws it in the one JMSURF email layout with the company's name. */
+function payslipLayout(shop, run, s, e) {
   const d = s.data || {};
   const scheme = Number(d.nssf_scheme || 0);
-  const line = (l, v, bold = false) => `<tr${bold ? ' style="font-weight:bold;border-top:1px solid #ccc"' : ""}><td style="padding:4px 2px">${esc(l)}</td><td style="padding:4px 2px;text-align:right">${money(v)}</td></tr>`;
-  const box = "border:1px solid #eee;border-radius:8px;padding:10px;margin-top:12px";
-  return `<div style="font-family:Arial,sans-serif;color:#222;max-width:640px;margin:auto">
-  <table style="width:100%"><tr><td><h2 style="margin:0;color:#A8121B">${esc(shop?.business_name)}</h2><div style="font-size:12px">${esc(shop?.business_address || "")} ${esc(shop?.business_phone || "")}</div></td><td style="text-align:right"><b>PAYSLIP</b><br>${esc(run.period)}</td></tr></table>
-  <div style="${box};font-size:13px"><b>${esc(s.employee_name)}</b> · ${esc(e?.employee_no || "")}<br>ID ${esc(e?.national_id || "—")} · KRA PIN ${esc(e?.kra_pin || "—")} · NSSF ${esc(e?.nssf_no || "—")} · SHA ${esc(e?.shif_no || "—")}</div>
-  <div style="${box}"><b>Earnings</b><table style="width:100%;border-collapse:collapse;font-size:13px">${line("Basic salary", s.basic)}${(d.allowances || []).map((a) => line(a.name, a.amount)).join("")}${d.overtime ? line(`Overtime (${d.overtime_hours} h)`, d.overtime) : ""}${d.unpaid_leave ? line("Unpaid days", -d.unpaid_leave) : ""}${line("Gross pay", s.gross, true)}</table></div>
-  <div style="${box}"><b>Deductions</b><table style="width:100%;border-collapse:collapse;font-size:13px">${d.nssf_tier1 == null ? line("NSSF", s.nssf) : line("NSSF Tier I", d.nssf_tier1) + (Number(d.nssf_tier2 || 0) - scheme > 0.004 ? line("NSSF Tier II", Number(d.nssf_tier2) - scheme) : "") + (scheme > 0 ? line(`${str(d.nssf_scheme_name) || "Private pension scheme"} (Tier II)`, scheme) : "")}${line("SHIF", s.shif)}${line("Housing Levy", s.housing_levy)}${line("PAYE", s.paye)}${d.pension ? line("Pension", d.pension) : ""}${d.prmf ? line("Post-retirement medical fund", d.prmf) : ""}${d.helb ? line("HELB", d.helb) : ""}${Number(s.loan_deductions) ? line("Loans & advances", s.loan_deductions) : ""}${(d.other_deductions || []).map((x) => line(x.name, x.amount)).join("")}${line("Total deductions", d.total_deductions || 0, true)}</table></div>
-  <div style="${box};font-size:12px"><b>Tax</b><table style="width:100%;border-collapse:collapse">${line("Taxable pay", s.taxable_pay)}${line("Tax charged", d.tax_before_relief || 0)}${line("Personal relief", d.personal_relief || 0)}${d.insurance_relief ? line("Insurance relief", d.insurance_relief) : ""}${line("PAYE", s.paye, true)}</table></div>
-  ${d.net_rounding ? `<p style="font-size:11px;color:#777;margin:6px 0 0">Net pay rounded by ${money(d.net_rounding)}</p>` : ""}<div style="background:#A8121B;color:#fff;padding:12px;border-radius:8px;font-size:18px;margin-top:14px"><table style="width:100%;color:#fff"><tr><td>NET PAY</td><td style="text-align:right"><b>KES ${money(s.net_pay)}</b></td></tr></table></div>
-  <p style="font-size:11px;color:#777">Paid by ${esc(e?.payment_method === "bank" ? `${e?.bank_name || "bank"} ${e?.bank_account || ""}` : e?.payment_method === "mpesa" ? `M-Pesa ${e?.mpesa_phone || ""}` : e?.payment_method || "")}. This payslip is confidential.</p></div>`;
+  const r = (l, v) => [l, money(v)];
+  const rows = [
+    ["Employee", `${str(s.employee_name)}${e?.employee_no ? ` (${e.employee_no})` : ""}`],
+    ["Period", str(run.period)],
+    r("Basic salary", s.basic),
+    ...(d.allowances || []).map((a) => r(a.name, a.amount)),
+    ...(d.overtime ? [r(`Overtime (${d.overtime_hours} h)`, d.overtime)] : []),
+    ...(d.unpaid_leave ? [r("Unpaid days", -d.unpaid_leave)] : []),
+    r("Gross pay", s.gross),
+    ...(d.nssf_tier1 == null ? [r("NSSF", s.nssf)] : [r("NSSF Tier I", d.nssf_tier1), ...(Number(d.nssf_tier2 || 0) - scheme > 0.004 ? [r("NSSF Tier II", Number(d.nssf_tier2) - scheme)] : []), ...(scheme > 0 ? [r(`${str(d.nssf_scheme_name) || "Private pension scheme"} (Tier II)`, scheme)] : [])]),
+    r("SHIF", s.shif), r("Housing Levy", s.housing_levy),
+    r("Taxable pay", s.taxable_pay), r("Personal relief", d.personal_relief || 0), ...(d.insurance_relief ? [r("Insurance relief", d.insurance_relief)] : []), r("PAYE", s.paye),
+    ...(d.pension ? [r("Pension", d.pension)] : []), ...(d.prmf ? [r("Post-retirement medical fund", d.prmf)] : []), ...(d.helb ? [r("HELB", d.helb)] : []),
+    ...(Number(s.loan_deductions) ? [r("Loans & advances", s.loan_deductions)] : []),
+    ...(d.other_deductions || []).map((x) => r(x.name, x.amount)),
+    r("Total deductions", d.total_deductions || 0),
+    ...(d.net_rounding ? [r("Net pay rounding", d.net_rounding)] : []),
+  ];
+  const paid = e?.payment_method === "bank" ? `${e?.bank_name || "bank"} ${e?.bank_account || ""}` : e?.payment_method === "mpesa" ? `M-Pesa ${e?.mpesa_phone || ""}` : e?.payment_method || "";
+  return {
+    heading: `Your payslip for ${run.period}`,
+    highlight: { label: "Net pay", value: `KES ${money(s.net_pay)}` },
+    rows,
+    notice: { tone: "info", text: `${paid ? `Paid by ${esc(paid)}. ` : ""}This payslip is confidential.` },
+  };
 }
 
 /** Records one delivery of a stored payroll document (best effort: the table may not exist yet). */
@@ -531,7 +554,7 @@ async function sendPayslips(who, b) {
     const patch = {};
     let any = false;
     if (b.email !== false && e.email && deliverEmail) {
-      const r = await deliverEmail(who.tenantId, { purpose: "payroll", to: e.email, subject: `Your payslip for ${run.period} · ${str(shop?.business_name)}`, html: payslipHtml(shop, run, sl, e), text: `Your payslip for ${run.period}: net pay KES ${money(sl.net_pay)}.` }).catch((x) => ({ ok: false, error: x.message }));
+      const r = await deliverEmail(who.tenantId, { purpose: "payroll", to: e.email, subject: `Your payslip for ${run.period} · ${str(shop?.business_name)}`, layout: payslipLayout(shop, run, sl, e), text: `Your payslip for ${run.period}: net pay KES ${money(sl.net_pay)}.` }).catch((x) => ({ ok: false, error: x.message }));
       if (r && r.ok === false) { out.failed.push(`${sl.employee_name} email: ${r.error}`); log.email_error = r.error; } else { out.email++; patch.sent_email_at = new Date().toISOString(); any = true; }
       await logDelivery(who.tenantId, docId, "email", e.email, !(r && r.ok === false), r?.error, who.user.id);
     }
@@ -569,8 +592,8 @@ async function sendPayrollDocs(who, b) {
       const html = (await (await storage(`object/payroll-docs/${d.path}`)).text()).replace(/<script[\s\S]*?<\/script>/gi, "");
       const what = d.kind === "p9" ? `P9 tax deduction card for ${d.period}` : `payslip for ${d.period}`;
       const r = await deliverEmail(who.tenantId, {
-        purpose: "payroll", to: e.email, subject: `Your ${what} · ${str(shop?.business_name)}`, html,
-        text: `Hi ${str(e.first_name) || "there"}, your ${what} is attached.`,
+        purpose: "payroll", to: e.email, subject: `Your ${what} · ${str(shop?.business_name)}`,
+        layout: { heading: `Your ${what}`, paragraphs: [`Hi ${esc(str(e.first_name) || "there")}, it is attached.`], notice: { tone: "info", text: "This document is confidential." } },
         attachments: [{ filename: str(d.file_name) || `${d.kind}-${d.period}.html`, content: Buffer.from(html, "utf8").toString("base64"), contentType: "text/html" }],
       }).catch((x) => ({ ok: false, error: x.message }));
       const ok = !(r && r.ok === false);
@@ -598,7 +621,7 @@ const ROUTES = {
     const [req] = await db("etims_token_requests", { method: "POST", body: { tenant_id: who.tenantId, kra_pin: pin, branch_id: branch, device_serial: serial, contact_phone: shop?.business_phone || null, contact_email: shop?.business_email || who.user.email || null, requested_by: who.user.id } });
     const to = (process.env.JMSURF_TAX_EMAIL || process.env.PLATFORM_ALERT_EMAIL || "info@jmsurf.co.ke").split(",").map((x) => x.trim()).filter(Boolean);
     const text = `${shop?.business_name || "A company"} asks for a KRA eTIMS integration token.\n\nKRA PIN: ${pin}\nBranch: ${branch}\nDevice serial: ${serial}\nPhone: ${shop?.business_phone || "-"}\nEmail: ${shop?.business_email || who.user.email || "-"}\n\nIssue it in the JMSURF admin: KRA tokens.`;
-    if (deliverEmail) await deliverEmail(who.tenantId, { to, subject: `eTIMS integration token request: ${shop?.business_name || pin}`, text, html: `<pre style="font:14px/1.5 Arial">${esc(text)}</pre>` }).catch(() => null);
+    if (deliverEmail) await deliverEmail(who.tenantId, { to, subject: `eTIMS integration token request: ${shop?.business_name || pin}`, layout: { heading: "eTIMS token request", rows: [["Company", str(shop?.business_name) || "-"], ["KRA PIN", pin], ["Branch", branch], ["Device serial", serial], ["Phone", str(shop?.business_phone) || "-"], ["Email", str(shop?.business_email || who.user.email) || "-"]], paragraphs: ["Issue it in the JMSURF admin: KRA tokens."], support: false } }).catch(() => null);
     return { ok: true, id: req?.id };
   },
   "/api/erp/remind-payment": remindPayment,

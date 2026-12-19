@@ -535,8 +535,7 @@ async function sendAlerts() {
     if (!t) continue;
     const to = str(t.contact_email) || str(t.business_email);
     if (to && sendEmail) {
-      const text = `${n.title}\n\n${n.body}\n\nOpen Water → Tanks in JMSURF Garage to record the refill.`;
-      await sendEmail({ to, subject: `${t.business_name}: ${n.title}`, text, html: `<p><b>${esc(n.title)}</b></p><p>${esc(n.body)}</p><p>Open <b>Water → Tanks</b> in JMSURF Garage to record the refill.</p>` })
+      await sendEmail({ to, subject: `${t.business_name}: ${n.title}`, layout: { heading: n.title, paragraphs: [esc(n.body), "Open <b>Water → Tanks</b> in JMSURF Garage to record the refill."] } })
         .catch((e) => console.warn("[water] alert email failed", n.tenant_id, e?.message));
     }
     const phone = str(t.contact_phone) || str(t.business_phone);
