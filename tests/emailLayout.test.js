@@ -14,7 +14,7 @@ test("system email: logo, red word, support line, footer", () => {
   assert.ok(html.includes("Questions? Call"));
   assert.ok(!/background-image:[^"]*"[^>]*>[^<&]*[A-Za-z]/.test(html.replace(/&nbsp;/g, "")), "no text on a gradient");
   assert.ok(text.includes("Choose a new password: https://jmsurfgarage.co.ke/r"));
-  assert.ok(text.trim().endsWith(`${SYSTEM_BRAND.url}\nJMSURF TECHNOLOGIES LTD \u00b7 Devan Plaza, 5th Floor, Crossway Road, Westlands, Nairobi, Kenya`));
+  assert.ok(text.trim().endsWith(`${SYSTEM_BRAND.url}\nJMSURF TECHNOLOGIES LTD \u00b7 Devan Plaza, 5th Floor, Crossway Road, Westlands, Nairobi 00100, Kenya`));
 });
 
 test("company email: its own name, no JMSURF support line, PNG/JPG logo only", () => {
@@ -44,9 +44,9 @@ test("edge functions share the same layout file", () => {
 
 test("footer names the sender: JMSURF TECHNOLOGIES LTD and its address under the URL line", () => {
   const { html, text } = renderEmail({ heading: "Payment received" });
-  const line = "JMSURF TECHNOLOGIES LTD · Devan Plaza, 5th Floor, Crossway Road, Westlands, Nairobi, Kenya";
-  assert.ok(html.includes(`color:#9ca3af;font-size:11px;line-height:16px;text-align:center">${line}</p>`));
-  assert.ok(html.indexOf(line) > html.indexOf(SYSTEM_BRAND.url.replace(/^https?:\/\//, "") + "</a>"), "under the URL line");
+  const line = "JMSURF TECHNOLOGIES LTD · Devan Plaza, 5th Floor, Crossway Road, Westlands, Nairobi 00100, Kenya";
+  assert.ok(html.includes(`color:#9ca3af;font-size:11px;line-height:16px;text-align:center">${line.replace(/\u00b7/g, "&middot;")}</p>`));
+  assert.ok(html.indexOf(line.replace(/\u00b7/g, "&middot;")) > html.indexOf(SYSTEM_BRAND.url.replace(/^https?:\/\//, "") + "</a>"), "under the URL line");
   assert.ok(text.endsWith(`${SYSTEM_BRAND.url}\n${line}`));
   assert.ok(!html.includes("Unsubscribe"), "transactional mail has no unsubscribe line");
   assert.ok(html.includes('<meta name="color-scheme" content="light dark">'));

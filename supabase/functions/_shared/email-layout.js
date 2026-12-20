@@ -28,7 +28,7 @@ const OFFICE_TEL = "+254712504593";
 // JMSURF TECHNOLOGIES LTD and its address; a company's mail to its own customers says "Sent via ...
 // by JMSURF TECHNOLOGIES LTD" (the company's name is in the name line; never JMSURF's address as
 // theirs). Promotional mail passes layout.unsubscribe and gets the consent + Unsubscribe line.
-export const LEGAL_LINE = "JMSURF TECHNOLOGIES LTD \u00b7 Devan Plaza, 5th Floor, Crossway Road, Westlands, Nairobi, Kenya";
+export const LEGAL_LINE = "JMSURF TECHNOLOGIES LTD \u00b7 Devan Plaza, 5th Floor, Crossway Road, Westlands, Nairobi 00100, Kenya";
 export const SENT_VIA_LINE = `Sent via ${SYSTEM_BRAND.name} by JMSURF TECHNOLOGIES LTD`;
 const SMALL = "color:#9ca3af;font-size:11px;line-height:16px;text-align:center";
 const P = "margin:0 0 16px;color:#374151;font-size:15px;line-height:24px";
@@ -139,7 +139,7 @@ export function renderEmail(layout, brand = SYSTEM_BRAND) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td align="center" style="padding:18px 0 0;text-align:center">
     <p style="margin:0;color:#6b7280;font-size:13px;font-weight:700;text-align:center">${esc(b.name)}</p>
     ${host ? `<p style="margin:2px 0 0;font-size:12px;text-align:center"><a href="${esc(b.url)}" style="color:#9ca3af;text-decoration:none">${esc(host)}</a></p>` : ""}
-    <p style="margin:6px 0 0;${SMALL}">${esc(legal)}</p>
+    <p style="margin:6px 0 0;${SMALL}">${esc(legal).replace(/\u00b7/g, "&middot;")}</p>
     ${layout.unsubscribe ? `<p style="margin:4px 0 0;${SMALL}">You are receiving this because you agreed to hear from us. <a href="${esc(layout.unsubscribe)}" style="color:#9ca3af;text-decoration:underline">Unsubscribe</a></p>` : ""}
   </td></tr></table>
 </td></tr></table></body></html>`;
