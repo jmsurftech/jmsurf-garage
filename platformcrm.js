@@ -148,11 +148,10 @@ export async function handlePlatformCrm(req, res, pathname, body, { sendJson, re
           const layout = mailLayout(fill(c.subject || c.name, p), fill(c.body, p));
           let headers;
           if (promo) {
-            // Unsubscribe link in the footer plus one-click List-Unsubscribe (RFC 8058); both record the opt-out.
+            // Footer consent line + Unsubscribe link (emailLayout.js) plus one-click List-Unsubscribe (RFC 8058); both record the opt-out.
             const token = await unsubscribeToken(p.email);
             if (!token) { failed++; continue; }
             layout.unsubscribe = `${SITE}/unsubscribe?token=${encodeURIComponent(token)}`;
-            layout.notice = { tone: "info", text: "You get this because you agreed to news and offers from us. Unsubscribe with the link at the bottom at any time." };
             headers = { "List-Unsubscribe": `<${SITE}/api/email/unsubscribe?token=${encodeURIComponent(token)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
           }
           r = await deliverEmail({ to: str(p.email), subject: fill(c.subject || c.name, p), layout, ...(headers ? { headers } : {}) }).catch((e) => ({ ok: false, error: e.message }));

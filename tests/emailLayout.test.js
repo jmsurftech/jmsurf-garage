@@ -14,7 +14,7 @@ test("system email: logo, red word, support line, footer", () => {
   assert.ok(html.includes("Questions? Call"));
   assert.ok(!/background-image:[^"]*"[^>]*>[^<&]*[A-Za-z]/.test(html.replace(/&nbsp;/g, "")), "no text on a gradient");
   assert.ok(text.includes("Choose a new password: https://jmsurfgarage.co.ke/r"));
-  assert.ok(text.trim().endsWith(SYSTEM_BRAND.url));
+  assert.ok(text.trim().endsWith(`${SYSTEM_BRAND.url}\nJMSURF TECHNOLOGIES LTD \u00b7 Devan Plaza, 5th Floor, Crossway Road, Westlands, Nairobi, Kenya`));
 });
 
 test("company email: its own name, no JMSURF support line, PNG/JPG logo only", () => {
@@ -40,4 +40,30 @@ test("edge functions share the same layout file", () => {
   const app = readFileSync(new URL("../emailLayout.js", import.meta.url), "utf8");
   const edge = readFileSync(new URL("../supabase/functions/_shared/email-layout.js", import.meta.url), "utf8");
   assert.equal(edge, app);
+});
+
+test("footer names the sender: JMSURF TECHNOLOGIES LTD and its address under the URL line", () => {
+  const { html, text } = renderEmail({ heading: "Payment received" });
+  const line = "JMSURF TECHNOLOGIES LTD · Devan Plaza, 5th Floor, Crossway Road, Westlands, Nairobi, Kenya";
+  assert.ok(html.includes(`color:#9ca3af;font-size:11px;line-height:16px;text-align:center">${line}</p>`));
+  assert.ok(html.indexOf(line) > html.indexOf(SYSTEM_BRAND.url.replace(/^https?:\/\//, "") + "</a>"), "under the URL line");
+  assert.ok(text.endsWith(`${SYSTEM_BRAND.url}\n${line}`));
+  assert.ok(!html.includes("Unsubscribe"), "transactional mail has no unsubscribe line");
+  assert.ok(html.includes('<meta name="color-scheme" content="light dark">'));
+  assert.equal((html.match(/background-image/g) || []).length, 1);
+});
+
+test("company mail to its customers says Sent via, never JMSURF's address", () => {
+  const brand = companyBrand({ name: "Company name", url: "https://company.jmsurfgarage.co.ke" });
+  const { html, text } = renderEmail({ heading: "Invoice" }, brand);
+  const via = `Sent via ${SYSTEM_BRAND.name} by JMSURF TECHNOLOGIES LTD`;
+  assert.ok(html.includes(via) && text.includes(via));
+  assert.ok(!html.includes("Devan Plaza"));
+});
+
+test("promotional mail adds the consent line with Unsubscribe", () => {
+  const url = `${SYSTEM_BRAND.url}/unsubscribe?token=t1`;
+  const { html, text } = renderEmail({ heading: "News", unsubscribe: url });
+  assert.ok(html.includes(`You are receiving this because you agreed to hear from us. <a href="${url}"`));
+  assert.ok(text.includes(`Unsubscribe: ${url}`));
 });

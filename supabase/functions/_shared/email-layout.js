@@ -23,6 +23,14 @@ const TONES = {
 const SUPPORT_EMAIL = "support@jmsurf.co.ke";
 const OFFICE_PHONE = "+254 712 504 593";
 const OFFICE_TEL = "+254712504593";
+// Sender identity in every footer (Kenya Data Protection Act 2019 + Data Protection (General)
+// Regulations 2021 direct-marketing rules; Consumer Protection Act trader identity). System mail names
+// JMSURF TECHNOLOGIES LTD and its address; a company's mail to its own customers says "Sent via ...
+// by JMSURF TECHNOLOGIES LTD" (the company's name is in the name line; never JMSURF's address as
+// theirs). Promotional mail passes layout.unsubscribe and gets the consent + Unsubscribe line.
+export const LEGAL_LINE = "JMSURF TECHNOLOGIES LTD \u00b7 Devan Plaza, 5th Floor, Crossway Road, Westlands, Nairobi, Kenya";
+export const SENT_VIA_LINE = `Sent via ${SYSTEM_BRAND.name} by JMSURF TECHNOLOGIES LTD`;
+const SMALL = "color:#9ca3af;font-size:11px;line-height:16px;text-align:center";
 const P = "margin:0 0 16px;color:#374151;font-size:15px;line-height:24px";
 /** Marks HTML drawn by this layout, so the send routes never wrap it twice. */
 export const EMAIL_MARK = "data-jm-mail";
@@ -106,6 +114,7 @@ export function renderEmail(layout, brand = SYSTEM_BRAND) {
     ? `${esc(b.name.slice(0, -b.word.length))}<span style="color:${BRAND}">${esc(b.word)}</span>`
     : esc(b.name);
   const host = b.url ? b.url.replace(/^https?:\/\//, "") : "";
+  const legal = layout.legal || (b.word ? b.legal || LEGAL_LINE : SENT_VIA_LINE);
   const logo = b.logo
     ? `<td style="width:30px">${b.url ? `<a href="${esc(b.url)}">` : ""}<img src="${esc(b.logo)}" width="30" height="30" alt="${esc(b.name)}" style="display:block;width:30px;height:30px;border:0;border-radius:8px">${b.url ? "</a>" : ""}</td>`
     : "";
@@ -130,7 +139,8 @@ export function renderEmail(layout, brand = SYSTEM_BRAND) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px"><tr><td align="center" style="padding:18px 0 0;text-align:center">
     <p style="margin:0;color:#6b7280;font-size:13px;font-weight:700;text-align:center">${esc(b.name)}</p>
     ${host ? `<p style="margin:2px 0 0;font-size:12px;text-align:center"><a href="${esc(b.url)}" style="color:#9ca3af;text-decoration:none">${esc(host)}</a></p>` : ""}
-    ${layout.unsubscribe ? `<p style="margin:6px 0 0;font-size:12px;text-align:center"><a href="${esc(layout.unsubscribe)}" style="color:#9ca3af">Unsubscribe</a></p>` : ""}
+    <p style="margin:6px 0 0;${SMALL}">${esc(legal)}</p>
+    ${layout.unsubscribe ? `<p style="margin:4px 0 0;${SMALL}">You are receiving this because you agreed to hear from us. <a href="${esc(layout.unsubscribe)}" style="color:#9ca3af;text-decoration:underline">Unsubscribe</a></p>` : ""}
   </td></tr></table>
 </td></tr></table></body></html>`;
   const text = [
@@ -150,7 +160,8 @@ export function renderEmail(layout, brand = SYSTEM_BRAND) {
     "",
     b.name,
     ...(b.url ? [b.url] : []),
-    ...(layout.unsubscribe ? ["", `Unsubscribe: ${layout.unsubscribe}`] : []),
+    legal,
+    ...(layout.unsubscribe ? ["", "You are receiving this because you agreed to hear from us.", `Unsubscribe: ${layout.unsubscribe}`] : []),
   ].join("\n");
   return { html, text };
 }
