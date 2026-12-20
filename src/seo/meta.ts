@@ -104,7 +104,7 @@ const SUITE_META: Record<string, [string, string]> = {
   crm: ["CRM for Garages: Leads and Follow-ups for Fleet Customers",
     "Follow up every enquiry from calls, WhatsApp and your website, with reminders and deals that turn into estimates and invoices without retyping. JMSURF Garage."],
   marketing: ["Garage Marketing: Service Reminders, SMS and Campaigns",
-    "Bring customers back with service reminders by mileage or date, SMS, WhatsApp and email campaigns, and feedback after every job. Part of JMSURF Garage, Kenya."],
+    "Bring customers back with service reminders by mileage or date, SMS, WhatsApp and email campaigns to opted-in customers, and feedback after every job. Part of JMSURF Garage, Kenya."],
   service: ["Helpdesk & Online Service Bookings for Garages, Kenya",
     "Complaint and warranty tickets with someone responsible, a chat bubble on your website and online appointment booking with SMS confirmations. JMSURF Garage."],
   callcentre: ["JMSURF Call Centre for Garages: Calls Linked to Customers",

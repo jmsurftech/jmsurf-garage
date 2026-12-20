@@ -43,7 +43,7 @@ export const HOME = {
     { t: "Pay in shillings", d: "Plans in KES, paid by M-Pesa. Pay yearly and get 2 months free." },
   ],
   security: [
-    { t: "Each garage kept apart", d: "Database-level separation: one garage can never see another one's records." },
+    { t: "Each garage kept apart", d: "Database-level separation keeps each garage's records apart." },
     { t: "Two-step sign-in", d: "An authenticator code for owners and staff who want it." },
     { t: "Roles and rights", d: "Mechanics see their jobs; only the owner sees the money if you want it that way." },
     { t: "Every change recorded", d: "An activity log shows who changed what, and when." },

@@ -295,7 +295,7 @@ const FOR: ContentPage[] = [
       ] },
       { h: "Commission and wash cards", p: [
         "Attendants' commission is worked out from the washes they did, so the weekly payout is a report rather than an argument. Regular customers can buy prepaid wash cards, and each wash is taken off the card when they come in.",
-        "Because the wash uses the same customer list as the rest of JMSURF Garage, you can send SMS offers to customers who have not been in for a while, and if you also run a workshop, the same car's wash and repair history sit together.",
+        "Because the wash uses the same customer list as the rest of JMSURF Garage, you can send SMS offers to customers who opted in and have not been in for a while, and if you also run a workshop, the same car's wash and repair history sit together.",
       ] },
       { h: "Payments that land on your own number", p: [
         "M-Pesa payments go to your own Till or Paybill. Each payment is recorded against the wash it was for, so the day's washes and the money received can be checked against each other.",
@@ -864,7 +864,7 @@ const REMIND: ContentPage = {
     ] },
     { h: "Getting more from reminders", p: [
       "Keep mileage up to date at every visit, because mileage-based reminders depend on it. Ask for the customer's consent at check-in and record it. Use the job tracking page and the rating it asks for to learn which customers were happy; follow up the unhappy ones yourself.",
-      "For bigger campaigns, such as a discount on brake checks before the rains, the Marketing module sends SMS, WhatsApp and email campaigns to groups of customers chosen from your customer and vehicle list.",
+      "For bigger campaigns, such as a discount on brake checks before the rains, the Marketing module sends SMS, WhatsApp and email campaigns to groups of customers who opted in, chosen from your customer and vehicle list, with STOP opt-out built in.",
       "Start small: switch on the service reminder and the booking reminder first, watch for a month how many customers come back after a reminder, then add the expiry and win-back messages.",
     ] },
   ],

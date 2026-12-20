@@ -258,7 +258,7 @@ export const MODULES: ModuleDef[] = [
 
   { key: "marketing", name: "Marketing", category: "Customers & marketing", price: 2000, icon: Megaphone, color: "#c026d3", home: "/apps/marketing_automation",
     tagline: "Service reminders, SMS and email campaigns, and offers to past customers.",
-    description: "Bring customers back. Send SMS, email and WhatsApp campaigns to groups of customers, automatic service reminders by mileage or date, and offers to customers you have not seen for a while.",
+    description: "Bring customers back. Send SMS, email and WhatsApp campaigns to customers who opted in (STOP opt-out built in), automatic service reminders by mileage or date, and offers to customers you have not seen for a while.",
     apps: [
       a("marketing_automation", "Automations", "/apps/marketing_automation", Sparkles, "Triggers, waits and messages."),
       a("email_marketing", "Email campaigns", "/apps/email_marketing", Mail, "Branded emails to groups of customers."),
