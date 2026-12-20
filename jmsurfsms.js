@@ -21,8 +21,9 @@ async function call(key, path, { method = "GET", body } = {}) {
 }
 
 /** One SMS. */
-export const jmsSend = (key, to, message, senderId) =>
-  call(key, "/sms/send", { method: "POST", body: { to, message, reference: randomUUID(), ...(senderId ? { sender_id: senderId } : {}) } });
+/** type: "promotional" (opt-out line, STOP list, quiet hours at JMSURF SMS) or "transactional"; omit for ordinary sends. */
+export const jmsSend = (key, to, message, senderId, type) =>
+  call(key, "/sms/send", { method: "POST", body: { to, message, reference: randomUUID(), ...(senderId ? { sender_id: senderId } : {}), ...(type ? { type } : {}) } });
 
 /** Bulk campaign: recipients [{phone, name}] with {name} placeholders in the message. */
 export const jmsBulk = (key, { name, message, recipients, senderId, sendAt }) =>

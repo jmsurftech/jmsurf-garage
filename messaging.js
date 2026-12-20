@@ -642,7 +642,12 @@ async function sendOne({ tenantId, channel, phone, body, userId, reference, even
 }
 
 /** Sends from JMSURF's own SMS / WhatsApp account (renewal reminders and other platform notices). */
-export async function sendPlatform(channel, to, text) {
+/** opts.type "promotional": adds "Reply STOP to opt out" and lets JMSURF SMS skip numbers that replied STOP. */
+export async function sendPlatform(channel, to, text, opts = {}) {
+  const promo = opts?.type === "promotional";
+  const STOP = "Reply STOP to opt out";
+  const hasStop = /\bSTOP\b/i.test(String(text));
+  if (promo && !hasStop && channel !== "sms") text = `${String(text).trim()}\n${STOP}`;
   const p = await platformKeys();
   const phone = internationalDigits(to);
   if (!phone) return { ok: false, error: "No valid phone number" };
@@ -651,9 +656,10 @@ export async function sendPlatform(channel, to, text) {
     // saved in Admin → Settings); SendBulkSMS only as the old fallback. Platform notices are
     // automatic, so they fit one SMS part.
     const key = credential("JMSURF_SMS_API_KEY") || p.jmsurfsms_api_key;
-    const msg = fitOneSms(text);
+    // A promotion keeps its opt-out line whole: the text is shortened to make room for it.
+    const msg = promo && !hasStop ? `${fitOneSms(text, 160 - STOP.length - 1)} ${STOP}` : fitOneSms(text);
     if (key) {
-      const r = await jmsSend(key, phone, msg, credential("JMSURF_SMS_SENDER") || undefined);
+      const r = await jmsSend(key, phone, msg, credential("JMSURF_SMS_SENDER") || undefined, promo ? "promotional" : undefined);
       return r.ok ? { ok: true, id: r.id || r.message_id || r.reference } : { ok: false, error: r.error };
     }
     if (!p.sendbulksms_api_key) return { ok: false, error: "The platform JMSURF SMS key is not saved" };

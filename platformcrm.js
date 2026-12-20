@@ -1,4 +1,4 @@
-import { APP_ORIGIN, ADMIN_ORIGIN } from "./hosts.js";
+import { APP_ORIGIN, ADMIN_ORIGIN, SITE_ORIGIN } from "./hosts.js";
 // ---------------------------------------------------------------------------
 // Super admin CRM and owner alerts.
 //
@@ -30,23 +30,50 @@ async function db(path, { method = "GET", body, prefer = "return=representation"
 }
 const rows = async (p) => { const d = await db(p).catch(() => []); return Array.isArray(d) ? d : []; };
 
-/** People a campaign goes to: leads (by stage) or companies (by subscription status). */
-async function audienceOf(a) {
+/**
+ * People a campaign goes to: leads (by stage) or companies (by subscription status).
+ * A promotion (Data Protection Act 2019 s.37, reg 15) only reaches people who agreed to marketing:
+ * companies with marketing_opt_in, leads whose company opted in or who gave consent themselves;
+ * unsubscribed email addresses (suppressed_emails) never get promotional email.
+ * A service notice (maintenance, billing, security, terms) reaches everyone in the audience.
+ */
+async function audienceOf(a, promo = false) {
   const out = new Map();
   if (a?.type === "companies") {
-    const tenants = await rows("tenants?select=id,business_name,contact_name,contact_email,business_email,contact_phone,business_phone&limit=5000");
+    const tenants = await rows("tenants?select=id,business_name,contact_name,contact_email,business_email,contact_phone,business_phone,marketing_opt_in&limit=5000");
     const subs = await rows("subscriptions?select=tenant_id,status,created_at&order=created_at.desc&limit=10000");
     const statusOf = new Map(); for (const s of subs) if (!statusOf.has(s.tenant_id)) statusOf.set(s.tenant_id, s.status);
     const want = Array.isArray(a.statuses) ? a.statuses : [];
     for (const t of tenants) {
       if (want.length && !want.includes(statusOf.get(t.id) || "none")) continue;
+      if (promo && t.marketing_opt_in !== true) continue;
       out.set(t.id, { name: t.contact_name || t.business_name, company: t.business_name, email: t.contact_email || t.business_email, phone: t.contact_phone || t.business_phone });
     }
   } else {
     const stages = Array.isArray(a?.stages) && a.stages.length ? `&stage=in.(${a.stages.join(",")})` : "";
-    for (const l of await rows(`platform_leads?select=id,name,company,email,phone${stages}&limit=10000`)) out.set(l.id, l);
+    const optedIn = promo ? new Set((await rows("tenants?marketing_opt_in=is.true&select=id&limit=5000")).map((t) => t.id)) : null;
+    for (const l of await rows(`platform_leads?select=id,name,company,email,phone,tenant_id,details${stages}&limit=10000`)) {
+      const consent = l.details?.marketing_consent === true || l.details?.marketing_consent === "true";
+      if (promo && !(optedIn.has(l.tenant_id) || consent)) continue;
+      out.set(l.id, { id: l.id, name: l.name, company: l.company, email: l.email, phone: l.phone });
+    }
+  }
+  if (promo) {
+    const gone = new Set((await rows("suppressed_emails?select=email&limit=50000")).map((s) => str(s.email).toLowerCase()));
+    for (const p of out.values()) if (gone.has(str(p.email).toLowerCase())) p.email = "";
   }
   return [...out.values()];
+}
+
+/** The person's unsubscribe token (one per email address, email_unsubscribe_tokens), created when missing. */
+async function unsubscribeToken(email) {
+  const e = str(email).toLowerCase();
+  const [have] = await rows(`email_unsubscribe_tokens?email=eq.${encodeURIComponent(e)}&select=token`);
+  if (have?.token) return have.token;
+  const token = randomBytes(24).toString("base64url");
+  await db("email_unsubscribe_tokens?on_conflict=email", { method: "POST", prefer: "resolution=ignore-duplicates,return=minimal", body: { email: e, token } }).catch(() => null);
+  const [row] = await rows(`email_unsubscribe_tokens?email=eq.${encodeURIComponent(e)}&select=token`);
+  return row?.token || null;
 }
 const fill = (text, p) => str(text).replace(/\{\{\s*name\s*\}\}/gi, str(p.name).split(" ")[0] || "there").replace(/\{\{\s*company\s*\}\}/gi, str(p.company) || "your company");
 
@@ -56,6 +83,9 @@ function mailLayout(heading, body, button) {
 }
 
 export const isPlatformCrmRoute = (p) => p === "/api/admin/crm/audience" || p === "/api/admin/crm/send" || p === "/api/admin/alerts/test" || p === "/api/admin/company/open";
+
+/** Where the unsubscribe page (/unsubscribe) and its one-click API (/api/email/unsubscribe) live. */
+const SITE = SITE_ORIGIN;
 
 
 
@@ -99,7 +129,7 @@ export async function handlePlatformCrm(req, res, pathname, body, { sendJson, re
       return sendJson(res, 200, { ok: true, url: `${APP_ORIGIN}/auth/handoff#th=${encodeURIComponent(th)}&co=${encodeURIComponent(t.slug)}${sp ? `&sp=${sp}` : ""}&next=${encodeURIComponent("/dashboard")}` });
     }
     if (pathname === "/api/admin/crm/audience") {
-      const list = await audienceOf(body?.audience);
+      const list = await audienceOf(body?.audience, body?.purpose !== "service");
       return sendJson(res, 200, { ok: true, total: list.length, with_email: list.filter((p) => /@/.test(str(p.email))).length, with_phone: list.filter((p) => str(p.phone)).length });
     }
     if (pathname === "/api/admin/crm/send") {
@@ -107,16 +137,29 @@ export async function handlePlatformCrm(req, res, pathname, body, { sendJson, re
       if (!c) return sendJson(res, 404, { ok: false, error: "Campaign not found" });
       if (c.status === "sending") return sendJson(res, 409, { ok: false, error: "This campaign is already sending" });
       await db(`platform_campaigns?id=eq.${c.id}`, { method: "PATCH", prefer: "return=minimal", body: { status: "sending" } });
-      const people = await audienceOf(c.audience);
+      // Promotion unless the campaign was saved as a service notice (older campaigns count as promotions).
+      const promo = c.purpose !== "service";
+      const people = await audienceOf(c.audience, promo);
       let sent = 0, failed = 0;
       for (const p of people) {
         let r;
         if (c.channel === "email") {
           if (!/@/.test(str(p.email))) continue;
-          r = await deliverEmail({ to: str(p.email), subject: fill(c.subject || c.name, p), layout: mailLayout(fill(c.subject || c.name, p), fill(c.body, p)) }).catch((e) => ({ ok: false, error: e.message }));
+          const layout = mailLayout(fill(c.subject || c.name, p), fill(c.body, p));
+          let headers;
+          if (promo) {
+            // Unsubscribe link in the footer plus one-click List-Unsubscribe (RFC 8058); both record the opt-out.
+            const token = await unsubscribeToken(p.email);
+            if (!token) { failed++; continue; }
+            layout.unsubscribe = `${SITE}/unsubscribe?token=${encodeURIComponent(token)}`;
+            layout.notice = { tone: "info", text: "You get this because you agreed to news and offers from us. Unsubscribe with the link at the bottom at any time." };
+            headers = { "List-Unsubscribe": `<${SITE}/api/email/unsubscribe?token=${encodeURIComponent(token)}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
+          }
+          r = await deliverEmail({ to: str(p.email), subject: fill(c.subject || c.name, p), layout, ...(headers ? { headers } : {}) }).catch((e) => ({ ok: false, error: e.message }));
         } else {
           if (!str(p.phone)) continue;
-          r = await sendPlatform(c.channel, str(p.phone), fill(c.body, p)).catch((e) => ({ ok: false, error: e.message }));
+          // Promotional SMS / WhatsApp carry "Reply STOP to opt out"; JMSURF SMS skips numbers that replied STOP.
+          r = await sendPlatform(c.channel, str(p.phone), fill(c.body, p), promo ? { type: "promotional" } : {}).catch((e) => ({ ok: false, error: e.message }));
         }
         if (r?.ok) sent++; else failed++;
       }

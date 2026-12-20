@@ -225,15 +225,15 @@ function Campaigns() {
   const [count, setCount] = useState<any>(null);
   const [busy, setBusy] = useState("");
   const refresh = () => qc.invalidateQueries({ queryKey: ["platform-campaigns"] });
-  const blank = { name: "", channel: "email", audience: { type: "leads", stages: [] as string[], statuses: [] as string[] }, subject: "", body: "Hello {{name}},\n\n" };
+  const blank = { name: "", channel: "email", purpose: "promotion", audience: { type: "leads", stages: [] as string[], statuses: [] as string[] }, subject: "", body: "Hello {{name}},\n\n" };
   const save = async () => {
     if (!edit.name?.trim() || !edit.body?.trim()) return toast.error("Give it a name and a message");
-    const row = { name: edit.name.trim(), channel: edit.channel, audience: edit.audience, subject: edit.channel === "email" ? edit.subject || edit.name : null, body: edit.body };
+    const row = { name: edit.name.trim(), channel: edit.channel, purpose: edit.purpose === "service" ? "service" : "promotion", audience: edit.audience, subject: edit.channel === "email" ? edit.subject || edit.name : null, body: edit.body };
     const { error } = edit.id ? await sb.from("platform_campaigns").update(row).eq("id", edit.id) : await sb.from("platform_campaigns").insert(row);
     if (error) return toast.error(error.message);
     toast.success("Campaign saved"); setEdit(null); refresh();
   };
-  const preview = async (a: any) => { try { setCount(await adminApi("crm/audience", { audience: a })); } catch (e: any) { toast.error(e.message); } };
+  const preview = async (a: any, purpose?: string) => { try { setCount(await adminApi("crm/audience", { audience: a, purpose: purpose === "service" ? "service" : "promotion" })); } catch (e: any) { toast.error(e.message); } };
   const send = async (c: any) => {
     if (!(await confirmAction({ title: `Send "${c.name}" now?`, message: `It goes out by ${c.channel} to everyone in its audience.`, confirmLabel: "Send now" }))) return;
     setBusy(c.id);
@@ -249,7 +249,7 @@ function Campaigns() {
           <tbody><PagedRows rows={list} colSpan={5}>{(pageRows) => pageRows.map((c) => (
             <tr key={c.id}>
               <td><b>{c.name}</b>{c.sent_at && <span className="block text-xs text-muted-foreground">Sent {new Date(c.sent_at).toLocaleString("en-GB")} · {c.sent_count} delivered{c.failed_count ? `, ${c.failed_count} failed` : ""}</span>}</td>
-              <td className="capitalize">{c.channel}</td>
+              <td className="capitalize">{c.channel}<span className="block text-xs normal-case text-muted-foreground">{c.purpose === "service" ? "Service notice" : "Promotion"}</span></td>
               <td className="hidden text-sm md:table-cell">{aud(c.audience)}</td>
               <td><Pill tone={c.status === "sent" ? "success" : c.status === "failed" ? "danger" : c.status === "sending" ? "warning" : "muted"}>{c.status}</Pill></td>
               <td className="whitespace-nowrap text-right">
@@ -264,6 +264,9 @@ function Campaigns() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Name"><input className="fi" placeholder="Enter campaign name" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
             <Field label="Channel"><select className="fi" value={edit.channel} onChange={(e) => setEdit({ ...edit, channel: e.target.value })}><option value="email">Email</option><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option></select></Field>
+            <Field label="What kind of message" className="sm:col-span-2" hint={edit.purpose === "service" ? "Service notice (maintenance, billing, security, terms): goes to everyone in the audience. Never use it for offers." : "Promotion (news, offers, launches): only people who agreed to marketing get it, with an unsubscribe link (email) or Reply STOP (SMS, WhatsApp)."}>
+              <select className="fi" value={edit.purpose === "service" ? "service" : "promotion"} onChange={(e) => { setEdit({ ...edit, purpose: e.target.value }); setCount(null); }}><option value="promotion">Promotion or news</option><option value="service">Service notice</option></select>
+            </Field>
             <Field label="Send to" className="sm:col-span-2">
               <div className="flex flex-wrap gap-2">
                 {[["leads", "Leads"], ["companies", "Companies"]].map(([v, l]) => <button key={v} type="button" onClick={() => setEdit({ ...edit, audience: { ...edit.audience, type: v } })} className={cn("rounded-full border px-3 py-1.5 text-sm", edit.audience.type === v ? "border-primary bg-primary text-primary-foreground" : "border-border")}>{l}</button>)}
@@ -275,7 +278,7 @@ function Campaigns() {
                   const on = cur.includes(v as string);
                   return <button key={v} type="button" onClick={() => setEdit({ ...edit, audience: { ...edit.audience, [key]: on ? cur.filter((x) => x !== v) : [...cur, v] } })} className={cn("rounded-full border px-2.5 py-1 text-xs", on ? "border-primary bg-primary/10 text-primary" : "border-border")}>{l}</button>;
                 })}
-                <button type="button" onClick={() => void preview(edit.audience)} className="ml-auto text-xs font-semibold text-primary">How many?</button>
+                <button type="button" onClick={() => void preview(edit.audience, edit.purpose)} className="ml-auto text-xs font-semibold text-primary">How many?</button>
               </div>
               {count && <p className="mt-1 text-xs text-muted-foreground">{count.total} people · {count.with_email} with email · {count.with_phone} with a phone. Nothing ticked = everyone.</p>}
             </Field>

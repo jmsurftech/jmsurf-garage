@@ -457,7 +457,7 @@ const JMSURF_MAIL_FROM = process.env.JMSURF_MAIL_FROM || "JMSURF Garage <noreply
 const JMSURF_MAIL_URL = (process.env.JMSURF_MAIL_URL || "https://api.jmsurfmail.co.ke").replace(/\/+$/, "");
 
 /** Sends through JMSURF Mail; null when it is not configured. */
-async function sendViaJmsurfMail({ to, subject, html, text, replyTo, fromName, attachments, bcc }) {
+async function sendViaJmsurfMail({ to, subject, html, text, replyTo, fromName, attachments, bcc, headers }) {
   if (!JMSURF_MAIL_KEY) return null;
   const address = (JMSURF_MAIL_FROM.match(/<([^>]+)>/) || [null, JMSURF_MAIL_FROM])[1].trim();
   const name = String(fromName || JMSURF_MAIL_FROM.replace(/\s*<.*$/, "") || "JMSURF Garage").replace(/[<>"]/g, "").trim();
@@ -470,7 +470,7 @@ async function sendViaJmsurfMail({ to, subject, html, text, replyTo, fromName, a
       headers: { Authorization: `Bearer ${JMSURF_MAIL_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from, to: recipients, subject, html: html || undefined, text: text || undefined, reply_to: replyTo || undefined,
-        bcc: bcc?.length ? bcc : undefined, tags: ["dash"],
+        bcc: bcc?.length ? bcc : undefined, tags: ["dash"], headers: headers && Object.keys(headers).length ? headers : undefined,
         attachments: attachments?.length ? attachments.map((a) => ({ filename: a.filename, content: a.content, content_type: a.contentType })) : undefined,
       }),
     });
@@ -728,8 +728,9 @@ const esc = (value) =>
 
 /** Sends a message using the email settings saved in the admin portal. */
 async function deliverSavedSmtp(message) {
-  const { to, subject, html, text, replyTo } = finishEmail(message);
-  const viaMail = await sendViaJmsurfMail({ to, subject, html, text, replyTo });
+  // headers: only List-Unsubscribe / List-Unsubscribe-Post (promotions), passed to every route.
+  const { to, subject, html, text, replyTo, headers } = finishEmail(message);
+  const viaMail = await sendViaJmsurfMail({ to, subject, html, text, replyTo, headers });
   if (viaMail?.ok) return viaMail;
   if (viaMail) console.warn("[mail] JMSURF Mail failed, using the backup route:", viaMail.error);
   const saved = await loadSavedSmtp();
@@ -746,7 +747,7 @@ async function deliverSavedSmtp(message) {
     ? `${config.fromName} <${config.fromEmail}>`
     : config.fromEmail;
   try {
-    const info = await transport.sendMail({ from, to, subject, html, text, replyTo });
+    const info = await transport.sendMail({ from, to, subject, html, text, replyTo, ...(headers ? { headers } : {}) });
     return { ok: true, from, accepted: info.accepted, response: info.response };
   } catch (error) {
     return { ok: false, stage: "send", from, error: describeMailError(error) };
@@ -786,12 +787,12 @@ async function tenantSmtp(tenantId) {
 }
 
 /** Sends through one SMTP configuration. */
-async function sendViaSmtp(config, { to, subject, html, text, replyTo, fromName, attachments, bcc }) {
+async function sendViaSmtp(config, { to, subject, html, text, replyTo, fromName, attachments, bcc, headers }) {
   const transport = buildTransport(config);
   const from = `${fromName || config.fromName} <${config.fromEmail}>`;
   try {
     const files = (attachments || []).map((a) => ({ filename: a.filename, content: Buffer.from(a.content, "base64"), contentType: a.contentType }));
-    const info = await transport.sendMail({ from, to, subject, html, text, replyTo, bcc: bcc?.length ? bcc : undefined, attachments: files.length ? files : undefined });
+    const info = await transport.sendMail({ from, to, subject, html, text, replyTo, bcc: bcc?.length ? bcc : undefined, attachments: files.length ? files : undefined, ...(headers ? { headers } : {}) });
     return { ok: true, from, server: `${config.host}:${config.port}`, accepted: info.accepted, response: info.response };
   } catch (error) {
     return { ok: false, stage: "send", from, server: `${config.host}:${config.port}`, error: describeMailError(error) };
@@ -1151,8 +1152,11 @@ async function strictRows(pathAndQuery) {
 // --- Email unsubscribe (link in marketing/notification emails) ---------------
 
 async function handleUnsubscribe(req, res) {
-  const body = await readJsonBody(req).catch(() => ({}));
-  const token = String(body.token || "").trim();
+  // The page posts {token, confirm}. Mail apps post "List-Unsubscribe=One-Click" to ?token=… (RFC 8058): that is a confirmed unsubscribe.
+  const queryToken = new URL(req.url || "/", "http://local").searchParams.get("token") || "";
+  const body = await readJsonBody(req).catch(() => ({})) || {};
+  const oneClick = !body.token && !!queryToken;
+  const token = String(body.token || queryToken || "").trim();
   if (!/^[A-Za-z0-9_-]{16,128}$/.test(token)) return sendJson(res, 200, { ok: false, valid: false, reason: "invalid" });
   if (!SUPABASE_SERVICE_ROLE_KEY) return sendJson(res, 500, { ok: false, error: "Not configured" });
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
@@ -1161,7 +1165,7 @@ async function handleUnsubscribe(req, res) {
   const [row] = await adminRows(`email_unsubscribe_tokens?token=eq.${encodeURIComponent(token)}&select=email,used_at&limit=1`);
   if (!row) return sendJson(res, 200, { ok: false, valid: false, reason: "invalid" });
   if (row.used_at) return sendJson(res, 200, { ok: true, valid: false, reason: "already_unsubscribed" });
-  if (!body.confirm) return sendJson(res, 200, { ok: true, valid: true });
+  if (!body.confirm && !oneClick) return sendJson(res, 200, { ok: true, valid: true });
 
   const headers = {
     apikey: SUPABASE_SERVICE_ROLE_KEY,
@@ -1178,6 +1182,11 @@ async function handleUnsubscribe(req, res) {
   await fetch(`${SUPABASE_URL}/rest/v1/suppressed_emails?on_conflict=email`, {
     method: "POST", headers: { ...headers, Prefer: "resolution=merge-duplicates" },
     body: JSON.stringify({ email: String(row.email || "").toLowerCase(), reason: "unsubscribe" }),
+  }).catch(() => null);
+  // An unsubscribe also withdraws the company's marketing consent (platform promotions check marketing_opt_in).
+  const addr = String(row.email || "").toLowerCase();
+  if (addr) await fetch(`${SUPABASE_URL}/rest/v1/tenants?or=(contact_email.eq.${encodeURIComponent(addr)},business_email.eq.${encodeURIComponent(addr)})`, {
+    method: "PATCH", headers: { ...headers, Prefer: "return=minimal" }, body: JSON.stringify({ marketing_opt_in: false }),
   }).catch(() => null);
   return sendJson(res, 200, { ok: true, success: true });
 }
