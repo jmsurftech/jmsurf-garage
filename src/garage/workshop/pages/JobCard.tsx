@@ -190,7 +190,7 @@ export default function JobCard() {
 
   return split(
     <div className="space-y-3 pb-10">
-      <PageHeader title={<span className="flex min-w-0 items-center gap-2"><span className="truncate">{job.job_no}</span> <PlateTag plate={job.vehicle?.plate} /> <JobStatusPill status={status} /></span>} icon={Wrench}
+      <PageHeader title={<span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><span className="truncate">{job.job_no}</span> <PlateTag plate={job.vehicle?.plate} /> <JobStatusPill status={status} className="shrink-0" /></span>} icon={Wrench}
         actions={<>
           <MoreMenu items={more} />
           {step && <button type="button" onClick={step.run} className={cn(btnPrimaryCls, step.tone === "success" && "bg-success text-white hover:bg-success/90")}><step.icon className="h-4 w-4" />{step.label}</button>}

@@ -89,8 +89,8 @@ export default function ErpDashboard() {
 
   return (
     <div className="space-y-4">
-      <header className="page-head flex items-center gap-3 border-b border-border/70">
-        <h1 className="mr-auto min-w-0 truncate py-1 font-display text-xl font-bold tracking-tight" title={new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}>
+      <header className="page-head flex flex-wrap items-center gap-x-3 border-b border-border/70">
+        <h1 className="mr-auto min-w-0 truncate py-1 max-sm:basis-full font-display text-xl font-bold tracking-tight" title={new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}>
           {greeting()}{firstName && `, ${firstName}`}
         </h1>
         <div className="-mb-[7px] flex shrink-0 gap-0.5 text-sm font-medium" role="tablist" aria-label="Dashboard view">

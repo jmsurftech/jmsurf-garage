@@ -1147,3 +1147,7 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
 :root .jm-ld-section { color: hsl(var(--muted-foreground)); }
 :root .jm-ld-section > .jm-ld { color: hsl(var(--primary)); }
 @media (pointer: coarse) { a.jm-powered { min-height: 44px; } }
+/* A dialog panel takes focus itself when it opens (so the phone keyboard stays down): no focus ring around the whole panel. */
+[data-ui-dialog]:focus-visible { outline: none; }
+/* Fields that capitalise what is typed (number plates, codes): the hint inside stays in normal case. */
+input.uppercase::placeholder { text-transform: none; }
