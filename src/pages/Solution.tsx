@@ -58,7 +58,7 @@ export default function Solution() {
           <div className="lx-grain" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
             <div>
-              <Link to="/solutions" className="text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground">← All modules</Link>
+              <Link to="/solutions" className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground">← All modules</Link>
               <div className="mt-6 flex items-center gap-3">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg" style={{ background: m.color, boxShadow: `0 16px 30px -14px ${m.color}` }}><m.icon className="h-6 w-6" /></span>
                 <span className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: m.color }}>{m.category}</span>

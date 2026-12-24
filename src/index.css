@@ -1146,3 +1146,4 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
 /* Loader kit colours from this theme's HSL tokens. */
 :root .jm-ld-section { color: hsl(var(--muted-foreground)); }
 :root .jm-ld-section > .jm-ld { color: hsl(var(--primary)); }
+@media (pointer: coarse) { a.jm-powered { min-height: 44px; } }

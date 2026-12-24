@@ -224,7 +224,7 @@ export default function Register() {
       </Helmet>
     <AuthShell wide title="Start your free trial" subtitle="14 days free. No card required."
       points={["Your garage is ready in a few minutes", "Job cards, estimates, M-Pesa and eTIMS invoices", "See your monthly price before you start"]}
-      footer={<>Already have an account? <Link to="/login" className="font-semibold text-primary hover:underline">Sign in</Link></>}>
+      footer={<>Already have an account? <Link to="/login" className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline">Sign in</Link></>}>
 
         <div className="mb-6 flex items-center justify-center gap-3 lg:justify-start">
           {[Building2, Store, Lock].map((Icon, i) => (
