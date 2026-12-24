@@ -1,4 +1,5 @@
 import { PageHeader, Panel, Field } from "@/components/kit";
+import { Loader } from "@/components/Loader";
 import { SELLS_OPTIONS } from "@/lib/sells";
 import { lazy as lazyTax } from "react";
 const TaxTab = lazyTax(() => import("@/pages/settings/TaxTab"));
@@ -705,7 +706,7 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
           {canManage && (
             <button type="button" onClick={save} disabled={saving}
               className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 disabled:opacity-40 sm:w-auto">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />} {jmsurfConfigured ? "Save and reconnect" : "Connect JMSURF PAY"}
+              {saving ? <Loader kind="sweep" size="sm" /> : <PlugZap className="h-4 w-4" />} {jmsurfConfigured ? "Save and reconnect" : "Connect JMSURF PAY"}
             </button>
           )}
           <p className="text-xs text-muted-foreground">Customers get the M-Pesa prompt on invoices, at the till and in your online store; each payment marks the invoice or sale paid automatically.</p>
@@ -1175,7 +1176,7 @@ export default function SettingsPage() {
         {active === "service" && <Suspense fallback={null}><ServiceTab canManage={canManage} /></Suspense>}
         {active === "portal" && <Suspense fallback={null}><PortalTab canManage={canManage} /></Suspense>}
         {active === "approvals" && <Suspense fallback={null}><ApprovalSettingsTab /></Suspense>}
-        {active === "backup" && <Suspense fallback={<div className="py-16 text-center text-sm text-muted-foreground">Loading…</div>}><BackupTab /></Suspense>}
+        {active === "backup" && <Suspense fallback={<div className="py-16 text-center text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></div>}><BackupTab /></Suspense>}
       </div>
     </SystemShell>
   );

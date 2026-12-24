@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Loader } from "@/components/Loader";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Check, X, Loader2, Phone, Star, CheckCircle2, Clock, Wrench, CalendarDays, Receipt, ShieldCheck } from "lucide-react";
@@ -40,7 +41,7 @@ function useLoad<T>(fn: () => Promise<T>, deps: unknown[]) {
 function Failed({ error }: { error: string }) {
   return <Shell title="Garage"><Card className="text-center"><p className="font-semibold">{error}</p><p className="mt-1 text-sm text-muted-foreground">Contact the garage if you need help.</p></Card></Shell>;
 }
-const Loading = () => <Shell title="Garage"><div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div></Shell>;
+const Loading = () => <Shell title="Garage"><div className="flex justify-center py-20"><Loader kind="sweep" size="md" className="text-muted-foreground" /></div></Shell>;
 
 /* ------------------------------------------------------------------ /e/:token */
 
@@ -119,7 +120,7 @@ export function EstimateApproval() {
             <div className="mt-3 flex items-center justify-between"><span className="text-sm text-muted-foreground">You approve</span><span className="font-display text-xl font-bold tabular-nums">{money(total)}</span></div>
             {e.deposit_amount ? <p className="text-xs text-muted-foreground">The garage asks for a deposit of {money(e.deposit_amount)} before starting.</p> : null}
             {fail && <p className="mt-2 text-sm text-destructive">{fail}</p>}
-            <button type="button" disabled={busy} onClick={send} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-primary-foreground disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}Send my answer</button>
+            <button type="button" disabled={busy} onClick={send} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-primary-foreground disabled:opacity-60">{busy && <Loader kind="sweep" size="sm" />}Send my answer</button>
             <p className="mt-2 text-center text-xs text-muted-foreground">Your answer, the time and this link are saved with the job.</p>
           </Card>
         </>
@@ -294,7 +295,7 @@ export function OnlineBooking() {
             <textarea className="fi" rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="Describe the problem (optional)" />
           </div>
           {fail && <p className="mt-2 text-sm text-destructive">{fail}</p>}
-          <button type="button" disabled={busy} onClick={book} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-primary-foreground disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}Book {when(slot)}</button>
+          <button type="button" disabled={busy} onClick={book} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-primary-foreground disabled:opacity-60">{busy && <Loader kind="sweep" size="sm" />}Book {when(slot)}</button>
           <p className="mt-2 text-center text-xs text-muted-foreground">Your name and number are used only for this booking and reminders about it.</p>
         </Card>
       )}

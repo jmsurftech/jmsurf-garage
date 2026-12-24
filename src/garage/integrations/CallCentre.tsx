@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Headset, ExternalLink, Loader2, PhoneMissed, PhoneCall, Check, Plus, RotateCcw, AlertTriangle, MessageCircle } from "lucide-react";
@@ -52,7 +53,7 @@ export default function CallCentrePage() {
       <PageHeader title="Call centre" icon={Headset} actions={<>
         <button type="button" onClick={() => setAdding(true)} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-medium hover:bg-muted"><Plus className="h-4 w-4" /> Add a callback</button>
         <button type="button" onClick={() => void open()} disabled={opening || !cc?.available} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">
-          {opening ? <Loader2 className="h-4 w-4 animate-spin" /> : <ExternalLink className="h-4 w-4" />} Open JMSURF CALL CENTRE
+          {opening ? <Loader kind="sweep" size="sm" /> : <ExternalLink className="h-4 w-4" />} Open JMSURF CALL CENTRE
         </button>
       </>} />
       {status.data && !cc?.available && (
@@ -64,7 +65,7 @@ export default function CallCentrePage() {
         <StatTile label="Missed-call SMS" value={cc?.missed_sms === false ? "Off" : "On"} icon={MessageCircle} tone="info" />
       </StatGrid>
       <Panel title="Missed calls to call back" icon={PhoneMissed} flush actions={<Segmented value={tab} onChange={(v) => setTab(v as "open" | "done")} options={[{ value: "open", label: "To call" }, { value: "done", label: "Done" }]} />}>
-        {list.isLoading ? <div className="flex justify-center p-6"><Loader2 className="h-5 w-5 animate-spin" /></div>
+        {list.isLoading ? <div className="flex justify-center p-6"><Loader kind="sweep" size="md" /></div>
           : rows.length === 0 ? <EmptyState icon={PhoneCall} title={tab === "open" ? "Nobody is waiting for a call back" : "No callbacks done yet"} description="Missed calls from the Call Centre land here with the customer's name." />
           : (
             <ul className="divide-y divide-border">

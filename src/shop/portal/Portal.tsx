@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { Loader } from "@/components/Loader";
 import { Link, NavLink, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import QRCode from "qrcode";
@@ -165,7 +166,7 @@ function PortalInner({ preview }: { preview?: { customerId: string } }) {
             <button onClick={() => setMenu(true)} className="-ml-1 rounded-lg p-2 hover:bg-muted lg:hidden" aria-label="Menu"><Menu className="h-5 w-5" /></button>
             <h1 className="flex-1 truncate font-display text-lg font-bold">{current[1]}</h1>
             <button onClick={() => refetch()} className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex" title="Updates by itself every few seconds">
-              <RefreshCw className={cn("h-3.5 w-3.5", isFetching && "animate-spin")} /> Live · {new Date(dataUpdatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+              {isFetching ? <Loader kind="sweep" size="sm" /> : <RefreshCw className="h-3.5 w-3.5" />} Live · {new Date(dataUpdatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
             </button>
             <button onClick={toggleDarkMode} className="rounded-full p-2 text-muted-foreground hover:bg-muted" aria-label={darkMode ? "Light mode" : "Dark mode"} title={darkMode ? "Light mode" : "Dark mode"}>{darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>
             {!isPreview && sections.orders !== false && <Link to="/shop" className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground">Shop</Link>}

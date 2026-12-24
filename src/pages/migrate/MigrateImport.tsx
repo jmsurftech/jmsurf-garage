@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { confirmAction } from "@/components/books/confirm";
@@ -192,7 +193,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job, tenantId, source, busy]);
 
-  if (!st) return <Panel><p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Checking the connection…</p></Panel>;
+  if (!st) return <Panel><p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader kind="sweep" size="sm" /> Checking the connection…</p></Panel>;
 
   const total = (p: any) => Object.values(p || {}).reduce((a: number, x: any) => a + Number(x?.fetched || 0), 0);
 
@@ -210,7 +211,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
               <div className="mt-4 flex flex-wrap gap-2">
                 <button onClick={() => navigate("/dashboard")} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"><CheckCircle2 className="h-4 w-4" /> Done</button>
                 <button disabled={!!busy || autoImport} onClick={() => void startFetch({ kinds: job.kinds || chosen, with_lines: withLines }, true)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold disabled:opacity-50"><RefreshCw className={cn("h-4 w-4", autoImport && "animate-spin")} /> {autoImport ? "Re-migrating…" : "Re-migrate (bring new changes)"}</button>
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold disabled:opacity-50">{autoImport ? <Loader kind="sweep" size="sm" /> : <RefreshCw className="h-4 w-4" />} {autoImport ? "Re-migrating…" : "Re-migrate (bring new changes)"}</button>
                 {st?.connected && <button disabled={!!busy} onClick={async () => { if (await confirmAction({ title: "Disconnect from the old system?", message: "Your imported records stay. You can connect again any time to re-migrate.", confirmLabel: "Disconnect", danger: true })) void act("disc", () => erpApi("migrate/disconnect")); }}
                   className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10"><Unplug className="h-4 w-4" /> Disconnect</button>}
               </div>
@@ -230,7 +231,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
               </div>
               <button disabled={!!busy || !odoo.url || !odoo.username || !odoo.api_key} onClick={() => act("odoo", async () => { const r = await erpApi("migrate/odoo-connect", odoo); setOdoo({ url: "", db: "", username: "", api_key: "" }); toast.success(`Connected to ${r.name}`); })}
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-                {busy === "odoo" ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />} Connect Odoo
+                {busy === "odoo" ? <Loader kind="sweep" size="sm" /> : <PlugZap className="h-4 w-4" />} Connect Odoo
               </button>
             </Panel>
           ) : source === "quickbooks" ? (
@@ -238,7 +239,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
               {st.qbo_available ? (
                 <button disabled={!!busy} onClick={() => act("qbo", async () => { const r = await erpApi("migrate/qbo-start"); window.location.href = r.url; })}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-                  {busy === "qbo" ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />} Connect QuickBooks
+                  {busy === "qbo" ? <Loader kind="sweep" size="sm" /> : <PlugZap className="h-4 w-4" />} Connect QuickBooks
                 </button>
               ) : <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">QuickBooks connect is being switched on for this platform. Meanwhile, export your lists from QuickBooks and use <b>Upload export files</b>.</p>}
             </Panel>
@@ -247,7 +248,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
               {st.oauth_sources?.[source] ? (
                 <button disabled={!!busy} onClick={() => act(source, async () => { const r = await erpApi("migrate/oauth-source-start", { source }); window.location.href = r.url; })}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-                  {busy === source ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />} Connect {source === "sage" ? "Sage" : "Xero"}
+                  {busy === source ? <Loader kind="sweep" size="sm" /> : <PlugZap className="h-4 w-4" />} Connect {source === "sage" ? "Sage" : "Xero"}
                 </button>
               ) : <p className="rounded-xl bg-muted/60 p-3 text-sm text-muted-foreground">{source === "sage" ? "Sage" : "Xero"} connect is being switched on for this platform. Meanwhile, use <b>Upload export files</b>.</p>}
               {source === "sage" && <p className="mt-3 text-xs text-muted-foreground">For Sage Business Cloud Accounting. Sage 50 and Sage Pastel run on your own computer: use Upload export files.</p>}
@@ -261,7 +262,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
               </div>
               <button disabled={!!busy || !erp.url || !erp.api_key || !erp.api_secret} onClick={() => act("erpnext", async () => { const r = await erpApi("migrate/erpnext-connect", erp); setErp({ url: "", api_key: "", api_secret: "" }); toast.success(`Connected to ${r.name}`); })}
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-                {busy === "erpnext" ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />} Connect ERPNext
+                {busy === "erpnext" ? <Loader kind="sweep" size="sm" /> : <PlugZap className="h-4 w-4" />} Connect ERPNext
               </button>
             </Panel>
           ) : (
@@ -269,7 +270,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
               <Field label="Access token"><input className="fi" type="password" autoComplete="new-password" value={loyToken} onChange={(e) => setLoyToken(e.target.value)} /></Field>
               <button disabled={!!busy || !loyToken.trim()} onClick={() => act("loyverse", async () => { const r = await erpApi("migrate/loyverse-connect", { token: loyToken.trim() }); setLoyToken(""); toast.success(`Connected to ${r.name}`); })}
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-                {busy === "loyverse" ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />} Connect Loyverse
+                {busy === "loyverse" ? <Loader kind="sweep" size="sm" /> : <PlugZap className="h-4 w-4" />} Connect Loyverse
               </button>
             </Panel>
           )
@@ -288,7 +289,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
                 {(source === "odoo" || source === "erpnext") && <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={withLines} onChange={(e) => setWithLines(e.target.checked)} /><span>Bring every document's line items</span></label>}
                 <button disabled={!!busy || !chosen.length || job?.status === "fetching" || job?.status === "paused"} onClick={() => void startFetch({ source, kinds: chosen, with_lines: withLines }, false)}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-                  {busy === "start" ? <Loader2 className="h-4 w-4 animate-spin" /> : <DatabaseZap className="h-4 w-4" />} Fetch {chosen.length} kinds of records
+                  {busy === "start" ? <Loader kind="sweep" size="sm" /> : <DatabaseZap className="h-4 w-4" />} Fetch {chosen.length} kinds of records
                 </button>
               </div>
               <div className="grid content-start gap-1.5 sm:grid-cols-2">
@@ -318,7 +319,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
             {st.oauth_available ? (
               <button disabled={!!busy} onClick={() => act("oauth", async () => { const r = await erpApi("migrate/oauth-start", { dc, plan: zplan }); window.location.href = r.url; })}
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-                {busy === "oauth" ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlugZap className="h-4 w-4" />} Connect and sign in
+                {busy === "oauth" ? <Loader kind="sweep" size="sm" /> : <PlugZap className="h-4 w-4" />} Connect and sign in
               </button>
             ) : (
               <p className="mt-4 rounded-xl bg-muted/60 p-3 text-xs text-muted-foreground">One-click connect is not switched on for this platform yet: use the developer key option alongside. It takes about two minutes.</p>
@@ -350,7 +351,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
             </div>
             <button disabled={!!busy || !self.client_id || !self.client_secret || !self.code} onClick={() => act("self", async () => { await erpApi("migrate/self-client", { dc, ...self }); setSelf({ client_id: "", client_secret: "", code: "" }); toast.success("Connected"); })}
               className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-              {busy === "self" ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Connect
+              {busy === "self" ? <Loader kind="sweep" size="sm" /> : <KeyRound className="h-4 w-4" />} Connect
             </button>
           </Panel>
         </div>
@@ -368,7 +369,7 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
                 <span>Bring every document's line items <span className="block text-xs text-muted-foreground">One API call per quote, invoice, credit note and bill. Untick for totals only when the old plan's daily API allowance is small.</span></span></label>
               <button disabled={!!busy || !st.org_id || !chosen.length || job?.status === "fetching" || job?.status === "paused"} onClick={() => void startFetch({ kinds: chosen, with_lines: withLines }, false)}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-                {busy === "start" ? <Loader2 className="h-4 w-4 animate-spin" /> : <DatabaseZap className="h-4 w-4" />} Fetch {chosen.length} kinds of records
+                {busy === "start" ? <Loader kind="sweep" size="sm" /> : <DatabaseZap className="h-4 w-4" />} Fetch {chosen.length} kinds of records
               </button>
             </div>
             <div className="grid content-start gap-1.5 sm:grid-cols-2">
@@ -396,14 +397,14 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
             ))}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {job.status === "fetching" && <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Fetching {total(job.progress).toLocaleString()} records so far. You can leave this page; it carries on.</span>}
+            {job.status === "fetching" && <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><Loader kind="sweep" size="sm" /> Fetching {total(job.progress).toLocaleString()} records so far. You can leave this page; it carries on.</span>}
             {(job.status === "fetching" || job.status === "paused") && <button disabled={!!busy} onClick={() => act("cancel", () => erpApi("migrate/cancel", { id: job.id }))} className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm"><XCircle className="h-4 w-4" /> Stop</button>}
             {(job.status === "paused" || job.status === "failed") && <button disabled={!!busy} onClick={() => act("resume", () => erpApi("migrate/resume", { id: job.id }))} className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm"><PauseCircle className="h-4 w-4" /> Resume now</button>}
             {(job.status === "fetched" || job.status === "imported") && (
               <>
                 <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={synth} onChange={(e) => setSynth(e.target.checked)} /> Record amounts already paid when payments are not included</label>
                 <button disabled={!!busy} onClick={() => importStaged(job)} className="ml-auto inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 font-semibold text-primary-foreground disabled:opacity-50">
-                  {busy.startsWith("import") ? <><Loader2 className="h-4 w-4 animate-spin" /> Importing {busy.slice(7)}…</> : <>{job.status === "imported" ? "Import again (skips what's here)" : `Import ${total(job.progress).toLocaleString()} records`} <ArrowRight className="h-4 w-4" /></>}
+                  {busy.startsWith("import") ? <><Loader kind="sweep" size="sm" /> Importing {busy.slice(7)}…</> : <>{job.status === "imported" ? "Import again (skips what's here)" : `Import ${total(job.progress).toLocaleString()} records`} <ArrowRight className="h-4 w-4" /></>}
                 </button>
               </>
             )}
@@ -503,7 +504,7 @@ function FileMove({ onLog, src }: { onLog: (l: Log[]) => void; src: Source }) {
         </label>
         <button disabled={!files.some((f) => f.kind) || busy} onClick={() => void run()}
           className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">
-          {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Importing {step}…</> : <>Import {total.toLocaleString()} rows <ArrowRight className="h-4 w-4" /></>}
+          {busy ? <><Loader kind="sweep" size="sm" /> Importing {step}…</> : <>Import {total.toLocaleString()} rows <ArrowRight className="h-4 w-4" /></>}
         </button>
       </Panel>
     </div>

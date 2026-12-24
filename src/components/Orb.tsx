@@ -1,5 +1,6 @@
 import { OrbSpinner, OrbLoader as OrbPanelLoader, type OrbState } from "@/components/orbs";
 import { cn } from "@/lib/utils";
+import { SectionLoader } from "@/components/Loader";
 
 export type { OrbState };
 export { OrbSpinner };
@@ -16,12 +17,14 @@ export function Orb({ state = "working", size = 96, label, className, tint }: {
   return <OrbSpinner state={state} label={label} tint={tint} className={cn("shrink-0", className)} style={{ width: size, height: size }} />;
 }
 
-/** Full-area loader: orb with a short caption. */
-export function OrbLoader({ label = "Loading…", state = "working", className }: {
+/** Section / page-area loader: the shared JMSURF loader kit's orbit with a short caption, shown after 300 ms. */
+export function OrbLoader({ label = "Loading…", className }: {
   label?: string; state?: OrbState; theme?: "auto" | "dark" | "light"; className?: string;
 }) {
-  return <OrbPanelLoader label={label} state={state} size={96} className={cn("py-0", className)} />;
+  return <SectionLoader className={className}>{label}</SectionLoader>;
 }
+/** The older dotted-orb panel loader, kept for decorative screens. */
+export { OrbPanelLoader };
 
 /** Large decorative orb (landing pages, empty states), brand-tinted by default. */
 export function BrandOrb({ state = "breathing", size = 160, tint = "#a8121b", className }: {

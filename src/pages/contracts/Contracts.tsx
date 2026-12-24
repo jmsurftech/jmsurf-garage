@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileSignature, Plus, Upload, CalendarClock, ShieldAlert, Wallet, Clock, Users, Search, Sparkles } from "lucide-react";
@@ -158,7 +159,7 @@ export function PartyPicker({ kind, setKind, party, setParty, kinds = ["customer
         <div className="rounded-xl border border-border">
           <input className="fi rounded-b-none border-0 border-b" placeholder={`Search ${PARTY_LABEL[kind].toLowerCase()}s`} value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
           <ul className="max-h-56 overflow-auto">
-            {isLoading && <li className="p-3 text-sm text-muted-foreground">Loading…</li>}
+            {isLoading && <li className="p-3 text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></li>}
             {!isLoading && list.length === 0 && <li className="p-3 text-sm text-muted-foreground">Nobody found.</li>}
             {list.map((p) => (
               <li key={p.id}><button type="button" className="w-full px-3 py-2 text-left text-sm hover:bg-muted" onClick={() => setParty(p)}>

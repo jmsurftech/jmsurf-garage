@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MessageSquare, MessageCircle, Save, Send, Wallet, Plus, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -137,7 +138,7 @@ export default function AdminMessagingPanel() {
         <div className="border-b border-border/60 p-2">
           <SearchBox value={q} onChange={setQ} placeholder="Search companies" className="w-full min-w-0 sm:w-64" />
         </div>
-        {isLoading ? <p className="p-6 text-sm text-muted-foreground">Loading…</p> : filtered.length === 0 ? <EmptyState title="No companies found" className="py-10" /> : (
+        {isLoading ? <p className="p-6 text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p> : filtered.length === 0 ? <EmptyState title="No companies found" className="py-10" /> : (
           <div className="max-h-[420px] overflow-auto">
             <table className="dt">
               <thead><tr><th>Company</th><th className="num">Units left</th><th className="num">Sent</th><th /></tr></thead>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import { Play, Square, Check, ChevronLeft, PackagePlus, Wrench, LogOut, RefreshCw } from "lucide-react";
@@ -161,7 +162,7 @@ export default function MechanicApp() {
       <div className="mb-3 flex items-center justify-between">
         <div><p className="text-xs text-muted-foreground">Mechanic</p><h1 className="font-display text-lg font-bold">{String(profile?.display_name || "My jobs").split(" ")[0]}</h1></div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => refetch()} className="rounded-xl border border-border p-2" aria-label="Refresh"><RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} /></button>
+          <button type="button" onClick={() => refetch()} className="rounded-xl border border-border p-2" aria-label="Refresh">{isFetching ? <Loader kind="sweep" size="sm" /> : <RefreshCw className="h-4 w-4" />}</button>
           <a href={href("/garage")} className="rounded-xl border border-border p-2" aria-label="Workshop"><Wrench className="h-4 w-4" /></a>
           {signOut && <button type="button" onClick={() => signOut()} className="rounded-xl border border-border p-2" aria-label="Sign out"><LogOut className="h-4 w-4" /></button>}
         </div>

@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/kit";
+import { Loader } from "@/components/Loader";
 import { useMemo, useState } from "react";
 import { PagedRows } from "@/components/Pager";
 import { useProductBatches, useUpsertBatch, useDeleteBatch, type ProductBatch } from "@/hooks/useBatches";
@@ -187,7 +188,7 @@ export default function InventoryBatches() {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">Loading…</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground"><Loader kind="dots" label="Loading" /></TableCell></TableRow>
               ) : filtered.length === 0 ? (
                 <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No batches match your filters.</TableCell></TableRow>
               ) : <PagedRows rows={filtered} colSpan={7}>{(pageRows) => pageRows.map((b) => {

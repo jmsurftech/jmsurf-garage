@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQuery } from "@tanstack/react-query";
 import { HeartPulse, Bug, CheckCircle2, XCircle, ExternalLink, RefreshCw } from "lucide-react";
 import { formatDistanceToNowStrict, format } from "date-fns";
@@ -54,7 +55,7 @@ export default function AdminHealth() {
         actions={<>
           <PickMenu ariaLabel="Period" value={range} onChange={(v) => setRange(v as any)} options={[{ value: "24h", label: "24 hours" }, { value: "7d", label: "7 days" }, { value: "30d", label: "30 days" }]} />
           <button type="button" className={cn(btnCls, "w-9 px-0")} onClick={() => refetch()} disabled={isFetching} aria-label="Refresh" title="Refresh">
-            <RefreshCw className={isFetching ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            {isFetching ? <Loader kind="sweep" size="sm" /> : <RefreshCw className="h-4 w-4" />}
           </button>
           <MoreMenu items={[{ label: "Public status page", icon: ExternalLink, href: "/status", newTab: true }]} />
         </>} />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Settings2, Plus, Trash2, Loader2, ArrowUp, ArrowDown } from "lucide-react";
 import { PageHeader, Panel, Segmented, Field } from "@/components/kit";
 import { Switch } from "@/components/ui/switch";
@@ -177,7 +178,7 @@ export default function WorkshopSettings() {
     if (r.error) return toast({ title: "Not added", description: r.error.message, variant: "destructive" });
     setBay({ name: "", kind: bay.kind }); void refetchBays();
   };
-  const saveBtn = <button type="button" disabled={saving} onClick={save} className="inline-flex h-9 items-center gap-1 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">{saving && <Loader2 className="h-4 w-4 animate-spin" />}Save</button>;
+  const saveBtn = <button type="button" disabled={saving} onClick={save} className="inline-flex h-9 items-center gap-1 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">{saving && <Loader kind="sweep" size="sm" />}Save</button>;
 
   return (
     <div className="space-y-3">

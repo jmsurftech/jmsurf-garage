@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQueryClient } from "@tanstack/react-query";
 import { Boxes } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -142,7 +143,7 @@ export default function BulkAdjustStock({ open, onClose, products, locationId, l
                   </td>
                 </tr>
               ))}
-              {plan.length === 0 && <tr><td colSpan={4} className="py-8 text-center text-sm text-muted-foreground">Loading…</td></tr>}
+              {plan.length === 0 && <tr><td colSpan={4} className="py-8 text-center text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></td></tr>}
             </tbody>
           </table>
         </div>

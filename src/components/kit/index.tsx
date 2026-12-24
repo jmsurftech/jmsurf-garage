@@ -546,7 +546,7 @@ export function RecordSplit({ title, listTo, rows, currentId, hrefOf, loading, c
             </Link>
           ))}
           {loading && !rows.length && Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="rec-rail-row space-y-1.5" aria-hidden><div className="h-3.5 w-3/4 animate-pulse rounded bg-muted" /><div className="h-3 w-1/2 animate-pulse rounded bg-muted/70" /></div>
+            <div key={i} className="rec-rail-row space-y-1.5" aria-hidden><div className="h-3.5 w-3/4 rounded jm-skel" /><div className="h-3 w-1/2 rounded /70 jm-skel" /></div>
           ))}
           {!loading && !shown.length && <p className="px-3 py-8 text-center text-xs text-muted-foreground">Nothing found.</p>}
         </nav>

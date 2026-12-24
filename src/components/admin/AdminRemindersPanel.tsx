@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQuery } from "@tanstack/react-query";
 import { BellRing, Save, Send, Mail, MessageSquare, MessageCircle, RefreshCw } from "lucide-react";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -146,8 +147,8 @@ export default function AdminRemindersPanel() {
       <Button onClick={save} disabled={saving}>{saving ? <OrbSpinner /> : <Save />} Save reminders</Button>
 
       <Panel title="Ending soon" icon={BellRing} description="Next 7 days and the last 14." flush
-        actions={<Button size="sm" variant="outline" onClick={() => due.refetch()} aria-label="Refresh"><RefreshCw className={due.isFetching ? "animate-spin" : ""} /><span className="hidden sm:inline">Refresh</span></Button>}>
-        {due.isLoading ? <p className="p-6 text-sm text-muted-foreground">Loading…</p> : !(due.data || []).length ? <EmptyState icon={BellRing} title="No packages ending around now" className="py-10" /> : (
+        actions={<Button size="sm" variant="outline" onClick={() => due.refetch()} aria-label="Refresh">{due.isFetching ? <Loader kind="sweep" size="sm" /> : <RefreshCw />}<span className="hidden sm:inline">Refresh</span></Button>}>
+        {due.isLoading ? <p className="p-6 text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p> : !(due.data || []).length ? <EmptyState icon={BellRing} title="No packages ending around now" className="py-10" /> : (
           <div className="max-h-[420px] overflow-auto">
             <table className="dt">
               <thead><tr><th>Company</th><th>Package</th><th>Ends</th><th>Contact</th><th /></tr></thead>

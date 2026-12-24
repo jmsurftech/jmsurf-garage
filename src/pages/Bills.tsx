@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, ReceiptText, Wallet, History, RotateCcw, AlertTriangle, CheckCircle2, ShoppingBag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -107,7 +108,7 @@ function HistoryModal({ bill, onClose }: { bill: any; onClose: () => void }) {
   });
   return (
     <Modal open onClose={onClose} icon={History} title="Payment history" description={`${bill.name} · ${formatKES(Number(bill.amount))} total`} size="lg">
-      {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : data.length === 0 ? <EmptyState title="No payments yet" className="py-8" /> : (
+      {isLoading ? <p className="text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p> : data.length === 0 ? <EmptyState title="No payments yet" className="py-8" /> : (
         <ul className="divide-y divide-border">
           <PagedRows rows={data} list>{(pageRows) => pageRows.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 py-3 text-sm">

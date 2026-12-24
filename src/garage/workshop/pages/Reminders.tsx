@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQuery } from "@tanstack/react-query";
 import { BellRing, Loader2, Send, Eye } from "lucide-react";
 import { PageHeader, Panel, Field, StatusPill, btnCls, btnPrimaryCls } from "@/components/kit";
@@ -60,8 +61,8 @@ export default function Reminders() {
   return (
     <div className="space-y-3">
       <PageHeader title="Service reminders" icon={BellRing} actions={<>
-        <button type="button" disabled={!!busy} onClick={preview} className={btnCls}>{busy === "preview" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}<span className="hidden sm:inline">Due today</span></button>
-        <button type="button" disabled={!!busy} onClick={save} className={btnPrimaryCls}>{busy === "save" && <Loader2 className="h-4 w-4 animate-spin" />}Save</button>
+        <button type="button" disabled={!!busy} onClick={preview} className={btnCls}>{busy === "preview" ? <Loader kind="sweep" size="sm" /> : <Eye className="h-4 w-4" />}<span className="hidden sm:inline">Due today</span></button>
+        <button type="button" disabled={!!busy} onClick={save} className={btnPrimaryCls}>{busy === "save" && <Loader kind="sweep" size="sm" />}Save</button>
       </>} />
 
       <Panel title="Sending">
@@ -83,7 +84,7 @@ export default function Reminders() {
                 <label className="flex items-center gap-2 text-sm font-semibold"><Switch checked={cfg.kinds[k].on} onCheckedChange={(v) => setKind(k, { on: v })} />{KIND_LABEL[k]}</label>
                 {k !== "winback" && <label className="flex items-center gap-1 text-xs">{k === "booking" ? "Days before" : "Days before due"}<input className="fi h-8 w-16 py-0" inputMode="numeric" value={cfg.kinds[k].lead_days} onChange={(e) => setKind(k, { lead_days: Number(e.target.value) || 0 })} /></label>}
                 {k === "winback" && <label className="flex items-center gap-1 text-xs">Months after the last visit<input className="fi h-8 w-24 py-0" value={cfg.winback_months.join(",")} onChange={(e) => setCfg({ ...cfg, winback_months: e.target.value.split(",").map((x) => Number(x.trim())).filter((n) => n > 0) })} /></label>}
-                <button type="button" disabled={!!busy} onClick={() => test(k)} className="ml-auto inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2 text-xs">{busy === `test-${k}` ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}Test</button>
+                <button type="button" disabled={!!busy} onClick={() => test(k)} className="ml-auto inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2 text-xs">{busy === `test-${k}` ? <Loader kind="sweep" size="sm" /> : <Send className="h-3 w-3" />}Test</button>
               </div>
               <div className="mt-2">
                 <SmsTextBox rows={2} value={lang === "sw" ? cfg.kinds[k].text_sw : cfg.kinds[k].text_en} onChange={(v) => setKind(k, lang === "sw" ? { text_sw: v } : { text_en: v })} />
@@ -94,7 +95,7 @@ export default function Reminders() {
       </Panel>
 
       {due && (
-        <Panel title={`Due now: ${due.length}`} actions={due.length > 0 && <button type="button" disabled={!!busy || !cfg.enabled} onClick={run} className="inline-flex h-8 items-center gap-1 rounded-xl bg-primary px-2.5 text-xs font-semibold text-primary-foreground disabled:opacity-50">{busy === "run" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}Send now</button>} flush>
+        <Panel title={`Due now: ${due.length}`} actions={due.length > 0 && <button type="button" disabled={!!busy || !cfg.enabled} onClick={run} className="inline-flex h-8 items-center gap-1 rounded-xl bg-primary px-2.5 text-xs font-semibold text-primary-foreground disabled:opacity-50">{busy === "run" && <Loader kind="sweep" size="sm" />}Send now</button>} flush>
           {!due.length ? <p className="p-4 text-sm text-muted-foreground">Nothing is due today.</p> : (
             <div className="divide-y divide-border">{due.map((d) => <div key={d.key} className="px-3 py-2 text-sm"><span className="font-medium">{KIND_LABEL[d.kind as ReminderKind]}</span> · <span className="text-muted-foreground">{d.to}</span><p className="text-xs text-muted-foreground">{d.text}</p></div>)}</div>
           )}

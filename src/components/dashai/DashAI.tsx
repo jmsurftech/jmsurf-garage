@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { scrollBehavior } from "@/lib/useDialog";
 import { Link, useNavigate } from "react-router-dom";
 import { Sparkles, Send, Mic, MicOff, Volume2, VolumeX, X, Check, Loader2, Maximize2, Trash2, Paperclip, AudioLines } from "lucide-react";
@@ -372,7 +373,7 @@ export function DashAIChat({ full, onClose }: { full?: boolean; onClose?: () => 
                 <div key={a.id} className="mt-2 rounded-xl border border-border bg-card p-2.5 text-foreground">
                   <p className="text-xs font-semibold">{a.summary}</p>
                   {a.state === "pending" && <div className="mt-2 flex gap-2"><button onClick={() => void act(i, a, true)} className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"><Check className="h-3.5 w-3.5" /> Confirm</button><button onClick={() => void act(i, a, false)} className="rounded-lg border border-border px-3 py-1.5 text-xs">Cancel</button></div>}
-                  {a.state === "running" && <p className="mt-1 text-xs text-muted-foreground"><Loader2 className="mr-1 inline h-3 w-3 animate-spin" />Working…</p>}
+                  {a.state === "running" && <p className="mt-1 text-xs text-muted-foreground"><Loader kind="sweep" size="sm" className="mr-1" />Working…</p>}
                   {a.state === "done" && <p className="mt-1 text-xs text-success"><Check className="mr-1 inline h-3 w-3" />Done</p>}
                   {a.state === "cancelled" && <p className="mt-1 text-xs text-muted-foreground">Cancelled</p>}
                 </div>
@@ -380,7 +381,7 @@ export function DashAIChat({ full, onClose }: { full?: boolean; onClose?: () => 
             </div>
           </div>
         ))}
-        {busy && <div className="flex justify-start"><div className="rounded-2xl rounded-bl-md bg-muted px-3.5 py-2.5 text-sm text-muted-foreground"><Loader2 className="mr-1.5 inline h-4 w-4 animate-spin" />Garage AI is looking at your data…</div></div>}
+        {busy && <div className="flex justify-start"><div className="rounded-2xl rounded-bl-md bg-muted px-3.5 py-2.5 text-sm text-muted-foreground"><Loader kind="sweep" size="sm" className="mr-1.5" />Garage AI is looking at your data…</div></div>}
         <div ref={end} />
       </div>
       {talk !== "off" && (

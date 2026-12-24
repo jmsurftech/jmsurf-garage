@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Loader } from "@/components/Loader";
 import { Orb } from "@/components/Orb";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -89,7 +90,7 @@ export default function AdminDashboard() {
       <PageHeader title="Dashboard" icon={BarChart3} actions={<>
         <Orb state={isFetching ? "working" : "connecting"} size={20} theme="dark" label={isFetching ? "Refreshing" : "Live"} className="mr-1 hidden sm:block" />
         <button type="button" className={btnCls} onClick={() => refetch()} disabled={isFetching} aria-label="Refresh">
-          <RefreshCw className={isFetching ? "h-4 w-4 animate-spin" : "h-4 w-4"} /><span className="hidden sm:inline">Refresh</span>
+          {isFetching ? <Loader kind="sweep" size="sm" /> : <RefreshCw className="h-4 w-4" />}<span className="hidden sm:inline">Refresh</span>
         </button>
       </>} />
 

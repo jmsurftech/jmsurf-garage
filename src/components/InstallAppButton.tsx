@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { createPortal } from "react-dom";
 import { DialogBox } from "@/components/DialogBox";
 import { Download, X, Loader2, Share, PlusSquare, ExternalLink, CheckCircle2 } from "lucide-react";
@@ -142,7 +143,7 @@ export default function InstallAppButton({ className }: { className?: string }) 
                 <p className="text-xs text-muted-foreground">Apple does not let websites install themselves, so these two taps are needed once.</p>
               </div>
             ) : !waited ? (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Getting the app ready to install…</p>
+              <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader kind="sweep" size="sm" /> Getting the app ready to install…</p>
             ) : (
               <div className="space-y-2 text-sm">
                 <p className="text-muted-foreground">Your browser did not offer the install box. Install it from the browser menu:</p>

@@ -4,6 +4,7 @@
  * The server (messaging.js) applies the choices to every message it sends.
  */
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ListChecks, Smartphone, MessageCircle, Save, History, Receipt, BellRing, Lock, ScrollText, AlertTriangle } from "lucide-react";
@@ -213,7 +214,7 @@ export function SmsTopupHistory() {
   const rows = data?.topups || [];
   return (
     <Panel title="Top-up history" icon={History} flush>
-      {isLoading ? <p className="p-4 text-sm text-muted-foreground">Loading…</p> : data && !data.ok ? <p className="p-4 text-sm text-destructive">{data.error}</p> : !rows.length ? (
+      {isLoading ? <p className="p-4 text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p> : data && !data.ok ? <p className="p-4 text-sm text-destructive">{data.error}</p> : !rows.length ? (
         <EmptyState icon={History} title="No top-ups yet" description="Top-ups you make here with M-Pesa show up in this list." />
       ) : (
         <TableWrap><table className="dt w-full"><thead><tr><th>When</th><th className="text-right">Amount</th><th className="hidden sm:table-cell">Paid from</th><th className="hidden sm:table-cell text-right">About</th><th>Status</th></tr></thead><tbody>
@@ -247,7 +248,7 @@ export function SmsUsageLog() {
         { value: "whatsapp", label: "WhatsApp" },
         { value: "failed", label: "Failed", count: all.filter((r) => r.status !== "sent").length },
       ]} />}>
-      {isLoading ? <p className="p-4 text-sm text-muted-foreground">Loading…</p> : data && !data.ok ? <p className="p-4 text-sm text-destructive">{data.error}</p> : !rows.length ? (
+      {isLoading ? <p className="p-4 text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p> : data && !data.ok ? <p className="p-4 text-sm text-destructive">{data.error}</p> : !rows.length ? (
         <EmptyState icon={ScrollText} title="Nothing here yet" description="Messages appear here as they go out." />
       ) : (
         <TableWrap><table className="dt w-full"><thead><tr><th>When</th><th>What</th><th>To</th><th className="hidden md:table-cell">Message</th><th className="text-right">Cost</th><th>Status</th></tr></thead><tbody>

@@ -326,7 +326,7 @@ function Modules() {
         <SectionTitle eyebrow="Modules" title={<Title text={HOME_HEADINGS.modules} highlight={3} />} text="Garage Core is in every plan. Add a module for each thing your business does, each free for 14 days." />
         <div className="mt-8 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden">
           {["all", ...MODULE_CATEGORIES].map((c) => (
-            <button key={c} onClick={() => setCat(c)} className={cn("shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors", cat === c ? "bg-primary text-primary-foreground" : "text-muted-foreground ring-1 ring-border hover:text-foreground")}>
+            <button key={c} onClick={() => setCat(c)} className={cn("min-h-11 shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors", cat === c ? "bg-primary text-primary-foreground" : "text-muted-foreground ring-1 ring-border hover:text-foreground")}>
               {c === "all" ? "All" : c}
             </button>
           ))}
@@ -458,9 +458,9 @@ export function Footer({ phone, email }: { phone: string; email: string }) {
           <div>
             <DashLogo tone={darkMode ? "light" : "dark"} tagline="Garage management" />
             <p className="mt-4 max-w-xs text-sm">Garage management software for Kenya, from the roadside fundi to the dealer.</p>
-            <div className="mt-4 space-y-1.5 text-sm">
-              {phone && <a href={`tel:${phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-foreground"><Phone className="h-4 w-4 shrink-0" />{phone} <span className="text-xs">(call or WhatsApp)</span></a>}
-              {email && <a href={`mailto:${email}`} className="flex items-center gap-2 hover:text-foreground"><Mail className="h-4 w-4 shrink-0" />{email}</a>}
+            <div className="mt-4 text-sm">
+              {phone && <a href={`tel:${phone.replace(/\s/g, "")}`} className="flex min-h-11 items-center gap-2 hover:text-foreground"><Phone className="h-4 w-4 shrink-0" />{phone} <span className="text-xs">(call or WhatsApp)</span></a>}
+              {email && <a href={`mailto:${email}`} className="flex min-h-11 items-center gap-2 hover:text-foreground"><Mail className="h-4 w-4 shrink-0" />{email}</a>}
               <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" />{CONTACT.address}</p>
             </div>
             <SocialIcons size="md" className="-ml-2 mt-4 flex-wrap" />

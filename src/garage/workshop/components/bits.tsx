@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Loader } from "@/components/Loader";
 import { Camera, Check, Loader2, Mic, Plus, Search, Square, Trash2, Eye, EyeOff, Car, Video } from "lucide-react";
 import { Pill } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
@@ -73,7 +74,7 @@ export function VehicleQuickForm({ initialPlate = "", customerId, onSaved, onCan
       <div className="flex justify-end gap-2">
         {onCancel && <button type="button" className="h-9 rounded-xl border border-border px-3 text-sm" onClick={onCancel}>Cancel</button>}
         <button type="button" disabled={saving} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60" onClick={save}>
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Save vehicle
+          {saving ? <Loader kind="sweep" size="sm" /> : <Check className="h-4 w-4" />} Save vehicle
         </button>
       </div>
     </div>
@@ -220,7 +221,7 @@ export function MediaStrip({ media, meta, onChange, compact, allowVoice = true }
       <div className="flex flex-wrap gap-2">
         <input ref={fileRef} type="file" accept="image/*,video/*" capture="environment" multiple className="hidden" onChange={(e) => upload(e.target.files)} />
         <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 text-xs font-medium hover:bg-muted disabled:opacity-60">
-          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />} Photo / video
+          {busy ? <Loader kind="sweep" size="sm" /> : <Camera className="h-3.5 w-3.5" />} Photo / video
         </button>
         {allowVoice && typeof window !== "undefined" && "MediaRecorder" in window && (
           <button type="button" disabled={busy} onClick={record} className={cn("inline-flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium disabled:opacity-60", rec ? "border-destructive bg-destructive text-white" : "border-border bg-card hover:bg-muted")}>

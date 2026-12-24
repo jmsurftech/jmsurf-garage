@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Loader } from "@/components/Loader";
 import { useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { CalendarClock, Clock, CheckCircle2, Ticket, MapPin, GraduationCap, PlayCircle, Circle, ChevronLeft, ChevronRight, Smartphone, Loader2 } from "lucide-react";
@@ -62,7 +63,7 @@ export function BookPage() {
   };
 
   if (error && !info) return <Shell title="Book an appointment"><Card><Err text={error} /></Card></Shell>;
-  if (!info) return <Shell title="Book an appointment"><Card><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></Card></Shell>;
+  if (!info) return <Shell title="Book an appointment"><Card><span className="flex justify-center text-primary"><Loader kind="sweep" size="md" /></span></Card></Shell>;
   if (done) return (
     <Shell title="Book an appointment" company={info.company} logo={info.logo}>
       <Card className="text-center"><CheckCircle2 className="mx-auto h-14 w-14 text-success" /><h1 className="mt-4 font-display text-2xl font-bold">You're booked</h1><p className="mt-2 text-muted-foreground">{type.name} on {done.when} · reference {done.number}. We've sent you an SMS.</p></Card>
@@ -95,7 +96,7 @@ export function BookPage() {
               ); })}
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {slots === null ? <Loader2 className="h-5 w-5 animate-spin text-primary" /> : !slots.length ? <p className="col-span-full text-sm text-muted-foreground">No free times on this day.</p>
+              {slots === null ? <Loader kind="sweep" size="md" className="text-primary" /> : !slots.length ? <p className="col-span-full text-sm text-muted-foreground">No free times on this day.</p>
                 : slots.map((s) => <button key={s} onClick={() => setSlot(s)} className={cn("rounded-xl border py-2 text-sm font-semibold", slot === s ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary/40")}>{localTime(s)}</button>)}
             </div>
           </Card>
@@ -111,7 +112,7 @@ export function BookPage() {
             </div>
             {error && <div className="mt-3"><Err text={error} /></div>}
             <button disabled={busy || !f.name || !f.phone} onClick={() => void book()} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-50">
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarClock className="h-4 w-4" />} Book {type.name} at {localTime(slot)}
+              {busy ? <Loader kind="sweep" size="sm" /> : <CalendarClock className="h-4 w-4" />} Book {type.name} at {localTime(slot)}
             </button>
           </Card>
         )}
@@ -134,7 +135,7 @@ export function EventsPage() {
     setBusy(true); setError("");
     try { setDone(await pub("events/register", { event: open.id, ...f })); } catch (e: any) { setError(e.message); } finally { setBusy(false); }
   };
-  if (!data) return <Shell title="Events"><Card>{error ? <Err text={error} /> : <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}</Card></Shell>;
+  if (!data) return <Shell title="Events"><Card>{error ? <Err text={error} /> : <span className="flex justify-center text-primary"><Loader kind="sweep" size="md" /></span>}</Card></Shell>;
   return (
     <Shell title="Events" company={data.company} logo={data.logo}>
       {done ? (
@@ -159,7 +160,7 @@ export function EventsPage() {
           </div>
           {error && <div className="mt-3"><Err text={error} /></div>}
           <button disabled={busy || !f.name || !f.phone || open.seats_left === 0} onClick={() => void reg()} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-50">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ticket className="h-4 w-4" />} {open.seats_left === 0 ? "Sold out" : open.price > 0 ? `Get a ticket · ${kes(open.price)}` : "Register free"}
+            {busy ? <Loader kind="sweep" size="sm" /> : <Ticket className="h-4 w-4" />} {open.seats_left === 0 ? "Sold out" : open.price > 0 ? `Get a ticket · ${kes(open.price)}` : "Register free"}
           </button>
         </Card>
       ) : (
@@ -199,7 +200,7 @@ export function LearnPage() {
   const [msg, setMsg] = useState("");
   const load = () => pub(`learn?k=${encodeURIComponent(k)}`).then((d) => { setData(d); }).catch((e) => setError(e.message));
   useEffect(() => { void load(); }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!data) return <Shell title="Course"><Card>{error ? <Err text={error} /> : <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}</Card></Shell>;
+  if (!data) return <Shell title="Course"><Card>{error ? <Err text={error} /> : <span className="flex justify-center text-primary"><Loader kind="sweep" size="md" /></span>}</Card></Shell>;
   const l = data.lessons[i];
   const complete = async () => {
     setMsg("");

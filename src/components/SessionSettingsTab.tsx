@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Save, Clock, Sunrise } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -108,7 +109,7 @@ export default function SessionSettingsTab({ scope, canManage }: Props) {
 
   const isAdmin = scope === "admin";
 
-  if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (loading) return <p className="text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p>;
 
   return (
     <div className="space-y-5">

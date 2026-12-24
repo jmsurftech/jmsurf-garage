@@ -1,4 +1,5 @@
 import "@/styles/clean.css";
+import { Loader } from "@/components/Loader";
 import { X, Edit, Package } from "lucide-react";
 import { DialogBox } from "@/components/DialogBox";
 import { formatKES } from "@/lib/format";
@@ -57,7 +58,7 @@ export default function ProductDetailDialog({
 
         <div className="overflow-y-auto">
           {isLoading ? (
-            <p className="text-sm text-muted-foreground p-5">Loading…</p>
+            <p className="text-sm text-muted-foreground p-5"><Loader kind="dots" label="Loading" /></p>
           ) : variants.length === 0 ? (
             <div className="p-5 grid grid-cols-2 gap-3 text-sm">
               <div><p className="text-xs text-muted-foreground">Selling price</p><p className="font-medium">{formatKES(Number(product.price) || 0)}</p></div>

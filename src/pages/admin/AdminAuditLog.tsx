@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
 import { Activity, Users, CreditCard, Building2, Package, RefreshCw, ShieldAlert, UserCog, ToggleRight, Download } from "lucide-react";
@@ -156,7 +157,7 @@ export default function AdminAuditLog() {
             { value: "all", label: "Everything" },
           ]} />
           <button type="button" className={cn(btnCls, "w-9 px-0")} onClick={loadAudit} disabled={loading} aria-label="Refresh" title="Refresh">
-            <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            {loading ? <Loader kind="sweep" size="sm" /> : <RefreshCw className="h-4 w-4" />}
           </button>
           <ExportMenu items={[{ label: "Events CSV", icon: Download, onSelect: exportCsv, disabled: !filtered.length }]} />
         </>} />

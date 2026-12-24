@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -304,7 +305,7 @@ function DailyReport() {
             </div>
           ))}
         </div>
-      ) : <p className="text-sm text-muted-foreground">Loading…</p>}
+      ) : <p className="text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p>}
     </Panel>
   );
 }

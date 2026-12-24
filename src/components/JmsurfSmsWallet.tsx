@@ -1,3 +1,4 @@
+import { Loader } from "@/components/Loader";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Wallet, RefreshCw, Smartphone, CheckCircle2, XCircle, AlertTriangle, ExternalLink } from "lucide-react";
@@ -50,7 +51,7 @@ export function JmsurfSmsWallet({ className, compact, lowAt }: { className?: str
             </p>
           ) : data ? <p className="text-sm text-destructive">{data.error}</p> : <OrbSpinner className="size-5" />}
         </div>
-        <Button size={compact ? "sm" : "default"} variant="ghost" onClick={() => refetch()} disabled={isFetching} aria-label="Refresh balance"><RefreshCw className={cn(isFetching && "animate-spin")} /></Button>
+        <Button size={compact ? "sm" : "default"} variant="ghost" onClick={() => refetch()} disabled={isFetching} aria-label="Refresh balance">{isFetching ? <Loader kind="sweep" size="sm" /> : <RefreshCw />}</Button>
         <Button size={compact ? "sm" : "default"} onClick={() => setTopup(true)}><Smartphone /> Top up</Button>
       </div>
       {low && (
@@ -117,7 +118,7 @@ function TopupModal({ onClose, rate, builtin, min = 10 }: { onClose: () => void;
       )}
       {state.step !== "form" && (
         <div className="flex flex-col items-center gap-3 py-6 text-center">
-          {state.step === "waiting" ? <OrbSpinner className="size-14" /> : state.step === "done" ? <CheckCircle2 className="h-12 w-12 text-success" /> : <XCircle className="h-12 w-12 text-destructive" />}
+          {state.step === "waiting" ? <span className="text-primary"><Loader kind="pulse" size="xl" label="Waiting for M-Pesa" /></span> : state.step === "done" ? <CheckCircle2 className="h-12 w-12 text-success" /> : <XCircle className="h-12 w-12 text-destructive" />}
           <p className="font-medium">{state.msg}</p>
           {state.step === "waiting" && state.estimate ? <p className="text-sm text-muted-foreground">About {state.estimate.toLocaleString()} SMS.</p> : null}
         </div>

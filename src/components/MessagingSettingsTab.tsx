@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQueryClient } from "@tanstack/react-query";
 import { confirmAction } from "@/components/books/confirm";
 import { MessageSquare, MessageCircle, Send, Save, Wallet, ExternalLink, CheckCircle2, QrCode, Inbox, Unlink, FileText } from "lucide-react";
@@ -98,7 +99,7 @@ export default function MessagingSettingsTab({ canManage, hideSms }: { canManage
     setBalance(r?.ok ? `${Number(r.balance).toLocaleString()} units${r.sandbox ? " (test key)" : ""}` : r?.error || "Unavailable");
   };
 
-  if (isLoading) return <Panel title="Messaging"><p className="text-sm text-muted-foreground">Loading…</p></Panel>;
+  if (isLoading) return <Panel title="Messaging"><p className="text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p></Panel>;
 
   const modeOptions = (platformOk: boolean) => [
     { value: "off", label: "Off" },

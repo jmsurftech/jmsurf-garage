@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { WifiOff, RefreshCw, CloudOff, AlertTriangle, X, RotateCcw, Trash2, CheckCircle2 } from "lucide-react";
 import { DialogBox } from "@/components/DialogBox";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
@@ -38,7 +39,7 @@ export default function OfflineIndicator() {
       <div className={cn("offline-pill fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-50 flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium shadow-lg md:bottom-4 md:right-4", onTill && "md:left-4 md:right-auto", tone)} role="status">
         {!online ? <><WifiOff className="h-4 w-4" /><span>Offline · work carries on{waiting ? ` · ${waiting} change${waiting === 1 ? "" : "s"} saved on this device` : ""}</span></>
           : box.held && box.pending ? <><AlertTriangle className="h-4 w-4" /><span>{box.pending} change{box.pending === 1 ? "" : "s"} waiting · another tab switched company; press Continue here to send them</span></>
-          : syncing ? <><RefreshCw className="h-4 w-4 animate-spin" /><span>Sending {waiting} change{waiting === 1 ? "" : "s"}…</span></>
+          : syncing ? <><Loader kind="sweep" size="sm" /><span>Sending {waiting} change{waiting === 1 ? "" : "s"}…</span></>
           : box.failed ? <><AlertTriangle className="h-4 w-4" /><span>{box.failed} change{box.failed === 1 ? "" : "s"} could not be saved</span></>
           : waiting ? <><CloudOff className="h-4 w-4" /><span>{waiting} waiting</span><button type="button" onClick={() => { void drainOutbox(); void pos.processQueue(); }} className="rounded-full bg-white/20 px-2 py-0.5 text-xs hover:bg-white/30">Send now</button></>
           : <><CheckCircle2 className="h-4 w-4" /><span>Back online · {justSynced} change{justSynced === 1 ? "" : "s"} saved</span></>}

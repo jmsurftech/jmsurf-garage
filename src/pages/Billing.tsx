@@ -1,3 +1,4 @@
+import { Loader } from "@/components/Loader";
 import { useEffect, useRef, useState } from "react";
 import { scrollBehavior } from "@/lib/useDialog";
 import { moduleName } from "@/lib/modules";
@@ -507,7 +508,7 @@ export default function Billing() {
           </div>
 
           {isLoading ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-72 animate-pulse rounded-3xl bg-muted" />)}</div>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-72 rounded-3xl jm-skel" />)}</div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {plans.map((plan) => {
@@ -593,7 +594,7 @@ export default function Billing() {
                         : <>An M-Pesa prompt for <strong className="text-foreground">KES {amount.toLocaleString()}</strong> was sent to <strong className="text-foreground">{phone}</strong>. Enter your PIN to pay.</>}
                     </p>
                   </div>
-                  <p className="inline-flex items-center gap-2 text-xs text-muted-foreground"><OrbSpinner className="w-3.5 h-3.5" /> Waiting for confirmation…</p>
+                  <p className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Loader kind="pulse" size="sm" label="Waiting for confirmation" /> Waiting for confirmation…</p>
                   <Button variant="outline" className="w-full rounded-xl" onClick={stopWaiting}>Close</Button>
                 </div>
               ) : outcome?.kind === "paid" ? (

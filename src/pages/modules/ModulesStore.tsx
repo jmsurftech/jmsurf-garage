@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { openCallCentre } from "@/pages/callcentre/CallCentre";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -190,7 +191,7 @@ export default function ModulesStore() {
         ) : (
           <button disabled={busy === m.key || !isAdmin} onClick={() => void activate(m)}
             className={cn("inline-flex items-center justify-center gap-1.5 rounded-xl bg-foreground px-3.5 py-2 text-sm font-semibold text-background hover:bg-foreground/90 disabled:opacity-50", big && "flex-1")}>
-            {busy === m.key ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-background border-t-transparent" /> : <Power className="h-4 w-4" />}
+            {busy === m.key ? <Loader kind="sweep" size="sm" /> : <Power className="h-4 w-4" />}
             {m.key === "callcentre" ? "Get it at JMSURF CALL CENTRE" : switchLabel(m)}
           </button>
         )}

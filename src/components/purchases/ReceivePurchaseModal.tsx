@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQueryClient } from "@tanstack/react-query";
 import { PackageCheck, Wallet } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -101,7 +102,7 @@ export function ReceivePurchaseModal({ po, productMap, onClose }: { po: any; pro
                   <td className="num">{p.qty ? formatKES(p.qty * Number(p.unit_cost)) : "—"}</td>
                 </tr>
               ))}
-              {!plan.length && <tr><td colSpan={6} className="py-8 text-center text-sm text-muted-foreground">Loading…</td></tr>}
+              {!plan.length && <tr><td colSpan={6} className="py-8 text-center text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></td></tr>}
             </tbody>
           </table>
         </div>

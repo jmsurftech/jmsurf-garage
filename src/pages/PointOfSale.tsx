@@ -1834,13 +1834,13 @@ export default function PointOfSale() {
     return (
       <div className="flex gap-4 h-[calc(100svh-6.5rem)]">
         <div className="flex-1 space-y-3">
-          <div className="h-12 rounded-2xl bg-muted animate-pulse" />
-          <div className="h-8 w-2/3 rounded-full bg-muted animate-pulse" />
+          <div className="h-12 rounded-2xl jm-skel" />
+          <div className="h-8 w-2/3 rounded-full jm-skel" />
           <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3">
-            {Array.from({ length: 18 }).map((_, i) => <div key={i} className="aspect-[4/5] rounded-2xl bg-muted animate-pulse" />)}
+            {Array.from({ length: 18 }).map((_, i) => <div key={i} className="aspect-[4/5] rounded-2xl jm-skel" />)}
           </div>
         </div>
-        <div className="hidden md:block w-80 rounded-2xl bg-muted animate-pulse" />
+        <div className="hidden md:block w-80 rounded-2xl jm-skel" />
       </div>
     );
   }

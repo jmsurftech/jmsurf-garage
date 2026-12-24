@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Link } from "react-router-dom";
 import { formatDistanceToNowStrict, format } from "date-fns";
 import { Activity, ArrowLeft, Building2, Download, LogIn, RefreshCw, Users, Wifi } from "lucide-react";
@@ -121,7 +122,7 @@ export default function AdminUsage() {
         actions={<>
           {periodPick}
           <button type="button" className={cn(btnCls, "w-9 px-0")} onClick={() => void load()} disabled={loading} aria-label="Refresh" title="Refresh">
-            <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+            {loading ? <Loader kind="sweep" size="sm" /> : <RefreshCw className="h-4 w-4" />}
           </button>
           <ExportMenu items={[{ label: "Companies CSV", icon: Download, disabled: !list.length, onSelect: () => downloadCsv(`usage-companies-${days}d.csv`,
             ["Company", "People", "Used it", "Sign-ins", "Last sign-in", "Last seen", "Online now", "Days used", "Minutes"],

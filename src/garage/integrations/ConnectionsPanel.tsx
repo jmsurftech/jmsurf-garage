@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Loader } from "@/components/Loader";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Smartphone, MessageSquare, MessageCircle, ShieldCheck, Headset, Copy, Loader2, CheckCircle2, AlertTriangle, PlugZap, ExternalLink, KeyRound, Link2 } from "lucide-react";
@@ -25,7 +26,7 @@ const Btn = ({ onClick, busy, children, primary, disabled }: { onClick: () => vo
   <button type="button" onClick={onClick} disabled={busy || disabled}
     className={primary ? "inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"
       : "inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-medium hover:bg-muted disabled:opacity-50"}>
-    {busy && <Loader2 className="h-4 w-4 animate-spin" />}{children}
+    {busy && <Loader kind="sweep" size="sm" />}{children}
   </button>
 );
 
@@ -38,7 +39,7 @@ export default function ConnectionsPanel({ canManage }: { canManage: boolean }) 
   const status = useQuery({ queryKey: ["garage-connections"], staleTime: 30_000, queryFn: () => garageI<ConnectionStatus>("status") });
   const s = status.data;
   const refresh = () => qc.invalidateQueries({ queryKey: ["garage-connections"] });
-  if (status.isLoading) return <div className="flex justify-center p-10"><Loader2 className="h-5 w-5 animate-spin" /></div>;
+  if (status.isLoading) return <div className="flex justify-center p-10"><Loader kind="sweep" size="md" /></div>;
   if (!s || (s as any).ok === false) return <p className="text-sm text-destructive">{(s as any)?.error || "Could not load the connections."}</p>;
   return (
     <div className="space-y-4">

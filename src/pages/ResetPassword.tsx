@@ -1,4 +1,5 @@
 import AuthShell from "@/components/auth/AuthShell";
+import { Loader } from "@/components/Loader";
 import PageHead from "@/components/PageHead";
 import { useState, useEffect, useRef } from "react";
 import { Turnstile, humanToken, type TurnstileHandle } from "@/components/auth/Turnstile";
@@ -118,7 +119,7 @@ export default function ResetPassword() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="text-center">
-          <span className="mx-auto mb-4 block h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <span className="flex justify-center mb-4 text-primary"><Loader kind="sweep" size="lg" /></span>
           <p className="font-medium">Checking your reset link…</p>
           <p className="text-sm text-muted-foreground mt-2">If this persists, request a new reset link.</p>
         </div>

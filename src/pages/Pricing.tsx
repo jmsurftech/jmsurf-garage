@@ -49,7 +49,7 @@ export default function Pricing() {
             <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">Every plan includes Garage Core. Prices are per garage per month in Kenya shillings, VAT excluded. Pay yearly and get 2 months free. Everything is free for 14 days.</p>
             <div className="mt-8 inline-flex rounded-full bg-muted p-1" role="group" aria-label="Billing period">
               {[["Monthly", false], ["Yearly · 2 months free", true]].map(([l, v]) => (
-                <button key={String(l)} onClick={() => setYear(v as boolean)} className={cn("rounded-full px-4 py-2 text-sm font-semibold", year === v ? "bg-card text-foreground shadow" : "text-muted-foreground")}>{l as string}</button>
+                <button key={String(l)} onClick={() => setYear(v as boolean)} className={cn("min-h-11 rounded-full px-4 py-2 text-sm font-semibold", year === v ? "bg-card text-foreground shadow" : "text-muted-foreground")}>{l as string}</button>
               ))}
             </div>
           </div>

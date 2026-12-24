@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { mpesaReason } from "@/lib/mpesaReason";
@@ -54,7 +55,7 @@ export default function RiderPortal() {
           <p className="font-display font-semibold leading-tight">My deliveries</p>
           <p className="truncate text-xs text-muted-foreground">{profile?.display_name || "Rider"}</p>
         </div>
-        <button type="button" className="rounded-lg p-2 hover:bg-muted" onClick={() => refetch()} aria-label="Refresh"><RefreshCw className={`h-5 w-5 ${isFetching ? "animate-spin" : ""}`} /></button>
+        <button type="button" className="rounded-lg p-2 hover:bg-muted" onClick={() => refetch()} aria-label="Refresh">{isFetching ? <Loader kind="sweep" size="md" /> : <RefreshCw className="h-5 w-5" />}</button>
         {isRider && <button type="button" className="rounded-lg p-2 hover:bg-muted" onClick={() => signOut?.()} aria-label="Sign out"><LogOut className="h-5 w-5" /></button>}
       </header>
 

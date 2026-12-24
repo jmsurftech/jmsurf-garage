@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -126,7 +127,7 @@ export default function RiderApp({ section }: { section: RiderSection }) {
               {sharing ? "Sharing your location with the shop and customers" : gpsError || (pos ? "Location on" : "Waiting for your location…")}
             </p>
           </div>
-          <button type="button" className="rounded-lg p-2 hover:bg-muted" onClick={() => refetch()} aria-label="Refresh"><RefreshCw className={cn("h-5 w-5", isFetching && "animate-spin")} /></button>
+          <button type="button" className="rounded-lg p-2 hover:bg-muted" onClick={() => refetch()} aria-label="Refresh">{isFetching ? <Loader kind="sweep" size="md" /> : <RefreshCw className="h-5 w-5" />}</button>
           <NotificationBell makePath={go} />
           <button type="button" className="rounded-lg p-2 hover:bg-muted md:hidden" onClick={() => signOut?.()} aria-label="Sign out"><LogOut className="h-5 w-5" /></button>
         </header>

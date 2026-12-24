@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Loader } from "@/components/Loader";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { CheckCircle2, Loader2, Smartphone, CreditCard, Receipt, AlertTriangle } from "lucide-react";
@@ -115,7 +116,7 @@ export default function PayInvoice() {
         {error ? (
           <Card><div className="flex items-start gap-3"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" /><div><p className="font-semibold">{error}</p><p className="mt-1 text-sm text-muted-foreground">Ask the business that sent you this link for a new one.</p></div></div></Card>
         ) : !info || !inv ? (
-          <Card><p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading the invoice…</p></Card>
+          <Card><p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader kind="sweep" size="sm" /> Loading the invoice…</p></Card>
         ) : <>
           <Card>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -143,7 +144,7 @@ export default function PayInvoice() {
             </dl>
           </Card>
 
-          {msg && <Note tone={state === "done" ? "ok" : state === "failed" ? "bad" : "info"}>{busy && <Loader2 className="mr-1.5 inline h-4 w-4 animate-spin" />}{msg}</Note>}
+          {msg && <Note tone={state === "done" ? "ok" : state === "failed" ? "bad" : "info"}>{busy && <Loader kind="sweep" size="sm" className="mr-1.5" />}{msg}</Note>}
 
           {inv.balance <= 0 ? (
             <Card><p className="flex items-center gap-2 font-semibold text-success"><CheckCircle2 className="h-5 w-5" /> This invoice is paid in full. Thank you.</p></Card>
@@ -158,7 +159,7 @@ export default function PayInvoice() {
                     <label className="block space-y-1"><span className="text-sm font-medium">M-Pesa number</span>
                       <input className="fi" inputMode="tel" placeholder="07XX XXX XXX" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={busy} /></label>
                     <button type="button" onClick={payMpesa} disabled={busy || !phone.trim()} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-60">
-                      {state === "sending" || state === "waiting" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />} {state === "waiting" ? "Waiting for your PIN…" : "Pay with M-Pesa"}
+                      {state === "sending" || state === "waiting" ? <Loader kind="sweep" size="sm" /> : <Smartphone className="h-4 w-4" />} {state === "waiting" ? "Waiting for your PIN…" : "Pay with M-Pesa"}
                     </button>
                     <p className="text-xs text-muted-foreground">You get a prompt on your phone. Enter your PIN to pay.</p>
                   </div>
@@ -168,7 +169,7 @@ export default function PayInvoice() {
                     <label className="block space-y-1"><span className="text-sm font-medium">Email for the receipt</span>
                       <input className="fi" type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} /></label>
                     <button type="button" onClick={payCard} disabled={busy || !email.trim()} className={cn("inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold disabled:opacity-60", info.pay.mpesa ? "border border-border bg-card" : "bg-primary text-primary-foreground")}>
-                      {state === "card" ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />} Pay by card
+                      {state === "card" ? <Loader kind="sweep" size="sm" /> : <CreditCard className="h-4 w-4" />} Pay by card
                     </button>
                     <p className="text-xs text-muted-foreground">You go to a secure card page and come back here when done.</p>
                   </div>

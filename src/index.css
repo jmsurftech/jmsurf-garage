@@ -1133,3 +1133,16 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
   .dark { --muted-foreground: 216 12% 82%; --border: 216 10% 42%; --input: 216 10% 52%; }
   .dark .ws-shell { --ws-faint: #b3bac4; --ws-ink2: #e6e9ee; --ws-edge: rgba(255, 255, 255, .25); }
 }
+
+/* Round 2 (layout): on touch screens the social icons are a full 44px; the top row scrolls sideways if it has to,
+   and the e-mail link above the site header is 44px tall. */
+@media (pointer: coarse) {
+  .tap-44 { width: 44px !important; height: 44px !important; }
+  .tap-44::after { display: none; }
+  .soc-bar .soc-row { flex-wrap: nowrap; gap: 0 !important; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .soc-bar .soc-row::-webkit-scrollbar { display: none; }
+  .soc-bar a:not(.tap-44) { display: inline-flex; min-height: 44px; align-items: center; }
+}
+/* Loader kit colours from this theme's HSL tokens. */
+:root .jm-ld-section { color: hsl(var(--muted-foreground)); }
+:root .jm-ld-section > .jm-ld { color: hsl(var(--primary)); }

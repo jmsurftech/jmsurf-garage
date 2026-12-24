@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Car, CheckCheck, Check, Clock, FileText, Image as ImageIcon, Loader2, MessageCircle, PanelRight, Phone, Plus, Send, Smartphone, Wrench, AlertTriangle } from "lucide-react";
@@ -91,7 +92,7 @@ export default function WhatsAppInbox() {
             ]} />
           </div>
           <div className="flex-1 overflow-y-auto">
-            {list.isLoading ? <div className="flex justify-center p-6"><Loader2 className="h-5 w-5 animate-spin" /></div>
+            {list.isLoading ? <div className="flex justify-center p-6"><Loader kind="sweep" size="md" /></div>
               : conversations.length === 0 ? <EmptyState icon={MessageCircle} title="No conversations" description="Messages customers send to your WhatsApp number appear here." />
               : conversations.map((c) => (
                 <button key={c.id} type="button" onClick={() => setActiveId(c.id)}
@@ -200,7 +201,7 @@ function Chat({ conv, cloud, hasTemplate, onBack, onToggleSide }: { conv: Conver
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }} />
         <button type="button" onClick={() => void send()} disabled={!text.trim() || sending} aria-label="Send"
           className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-success text-white disabled:opacity-40">
-          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          {sending ? <Loader kind="sweep" size="sm" /> : <Send className="h-4 w-4" />}
         </button>
       </div>
       <TemplateDialog open={tplOpen} conv={conv} onClose={() => setTplOpen(false)} onSent={() => { setTplOpen(false); void qc.invalidateQueries({ queryKey: ["wa-messages", conv.id] }); }} />
@@ -222,7 +223,7 @@ function MediaLink({ id, kind }: { id: string; kind: string }) {
   };
   return (
     <button type="button" onClick={() => void open()} className="mb-1 inline-flex items-center gap-1 rounded-lg bg-background/70 px-2 py-1 text-xs font-medium">
-      {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : kind === "image" ? <ImageIcon className="h-3 w-3" /> : <FileText className="h-3 w-3" />} Open {kind}
+      {busy ? <Loader kind="sweep" size="sm" /> : kind === "image" ? <ImageIcon className="h-3 w-3" /> : <FileText className="h-3 w-3" />} Open {kind}
     </button>
   );
 }
@@ -274,7 +275,7 @@ function CustomerSide({ conv }: { conv: Conversation }) {
   return (
     <div className="hidden space-y-3 lg:block">
       <Panel title="Customer" icon={Smartphone}>
-        {ctx.isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : d?.customer ? (
+        {ctx.isLoading ? <Loader kind="sweep" size="sm" /> : d?.customer ? (
           <div className="space-y-1 text-sm">
             <Link to={`/customers/${d.customer.id}`} className="font-semibold text-primary hover:underline">{d.customer.name}</Link>
             <p className="text-muted-foreground">{d.customer.phone}</p>

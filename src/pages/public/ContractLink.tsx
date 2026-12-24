@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { CheckCircle2, FileSignature, MessageSquareWarning, PenLine, Printer, Scale, ShieldCheck, Upload, XCircle, Download } from "lucide-react";
@@ -98,7 +99,7 @@ export default function ContractLink() {
         </div>
       </header>
       <main className="mx-auto max-w-4xl space-y-5 px-4 py-6">
-        {c === null && <p className="py-20 text-center text-[#5e6369]">Loading…</p>}
+        {c === null && <p className="py-20 text-center text-[#5e6369]"><Loader kind="dots" label="Loading" /></p>}
         {c === false && (
           <div className="rounded-2xl bg-white p-8 text-center shadow-sm">
             <XCircle className="mx-auto h-10 w-10 text-red-600" />

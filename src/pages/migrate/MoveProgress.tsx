@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Circle, Loader2, XCircle, AlertTriangle, DatabaseZap, ChevronRight } from "lucide-react";
 import { Modal } from "@/components/kit";
@@ -25,7 +26,7 @@ function StepRow({ s }: { s: Step }) {
   return (
     <li className={cn("flex items-start gap-3 rounded-xl px-3 py-2.5", s.state === "running" ? "bg-primary/5 ring-1 ring-primary/20" : s.state === "failed" ? "bg-destructive/5" : "")}>
       <span className="mt-0.5 shrink-0">
-        {s.state === "running" ? <Loader2 className="h-4 w-4 animate-spin text-primary" />
+        {s.state === "running" ? <Loader kind="sweep" size="sm" className="text-primary" />
           : s.state === "done" ? (s.warn ? <AlertTriangle className="h-4 w-4 text-warning" /> : <CheckCircle2 className="h-4 w-4 text-success" />)
           : s.state === "failed" ? <XCircle className="h-4 w-4 text-destructive" />
           : <Circle className="h-4 w-4 text-muted-foreground" />}
@@ -86,7 +87,7 @@ function MoveProgressModal({ r }: { r: Run }) {
         </div>
         <p aria-live="polite" className={cn("flex shrink-0 items-start gap-2 rounded-xl px-3 py-2 text-sm",
           r.phase === "failed" ? "bg-destructive/10 text-destructive" : r.phase === "done" || r.phase === "fetched" ? "bg-success/10" : "bg-muted/60")}>
-          {active ? <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" /> : r.phase === "failed" ? <XCircle className="mt-0.5 h-4 w-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />}
+          {active ? <Loader kind="sweep" size="sm" className="mt-0.5 shrink-0" /> : r.phase === "failed" ? <XCircle className="mt-0.5 h-4 w-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />}
           <span className="min-w-0 break-words">{r.line}</span>
         </p>
         {r.steps.length > 0 && <ul className="-mx-1 min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-1">{r.steps.map((s) => <StepRow key={s.key} s={s} />)}</ul>}
@@ -102,7 +103,7 @@ export function MoveProgressBar({ run }: { run: Run | null }) {
   return (
     <button type="button" onClick={moveRun.show}
       className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-left shadow-sm hover:border-primary/40">
-      {active ? <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" /> : run.phase === "failed" ? <XCircle className="h-5 w-5 shrink-0 text-destructive" /> : <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />}
+      {active ? <Loader kind="sweep" size="md" className="shrink-0 text-primary" /> : run.phase === "failed" ? <XCircle className="h-5 w-5 shrink-0 text-destructive" /> : <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{active ? `Move-in running · ${run.pct}%` : run.phase === "failed" ? "Move-in stopped" : "Move-in finished"}</span>
         <span className="block truncate text-xs text-muted-foreground" title={run.line}>{run.line}</span>

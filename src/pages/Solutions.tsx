@@ -66,7 +66,7 @@ export default function Solutions() {
             <div className="mx-auto flex max-w-7xl gap-1.5 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
               {(["all", ...cats] as const).map((c) => (
                 <button key={c} onClick={() => setCat(c)}
-                  className={cn("relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors", cat === c ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
+                  className={cn("relative min-h-11 shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors", cat === c ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
                   {cat === c && <motion.span layoutId="sol-cat" className="absolute inset-0 rounded-full bg-primary" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
                   <span className="relative">{c === "all" ? "All modules" : c}</span>
                 </button>

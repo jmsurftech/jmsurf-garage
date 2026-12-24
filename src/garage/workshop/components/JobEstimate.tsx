@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Send, Copy, FileText, MessageCircle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTenantId } from "@/hooks/useTenantId";
@@ -66,7 +67,7 @@ export default function JobEstimate({ data, onChange }: { data: any; onChange: (
           <input className="fi" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Enter a short note to the customer (optional)" />
           <input className="fi" inputMode="numeric" value={deposit} onChange={(e) => setDeposit(e.target.value)} placeholder="Deposit asked (optional)" />
           <button type="button" disabled={!!busy || !waiting.length} onClick={make} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60">
-            {busy === "make" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} {open ? "New version" : hadApproval ? "Extra work estimate" : "Make estimate"}
+            {busy === "make" ? <Loader kind="sweep" size="sm" /> : <FileText className="h-4 w-4" />} {open ? "New version" : hadApproval ? "Extra work estimate" : "Make estimate"}
           </button>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">Valid for {settings?.estimate_valid_days || 14} days. The customer approves or declines each line on their phone; the time and the channel are saved on each line.</p>
@@ -96,7 +97,7 @@ export default function JobEstimate({ data, onChange }: { data: any; onChange: (
           </p>
           {["draft", "sent", "viewed"].includes(e.status) && (
             <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" disabled={!!busy} onClick={() => send(e, "sms")} className="inline-flex h-8 items-center gap-1 rounded-xl bg-primary px-2.5 text-xs font-semibold text-primary-foreground disabled:opacity-60">{busy === `${e.id}-sms` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}SMS</button>
+              <button type="button" disabled={!!busy} onClick={() => send(e, "sms")} className="inline-flex h-8 items-center gap-1 rounded-xl bg-primary px-2.5 text-xs font-semibold text-primary-foreground disabled:opacity-60">{busy === `${e.id}-sms` ? <Loader kind="sweep" size="sm" /> : <Send className="h-3.5 w-3.5" />}SMS</button>
               <button type="button" disabled={!!busy} onClick={() => send(e, "whatsapp")} className="inline-flex h-8 items-center gap-1 rounded-xl border border-border px-2.5 text-xs font-semibold disabled:opacity-60"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</button>
               <button type="button" onClick={() => copy(e)} className="inline-flex h-8 items-center gap-1 rounded-xl border border-border px-2.5 text-xs"><Copy className="h-3.5 w-3.5" />Copy link</button>
               <a href={publicUrl(`/e/${e.token}`)} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center rounded-xl border border-border px-2.5 text-xs">Preview</a>

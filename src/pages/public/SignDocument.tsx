@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { CheckCircle2, FileSignature, ShieldCheck, XCircle } from "lucide-react";
@@ -47,7 +48,7 @@ export default function SignDocument() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8">
-        {req === null && <p className="text-center text-muted-foreground">Loading…</p>}
+        {req === null && <p className="text-center text-muted-foreground"><Loader kind="dots" label="Loading" /></p>}
         {req === false && (
           <div className="rounded-2xl border border-border bg-card p-8 text-center">
             <XCircle className="mx-auto h-10 w-10 text-destructive" />

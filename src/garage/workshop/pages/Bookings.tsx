@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import QRCode from "qrcode";
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, Link2, Send, Loader2, QrCode } from "lucide-react";
 import { PageHeader, Panel, Segmented, Modal, Field, StatusPill, MoreMenu, btnPrimaryCls } from "@/components/kit";
@@ -62,7 +63,7 @@ function BookingForm({ open, onClose, initial, onSaved }: { open: boolean; onClo
   return (
     <Modal open={open} onClose={onClose} title={f.id ? `Booking ${f.booking_no}` : "New booking"} icon={CalendarDays}
       footer={<><button type="button" onClick={onClose} className="h-9 rounded-xl border border-border px-3 text-sm">Close</button>
-        <button type="button" disabled={saving} onClick={save} className="inline-flex h-9 items-center gap-1 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">{saving && <Loader2 className="h-4 w-4 animate-spin" />}Save</button></>}>
+        <button type="button" disabled={saving} onClick={save} className="inline-flex h-9 items-center gap-1 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">{saving && <Loader kind="sweep" size="sm" />}Save</button></>}>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Date"><input type="date" className="fi" value={f.date} onChange={(e) => set("date", e.target.value)} /></Field>
         <Field label="Time"><input type="time" className="fi" value={f.time} onChange={(e) => set("time", e.target.value)} /></Field>

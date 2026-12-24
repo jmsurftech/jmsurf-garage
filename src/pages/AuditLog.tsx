@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Loader } from "@/components/Loader";
 import { PageHeader } from "@/components/kit";
 import { useEffect, useMemo, useState } from "react";
 import { PagedRows } from "@/components/Pager";
@@ -281,7 +282,7 @@ export default function AuditLog() {
       <PageHeader icon={Activity} title="Activity log"
         description={isPrivileged ? "Everything every user has done in this workspace." : "Your own activity in this workspace."}
         actions={<>
-          <Button variant="outline" onClick={load} disabled={loading}><RefreshCw className={loading ? "animate-spin" : ""} /> Refresh</Button>
+          <Button variant="outline" onClick={load} disabled={loading}>{loading ? <Loader kind="sweep" size="sm" /> : <RefreshCw />} Refresh</Button>
           <Button onClick={exportCsv} disabled={loading || filtered.length === 0}><Download /> Export CSV</Button>
         </>} />
 
@@ -300,7 +301,7 @@ export default function AuditLog() {
             disabled={syncing || !isOnline}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-destructive text-destructive-foreground text-xs font-medium hover:opacity-90 disabled:opacity-40"
           >
-            <RefreshCw className={`w-3 h-3 ${syncing ? "animate-spin" : ""}`} /> Try syncing now
+            {syncing ? <Loader kind="sweep" size="sm" /> : <RefreshCw className="w-3 h-3" />} Try syncing now
           </button>
         </div>
       )}
@@ -408,7 +409,7 @@ export default function AuditLog() {
                     disabled={syncing || !isOnline}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:opacity-90 disabled:opacity-40"
                   >
-                    <RefreshCw className={`w-3 h-3 ${syncing ? "animate-spin" : ""}`} /> Retry sync now
+                    {syncing ? <Loader kind="sweep" size="sm" /> : <RefreshCw className="w-3 h-3" />} Retry sync now
                   </button>
                   <button
                     onClick={deleteFailedAuditForTenant}
@@ -494,7 +495,7 @@ export default function AuditLog() {
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan={5} className="py-8 text-center text-muted-foreground">Loading...</td></tr>}
+              {loading && <tr><td colSpan={5} className="py-8 text-center text-muted-foreground"><Loader kind="dots" label="Loading" /></td></tr>}
               {!loading && filtered.length === 0 && <tr><td colSpan={5} className="py-8 text-center text-muted-foreground">No activity matches the current filters.</td></tr>}
               {<PagedRows rows={filtered} colSpan={5}>{(pageRows) => pageRows.map(r => (
                 <tr key={r.id} className="border-b border-border last:border-0 hover:bg-muted/30">

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Loader } from "@/components/Loader";
 import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { CheckCircle2, Loader2, Upload, FileText, X, Briefcase, MapPin, ChevronLeft, Send, ShieldCheck, CalendarClock } from "lucide-react";
@@ -101,7 +102,7 @@ export function StaffJoin() {
     } catch (e) { setErr(friendlyError(e)); } finally { setBusy(false); }
   };
 
-  if (info === null) return <Frame title="Staff registration"><Card><Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" /></Card></Frame>;
+  if (info === null) return <Frame title="Staff registration"><Card><span className="flex justify-center text-primary"><Loader kind="sweep" size="md" /></span></Card></Frame>;
   if (info === false) return <Frame title="Staff registration"><Card><Alert text="This link is not valid. Ask HR for a new one." /></Card></Frame>;
   const failed = files.filter((x) => x.state === "failed");
   if (sent && !busy) return (
@@ -185,7 +186,7 @@ export function StaffJoin() {
             <li key={i} className="flex items-center gap-2 px-3 py-2">
               <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate">{x.file.name}<span className="block text-xs text-muted-foreground">{x.category}</span></span>
-              {x.state === "sending" ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : x.state === "sent" ? <CheckCircle2 className="h-4 w-4 text-success" />
+              {x.state === "sending" ? <Loader kind="sweep" size="sm" className="text-primary" /> : x.state === "sent" ? <CheckCircle2 className="h-4 w-4 text-success" />
                 : <button type="button" aria-label="Remove" disabled={busy} onClick={() => setFiles(files.filter((_, j) => j !== i))} className="rounded p-1 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>}
             </li>))}</ul>}
         </Card>
@@ -195,7 +196,7 @@ export function StaffJoin() {
             <span>These details are true. I agree that {info.company} keeps them in my staff file for my employment and payroll.</span></label>
           {err && <Alert text={err} />}
           <button disabled={busy} onClick={() => void submit()} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-50">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {busy ? (sent ? "Uploading files…" : "Sending…") : "Send my details"}
+            {busy ? <Loader kind="sweep" size="sm" /> : <Send className="h-4 w-4" />} {busy ? (sent ? "Uploading files…" : "Sending…") : "Send my details"}
           </button>
           <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5" /> Sent securely. Only HR at {info.company} can see them.</p>
         </Card>
@@ -234,7 +235,7 @@ export function CareersPage() {
       setDone(true);
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
-  if (!data) return <Frame title="Careers"><Card>{error ? <Alert text={error} /> : <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />}</Card></Frame>;
+  if (!data) return <Frame title="Careers"><Card>{error ? <Alert text={error} /> : <span className="flex justify-center text-primary"><Loader kind="sweep" size="md" /></span>}</Card></Frame>;
   return (
     <Frame title="Careers" company={data.company} logo={data.logo}>
       {done ? (
@@ -267,7 +268,7 @@ export function CareersPage() {
           </div>
           {error && <Alert text={error} />}
           <button disabled={busy || !f.name || !f.email || !f.phone} onClick={() => void apply()} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-50">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Apply
+            {busy ? <Loader kind="sweep" size="sm" /> : <Send className="h-4 w-4" />} Apply
           </button>
         </Card>
       ) : (

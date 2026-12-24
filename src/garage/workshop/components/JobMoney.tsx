@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { Receipt, Smartphone, DoorOpen, Loader2, ExternalLink, Link2 } from "lucide-react";
 import { CustomerPicker, type PickedCustomer } from "@/components/books/CustomerPicker";
 import { StatusPill } from "@/components/kit";
@@ -142,7 +143,7 @@ export default function JobMoney({ data, onChange }: { data: any; onChange: () =
                 <div className="mt-2"><CustomerPicker value={customerOf(g.payer)} onChange={(c) => setPayers((p) => ({ ...p, [g.payer]: c }))} /></div>
               ) : null}
               <button type="button" disabled={!!busy} onClick={() => invoice(g.payer)} className="mt-2 inline-flex h-8 items-center gap-1 rounded-xl bg-primary px-2.5 text-xs font-semibold text-primary-foreground disabled:opacity-60">
-                {busy === g.payer ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Receipt className="h-3.5 w-3.5" />} Make invoice
+                {busy === g.payer ? <Loader kind="sweep" size="sm" /> : <Receipt className="h-3.5 w-3.5" />} Make invoice
               </button>
             </div>
           ))}
@@ -176,7 +177,7 @@ export default function JobMoney({ data, onChange }: { data: any; onChange: () =
             <option value="">{custInvoices.length ? "First unpaid invoice" : "Invoice the approved work"}</option>
             {custInvoices.map((x: any) => <option key={x.invoice_id} value={x.invoice_id}>{x.invoice.invoice_number} · {money(Number(x.invoice.total) - Number(x.invoice.amount_paid || 0))} due</option>)}
           </select>
-          <button type="button" disabled={!!busy} onClick={prompt} className="inline-flex h-10 items-center justify-center gap-1 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy === "stk" && <Loader2 className="h-4 w-4 animate-spin" />}Send prompt</button>
+          <button type="button" disabled={!!busy} onClick={prompt} className="inline-flex h-10 items-center justify-center gap-1 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-60">{busy === "stk" && <Loader kind="sweep" size="sm" />}Send prompt</button>
         </div>
         {req && <p className="mt-1 text-xs">Prompt: <b>{req.status}</b>{req.status === "pending" ? " · waiting for the customer's PIN…" : ""}</p>}
         <p className="mt-1 text-xs text-muted-foreground">A deposit goes against the job's invoice for the approved work. Extra work approved later gets its own invoice.</p>
@@ -187,8 +188,8 @@ export default function JobMoney({ data, onChange }: { data: any; onChange: () =
           <p className="flex items-center gap-1.5 text-sm font-semibold"><DoorOpen className="h-4 w-4" /> Gate pass</p>
           <p className="text-xs text-muted-foreground">The car leaves when every invoice is paid, or when a manager approves it on credit.</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" disabled={!!busy} onClick={() => gate(false)} className="inline-flex h-9 items-center gap-1 rounded-xl bg-success px-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "gate" && <Loader2 className="h-4 w-4 animate-spin" />}Release car (paid)</button>
-            {(can("garage_jobs", "credit") || can("invoices", "approve")) && <button type="button" disabled={!!busy} onClick={() => gate(true)} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm disabled:opacity-60">{busy === "credit" && <Loader2 className="h-4 w-4 animate-spin" />}Release on credit</button>}
+            <button type="button" disabled={!!busy} onClick={() => gate(false)} className="inline-flex h-9 items-center gap-1 rounded-xl bg-success px-3 text-sm font-semibold text-white disabled:opacity-60">{busy === "gate" && <Loader kind="sweep" size="sm" />}Release car (paid)</button>
+            {(can("garage_jobs", "credit") || can("invoices", "approve")) && <button type="button" disabled={!!busy} onClick={() => gate(true)} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border px-3 text-sm disabled:opacity-60">{busy === "credit" && <Loader kind="sweep" size="sm" />}Release on credit</button>}
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { getAuthUser } from "@/lib/authUser";
+import { Loader } from "@/components/Loader";
 import { useEffect, useState } from "react";
 import { promptText } from "@/components/books/confirm";
 import { supabase } from "@/integrations/supabase/client";
@@ -232,7 +233,7 @@ export default function AdminSettings() {
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => save("smtp")} disabled={loading}><Save /> {loading ? "Saving…" : "Save"}</Button>
                 <Button variant="outline" onClick={testSmtp} disabled={testingSmtp}>
-                  <RefreshCw className={testingSmtp ? "animate-spin" : ""} /> {testingSmtp ? "Sending…" : "Send test"}
+                  {testingSmtp ? <Loader kind="sweep" size="sm" /> : <RefreshCw />} {testingSmtp ? "Sending…" : "Send test"}
                 </Button>
               </div>
             </div>

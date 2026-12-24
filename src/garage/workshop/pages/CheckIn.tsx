@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useSearchParams } from "react-router-dom";
 import { ClipboardPlus, Loader2, Camera, X, History, Fuel } from "lucide-react";
 import { PageHeader, Panel, Field } from "@/components/kit";
@@ -134,7 +135,7 @@ export default function CheckIn() {
     <div className="mx-auto max-w-5xl space-y-3 pb-24">
       <PageHeader title="Check in a vehicle" icon={ClipboardPlus} actions={
         <button type="button" disabled={saving} onClick={save} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60">
-          {saving && <Loader2 className="h-4 w-4 animate-spin" />} Open job card
+          {saving && <Loader kind="sweep" size="sm" />} Open job card
         </button>} />
 
       {booking && <div className="rounded-xl border border-info/30 bg-info/5 px-3 py-2 text-sm">From booking <b>{booking.booking_no}</b> · {when(booking.starts_at)} · {booking.name || ""}</div>}
@@ -254,7 +255,7 @@ export default function CheckIn() {
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 p-3 backdrop-blur sm:hidden">
         <button type="button" disabled={saving} onClick={save} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60">
-          {saving && <Loader2 className="h-4 w-4 animate-spin" />} Open job card
+          {saving && <Loader kind="sweep" size="sm" />} Open job card
         </button>
       </div>
     </div>

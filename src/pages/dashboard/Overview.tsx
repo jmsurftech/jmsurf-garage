@@ -46,7 +46,7 @@ function Kpi({ label, value, sub, subTone, to, icon: Icon, tone, danger }: {
         <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted-foreground">{label}</span>
         <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/0 transition-colors group-hover:text-muted-foreground" />
       </span>
-      {value === undefined ? <span className="block h-5 w-24 animate-pulse rounded-md bg-muted" />
+      {value === undefined ? <span className="block h-5 w-24 rounded-md jm-skel" />
         : <span className={cn("block truncate whitespace-nowrap font-display text-[17px] font-bold leading-tight tracking-tight tabular-nums", danger && "text-destructive")} title={value}>{value}</span>}
       <span className={cn("block truncate text-xs", subTone === "bad" ? "text-destructive" : subTone === "good" ? "text-success" : "text-muted-foreground")}>{sub || " "}</span>
     </Link>
@@ -175,7 +175,7 @@ export default function Overview({ lines, loading, fetching, from, to, preset, o
       {/* What needs attention first, then the sales chart */}
       <div className="grid gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]">
         <DashCard title="Needs attention" icon={ListChecks} className="xl:h-0 xl:min-h-full" action={todo > 0 ? count(todo) : undefined}>
-          {!home && !garageNotes.length ? <div className="h-48 animate-pulse rounded-xl bg-muted/50" /> : todo === 0 ? (
+          {!home && !garageNotes.length ? <div className="h-48 rounded-xl jm-skel" /> : todo === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 py-10 text-center">
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-success/10"><CircleCheck className="h-5 w-5 text-success" /></span>
               <p className="text-sm font-medium">All clear</p>
@@ -202,7 +202,7 @@ export default function Overview({ lines, loading, fetching, from, to, preset, o
             <div className="min-w-0">
               <p className="flex items-center gap-2 text-sm font-semibold"><TrendingUp className="h-4 w-4 text-primary" /> Sales <span className="font-normal text-muted-foreground">· {periodLabel.toLowerCase()}</span></p>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                {loading ? <span className="block h-9 w-48 animate-pulse rounded-md bg-muted" />
+                {loading ? <span className="block h-9 w-48 rounded-md jm-skel" />
                   : <Link to="/reports" className="truncate font-display text-[2rem] font-bold leading-none tracking-tight tabular-nums hover:text-primary" title={formatKES(revenue)}>{formatKES(revenue)}</Link>}
                 {change != null && Number.isFinite(change) && (
                   <span className={cn("inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold", change >= 0 ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive")}>
@@ -226,7 +226,7 @@ export default function Overview({ lines, loading, fetching, from, to, preset, o
             ].map(([l, v]) => (
               <div key={l} className="min-w-0 px-4 py-3 sm:px-5">
                 <dt className="truncate text-xs text-muted-foreground">{l}</dt>
-                <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums sm:text-[15px]">{v ?? <span className="block h-4 w-16 animate-pulse rounded bg-muted" />}</dd>
+                <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums sm:text-[15px]">{v ?? <span className="block h-4 w-16 rounded jm-skel" />}</dd>
               </div>
             ))}
           </dl>
@@ -250,7 +250,7 @@ export default function Overview({ lines, loading, fetching, from, to, preset, o
         </DashCard>
 
         <DashCard title="Latest activity" icon={ShoppingBag} action={<Link to="/sales/invoices" className={linkCls}>All invoices</Link>}>
-          {!home ? <div className="h-48 animate-pulse rounded-xl bg-muted/50" /> : !recent.length ? <p className="py-2 text-sm text-muted-foreground">No orders yet</p> : (
+          {!home ? <div className="h-48 rounded-xl jm-skel" /> : !recent.length ? <p className="py-2 text-sm text-muted-foreground">No orders yet</p> : (
             <ul className="-mx-2">
               {recent.map((r) => (
                 <li key={r.key}>

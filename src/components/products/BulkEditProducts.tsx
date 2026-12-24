@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQueryClient } from "@tanstack/react-query";
 import { PencilLine, Wand2, RotateCcw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -148,7 +149,7 @@ export default function BulkEditProducts({ open, onClose, productIds }: { open: 
           <Button size="sm" className="mt-3" onClick={applyAll}><Wand2 /> Apply to all rows</Button>
         </section>
 
-        {loading ? <p className="py-10 text-center text-sm text-muted-foreground">Loading…</p> : (
+        {loading ? <p className="py-10 text-center text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p> : (
           <div className="max-h-[55vh] overflow-auto rounded-xl border border-border">
             <table className="dt">
               <thead><tr>{cols.map((c) => <th key={c.key} className={c.width}>{c.label}</th>)}</tr></thead>

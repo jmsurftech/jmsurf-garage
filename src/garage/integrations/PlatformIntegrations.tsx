@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, CheckCircle2, AlertTriangle, Copy, Server, Save, FlaskConical } from "lucide-react";
 import { Pill } from "@/components/kit";
@@ -31,7 +32,7 @@ export default function PlatformIntegrations() {
   const [busy, setBusy] = useState("");
   const [to, setTo] = useState<Record<string, string>>({});
   const s = status.data;
-  if (status.isLoading) return <div className="flex justify-center p-8"><Loader2 className="h-5 w-5 animate-spin" /></div>;
+  if (status.isLoading) return <div className="flex justify-center p-8"><Loader kind="sweep" size="md" /></div>;
   // A bad or empty reply shows a message with a retry instead of crashing the Settings page.
   if (!s || (s as any).ok === false || !Array.isArray(s.credentials) || !s.urls || !s.pay_platform) return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -96,12 +97,12 @@ export default function PlatformIntegrations() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => void save(g.names, g.title)} disabled={busy === g.title} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">
-              {busy === g.title ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
+              {busy === g.title ? <Loader kind="sweep" size="sm" /> : <Save className="h-4 w-4" />} Save
             </button>
             {g.test && <>
               {g.testTo && <input className="fi h-9 w-56" value={to[g.title] || ""} onChange={(e) => setTo((x) => ({ ...x, [g.title]: e.target.value }))} placeholder={g.testTo === "email" ? "Enter an email for the test" : "Enter a phone for the test (optional)"} />}
               <button type="button" onClick={() => void test(g.test!, g.title)} disabled={busy === `t-${g.title}`} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-medium hover:bg-muted disabled:opacity-50">
-                {busy === `t-${g.title}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <FlaskConical className="h-4 w-4" />} Test
+                {busy === `t-${g.title}` ? <Loader kind="sweep" size="sm" /> : <FlaskConical className="h-4 w-4" />} Test
               </button>
             </>}
           </div>

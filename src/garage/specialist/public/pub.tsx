@@ -4,6 +4,7 @@
  * are the only key; the server checks them and scopes every read to one company.
  */
 import { useQuery } from "@tanstack/react-query";
+import { Loader } from "@/components/Loader";
 import type { ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 
@@ -55,7 +56,7 @@ export function PublicShell({ company, title, children, wide }: { company?: { na
 }
 
 export function PubState({ loading, error }: { loading?: boolean; error?: unknown }) {
-  if (loading) return <div className="py-20 text-center text-sm text-muted-foreground">Loading…</div>;
+  if (loading) return <div className="py-20 text-center text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></div>;
   if (error) return <div className="mx-auto max-w-md py-20 text-center"><p className="font-semibold">This link does not work</p><p className="mt-1 text-sm text-muted-foreground">{(error as any)?.message || "Ask the garage for a new link."}</p></div>;
   return null;
 }

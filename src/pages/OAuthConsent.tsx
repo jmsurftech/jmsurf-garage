@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -161,7 +162,7 @@ export default function OAuthConsent() {
   if (!details) {
     return (
       <main className="min-h-screen flex items-center justify-center p-6">
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p>
       </main>
     );
   }

@@ -1,4 +1,5 @@
 import "@/styles/clean.css";
+import { Loader } from "@/components/Loader";
 import { useState } from "react";
 import { DialogBox } from "@/components/DialogBox";
 import { useQuery } from "@tanstack/react-query";
@@ -114,7 +115,7 @@ export default function CustomerHistory({ customerId, customerName, onReorder, o
           <div>
             <p className="text-sm font-medium mb-2">Transactions</p>
             {isLoading ? (
-              <p className="text-xs text-muted-foreground text-center py-4">Loading...</p>
+              <p className="text-xs text-muted-foreground text-center py-4"><Loader kind="dots" label="Loading" /></p>
             ) : transactions.length === 0 ? (
               <p className="text-xs text-muted-foreground text-center py-4">No purchase history</p>
             ) : (

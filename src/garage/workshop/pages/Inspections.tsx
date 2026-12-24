@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useParams } from "react-router-dom";
 import { ClipboardCheck, Plus, FileText, Printer, Loader2, Camera } from "lucide-react";
 import { PageHeader, Panel, TableWrap, EmptyState, PageLoader, Modal, Field, Toolbar, SearchBox, MoreMenu, btnPrimaryCls } from "@/components/kit";
@@ -129,7 +130,7 @@ export function InspectionForm() {
           { label: "Estimate from red and amber", icon: FileText, hidden: !data.job, disabled: busy, onSelect: () => void toEstimate() },
           { label: "Print", icon: Printer, onSelect: () => window.print() },
         ]} />
-        <button type="button" disabled={busy} onClick={finish} className={btnPrimaryCls}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Finish</button>
+        <button type="button" disabled={busy} onClick={finish} className={btnPrimaryCls}>{busy && <Loader kind="sweep" size="sm" />}Finish</button>
       </>}>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <PlateTag plate={data.vehicle?.plate} /><span>{vehicleLabel(data.vehicle)}</span>

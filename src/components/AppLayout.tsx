@@ -447,8 +447,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="space-y-0.5 pt-1" aria-hidden>
               {Array.from({ length: 10 }).map((_, i) => (
                 <div key={i} className={cn("flex h-9 items-center gap-2.5 px-2.5", collapsed && "lg:justify-center")}>
-                  <span className="h-4 w-4 shrink-0 animate-pulse rounded bg-foreground/10" />
-                  {!collapsed && <span className="h-3 animate-pulse rounded bg-foreground/10" style={{ width: `${55 + ((i * 17) % 35)}%` }} />}
+                  <span className="h-4 w-4 shrink-0 rounded jm-skel" />
+                  {!collapsed && <span className="h-3 rounded jm-skel" style={{ width: `${55 + ((i * 17) % 35)}%` }} />}
                 </div>
               ))}
             </div>

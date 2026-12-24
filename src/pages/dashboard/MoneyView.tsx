@@ -27,7 +27,7 @@ function AgeBar({ title, a, to }: { title: string; a: Aging; to: string }) {
 
 export default function MoneyView({ books: b, year, onYear, stockValue }: { books: Books | null; year: number; onYear: (y: number) => void; stockValue: number }) {
   const [chart, setChart] = useState<"cash" | "pl">("cash");
-  if (!b) return <div className="h-80 animate-pulse rounded-2xl bg-muted/50" />;
+  if (!b) return <div className="h-80 rounded-2xl jm-skel" />;
   let running = Number(b.cash_start) || 0;
   const flow = b.monthly.map((x) => { running += Number(x.cash_in) - Number(x.cash_out); return { month: MONTHS[x.m - 1], Balance: running }; });
   const pl = b.monthly.map((x) => ({ month: MONTHS[x.m - 1], Income: Number(x.income), Expenses: Number(x.expense) }));

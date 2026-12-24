@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Loader } from "@/components/Loader";
 import { Helmet } from "react-helmet-async";
 import { CheckCircle2, XCircle, Clock, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -62,7 +63,7 @@ export default function Status() {
             {data?.generated_at && <p className="text-sm text-white/80">Updated {new Date(data.generated_at).toLocaleTimeString()}</p>}
           </div>
           <button onClick={() => refetch()} className="rounded-xl bg-white/15 p-2 hover:bg-white/25" aria-label="Refresh">
-            <RefreshCw className={cn("h-5 w-5", isFetching && "animate-spin")} />
+            {isFetching ? <Loader kind="sweep" size="md" /> : <RefreshCw className="h-5 w-5" />}
           </button>
         </div>
 

@@ -1,4 +1,5 @@
 import "@/styles/clean.css";
+import { Loader } from "@/components/Loader";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -218,7 +219,7 @@ export default function Payments() {
 
       {stats.pending > 0 && (
         <div className="bg-warning/10 border border-warning/20 rounded-xl p-4 flex items-center gap-3">
-          <RefreshCw className="w-5 h-5 text-warning animate-spin shrink-0" />
+          <Loader kind="pulse" size="md" label="Waiting for payments" className="text-warning shrink-0" />
           <div>
             <p className="text-sm font-medium text-warning">{stats.pending} pending payment{stats.pending !== 1 ? "s" : ""}</p>
             <p className="text-xs text-muted-foreground">Pending payments will auto-resolve or timeout.</p>

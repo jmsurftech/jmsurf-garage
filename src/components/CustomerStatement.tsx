@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQuery } from "@tanstack/react-query";
 import { FileText, Printer, MessageCircle, MessageSquare } from "lucide-react";
 import { useMessagingSettings, smsReady, whatsappReady, sendShopMessage } from "@/lib/messaging";
@@ -135,7 +136,7 @@ export default function CustomerStatement({ customer, onClose }: { customer: any
             </div>
           ))}
         </div>
-        {isLoading ? <p className="py-6 text-center text-sm text-muted-foreground">Loading…</p> : view.rows.length === 0 ? (
+        {isLoading ? <p className="py-6 text-center text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p> : view.rows.length === 0 ? (
           <EmptyState icon={FileText} title="No account activity in this period" className="py-8" />
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border">

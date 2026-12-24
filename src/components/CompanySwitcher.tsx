@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Loader } from "@/components/Loader";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Building2, Check, ChevronsUpDown, Plus, Settings2, KeyRound } from "lucide-react";
@@ -65,7 +66,7 @@ export default function CompanySwitcher({ className }: { className?: string }) {
               <span className="block truncate font-medium">{c.business_name}</span>
               <span className="block truncate text-xs text-muted-foreground"><span className="capitalize">{String(c.role).replace(/_/g, " ")}</span></span>
             </span>
-            {busy === c.tenant_id ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            {busy === c.tenant_id ? <Loader kind="sweep" size="sm" />
               : c.tenant_id === tenant?.id ? <Check className="h-4 w-4 text-primary" /> : null}
           </DropdownMenuItem>
         ))}
@@ -82,7 +83,7 @@ export default function CompanySwitcher({ className }: { className?: string }) {
                 <span className="block truncate font-medium">{c.business_name}</span>
                 <span className="flex items-center gap-1 truncate text-xs text-muted-foreground"><KeyRound className="h-3 w-3 shrink-0" />{c.linked_email}</span>
               </span>
-              {busy === c.linked_user_id + c.tenant_id && <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />}
+              {busy === c.linked_user_id + c.tenant_id && <Loader kind="sweep" size="sm" />}
             </DropdownMenuItem>
           ))}
         </>}

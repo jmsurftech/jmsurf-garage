@@ -1,0 +1,63 @@
+/* ==================================================================
+ * JMSURF loader kit (2026-12-24). One shared set for every system.
+ * Colour = currentColor (put the loader in an element with the colour you want).
+ * Sizes: default 20px; .is-sm 14px, .is-lg 32px, .is-xl 48px.
+ * Apple HIG / motion rules: steady speed, no overshoot, nothing flashes
+ * for quick loads (use .jm-wait to delay 300 ms), and under
+ * prefers-reduced-motion everything stops or becomes a slow opacity fade.
+ * Markup always carries role="status" + a hidden label (see README).
+ * ================================================================== */
+.jm-ld { --s: 20px; --t: 0.9s; position: relative; display: inline-block; flex: none; width: var(--s); height: var(--s); color: inherit; vertical-align: middle; }
+.jm-ld.is-sm { --s: 14px; } .jm-ld.is-lg { --s: 32px; } .jm-ld.is-xl { --s: 48px; }
+.jm-ld-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Show only if loading takes longer than 300 ms. */
+.jm-wait { animation: jm-wait 1ms linear 300ms both; } @keyframes jm-wait { from { visibility: hidden; } to { visibility: visible; } }
+
+/* 1. Sweep: an arc that grows and shrinks while it turns (default; buttons, inline). */
+.jm-ld-sweep::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: calc(var(--s) * 0.12) solid currentColor; opacity: 0.18; }
+.jm-ld-sweep::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: calc(var(--s) * 0.12) solid transparent; border-top-color: currentColor; border-right-color: currentColor; animation: jm-turn var(--t) linear infinite; }
+@keyframes jm-turn { to { transform: rotate(360deg); } }
+
+/* 2. Dots: three dots fading in turn (inline text, "typing", small cards). */
+.jm-ld-dots { --s: 20px; width: calc(var(--s) * 1.6); display: inline-flex; align-items: center; justify-content: space-between; }
+.jm-ld-dots > i { width: calc(var(--s) * 0.3); height: calc(var(--s) * 0.3); border-radius: 50%; background: currentColor; animation: jm-dot 1.2s ease-in-out infinite; }
+.jm-ld-dots > i:nth-child(2) { animation-delay: 0.15s; } .jm-ld-dots > i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes jm-dot { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+/* 3. Ring pulse: a soft ring growing out of a dot (live / connecting / waiting for M-Pesa). */
+.jm-ld-pulse::before { content: ""; position: absolute; inset: 30%; border-radius: 50%; background: currentColor; }
+.jm-ld-pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: calc(var(--s) * 0.08) solid currentColor; animation: jm-ring 1.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+@keyframes jm-ring { from { transform: scale(0.45); opacity: 0.9; } to { transform: scale(1); opacity: 0; } }
+
+/* 4. Orbit: two dots circling (section / card / panel loading). */
+.jm-ld-orbit { animation: jm-turn 1.4s linear infinite; }
+.jm-ld-orbit::before, .jm-ld-orbit::after { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: currentColor; }
+.jm-ld-orbit::before { top: 0; left: 36%; } .jm-ld-orbit::after { bottom: 0; left: 36%; opacity: 0.4; }
+
+/* 5. Bar: thin indeterminate bar along the top of a card, table or page section. */
+.jm-ld-bar { display: block; width: 100%; height: 3px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, currentColor 15%, transparent); }
+.jm-ld-bar::after { content: ""; display: block; width: 35%; height: 100%; border-radius: inherit; background: currentColor; animation: jm-slide 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes jm-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+/* 6. Skeleton: placeholder blocks shaped like the content (lists, tables, cards). */
+.jm-skel { display: block; border-radius: 8px; background: color-mix(in srgb, currentColor 9%, transparent); position: relative; overflow: hidden; }
+.jm-skel::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 8%, transparent), transparent); animation: jm-shine 1.6s ease-in-out infinite; }
+@keyframes jm-shine { to { transform: translateX(100%); } }
+.jm-skel.is-line { height: 12px; } .jm-skel.is-title { height: 18px; width: 45%; } .jm-skel.is-row { height: 44px; } .jm-skel.is-card { height: 120px; border-radius: 16px; }
+
+/* 7. Section loader: a centred orbit + one short line of text for an empty panel. */
+.jm-ld-section { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 140px; padding: 24px; text-align: center; font-size: 13px; color: var(--muted, #5f6672); }
+.jm-ld-section > .jm-ld { color: var(--brand, currentColor); }
+
+/* Inside buttons: keep the label width so the button does not jump. */
+.jm-btn-busy { position: relative; pointer-events: none; }
+.jm-btn-busy > .jm-ld { margin-inline-end: 6px; }
+
+/* Reduced motion: no turning or sliding; a slow fade says "still working". */
+@media (prefers-reduced-motion: reduce) {
+  .jm-ld, .jm-ld::before, .jm-ld::after, .jm-ld > i, .jm-ld-bar::after, .jm-skel::after { animation: none !important; }
+  .jm-ld-sweep, .jm-ld-orbit, .jm-ld-pulse, .jm-ld-dots, .jm-ld-bar { animation: jm-breathe 2s ease-in-out infinite !important; }
+  .jm-ld-bar::after { width: 100%; opacity: 0.5; transform: none; }
+  @keyframes jm-breathe { 50% { opacity: 0.45; } }
+}
+@media (prefers-contrast: more) { .jm-ld-sweep::before { opacity: 0.35; } .jm-skel { background: color-mix(in srgb, currentColor 18%, transparent); } }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Loader } from "@/components/Loader";
 
 /** Unsaved checklist per job: switching to another tab and back must not wipe the ticks and mileage. */
 const drafts = new Map<string, { ticks: Record<string, boolean>; road: string; mileageOut: string }>();
@@ -86,7 +87,7 @@ export default function JobQC({ data, onChange }: { data: any; onChange: () => v
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warning/10 px-2 py-1.5 text-xs">
           <span>Not done yet: {notDone.map((l: any) => l.description).join(", ")}</span>
           <button type="button" disabled={marking} onClick={() => void markAllDone()} className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2 font-semibold disabled:opacity-50">
-            {marking && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Mark all done
+            {marking && <Loader kind="sweep" size="sm" />} Mark all done
           </button>
         </div>
       )}
@@ -105,7 +106,7 @@ export default function JobQC({ data, onChange }: { data: any; onChange: () => v
       <label className="inline-flex items-center gap-1.5 text-xs"><input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} /> Tell the customer by SMS that the car is ready</label>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy || !["in_progress", "quality_check"].includes(job.status)} onClick={() => save(true)} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-success px-3 text-sm font-semibold text-white disabled:opacity-50">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Passed: car ready
+          {busy ? <Loader kind="sweep" size="sm" /> : <ShieldCheck className="h-4 w-4" />} Passed: car ready
         </button>
         <button type="button" disabled={busy || job.status !== "quality_check"} onClick={() => save(false)} className="h-9 rounded-xl border border-border px-3 text-sm disabled:opacity-50">Failed: back to work</button>
       </div>

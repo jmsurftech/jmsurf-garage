@@ -3,6 +3,7 @@ import { HelmetProvider } from "react-helmet-async";
 import ErrorBoundary from "./components/ErrorBoundary";
 import App from "./App.tsx";
 import "./index.css";
+import "./styles/jm-loaders.css";
 import { initTheme } from "./hooks/useTheme";
 import { startReveal } from "./lib/reveal";
 import { initFreshAppCache } from "./lib/cacheControl";
