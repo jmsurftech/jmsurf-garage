@@ -106,7 +106,7 @@ function AddLine({ job, onDone, extra }: { job: any; onDone: () => void; extra: 
           const I = KIND[k].icon;
           return <button key={k} type="button" onClick={() => setKind(k)} className={cn("inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-medium", kind === k ? "border-primary bg-primary text-primary-foreground" : "border-border")}><I className="h-3.5 w-3.5" />{KIND[k].label}</button>;
         })}
-        {extra && <span className="self-center rounded-full bg-warning/15 px-2 text-[11px] font-semibold text-[hsl(32_90%_38%)]">Extra work: needs the customer's approval</span>}
+        {extra && <span className="self-center rounded-full bg-warning/15 px-2 text-xs font-semibold text-[hsl(32_90%_38%)]">Extra work: needs the customer's approval</span>}
       </div>
       {kind === "labour" && menuList.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
@@ -189,7 +189,7 @@ export default function JobLines({ data, onChange, readOnly }: { data: any; onCh
                 <div className="min-w-0 flex-1">
                   <button type="button" onClick={() => setOpen(open === l.id ? null : l.id)} className="block w-full text-left">
                     <p className={cn("text-sm font-medium", l.status === "done" && "line-through decoration-success")}>{l.description || K.label}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {K.label}{l.pricing === "hourly" ? ` · ${l.qty} h × ${money(l.rate)}` : ` · ${l.qty} × ${money(l.rate)}`}{Number(l.discount) ? ` · −${l.discount}%` : ""}{Number(l.tax_rate) ? ` · VAT ${l.tax_rate}%` : ""}
                       {l.priority !== "must" ? ` · ${l.priority}` : ""}{l.payer !== "customer" ? ` · ${l.payer} pays` : ""}
                       {l.mechanic_ids?.length ? ` · ${l.mechanic_ids.map(mech.nameOf).filter(Boolean).join(", ")}` : ""}
@@ -200,23 +200,23 @@ export default function JobLines({ data, onChange, readOnly }: { data: any; onCh
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <span className="text-sm font-semibold tabular-nums">{money(lineGross(l))}</span>
-                  {l.approved === true ? <span className="text-[10px] font-semibold text-success">Approved{l.approved_via ? ` (${l.approved_via})` : ""}</span>
-                    : l.approved === false ? <span className="text-[10px] font-semibold text-destructive">Declined</span>
-                      : <span className="text-[10px] font-semibold text-warning">Not approved yet</span>}
+                  {l.approved === true ? <span className="text-xs font-semibold text-success">Approved{l.approved_via ? ` (${l.approved_via})` : ""}</span>
+                    : l.approved === false ? <span className="text-xs font-semibold text-destructive">Declined</span>
+                      : <span className="text-xs font-semibold text-warning">Not approved yet</span>}
                 </div>
               </div>
               {!readOnly && (
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-9">
                   {l.kind === "labour" && l.approved !== false && l.status !== "done" && (
-                    <button type="button" onClick={() => clock(l)} className={cn("inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold", mine ? "border-destructive bg-destructive text-white" : "border-border")}>
+                    <button type="button" onClick={() => clock(l)} className={cn("inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-xs font-semibold", mine ? "border-destructive bg-destructive text-white" : "border-border")}>
                       {mine ? <><Square className="h-3 w-3" />Clock off</> : <><Play className="h-3 w-3" />Clock on</>}
                     </button>
                   )}
-                  {l.status !== "done" && l.approved !== false && <button type="button" onClick={() => patch(l.id, { status: "done" })} className="inline-flex h-7 items-center gap-1 rounded-lg border border-border px-2 text-[11px]"><Check className="h-3 w-3" />Done</button>}
-                  {l.status === "done" && <button type="button" onClick={() => patch(l.id, { status: "pending" })} className="h-7 rounded-lg border border-border px-2 text-[11px]">Not done</button>}
-                  {l.approved !== true && <button type="button" onClick={() => approve(l, true, "in person")} className="h-7 rounded-lg border border-success/40 px-2 text-[11px] text-success">Approved in person</button>}
-                  {l.approved !== true && <button type="button" onClick={() => approve(l, true, "phone")} className="h-7 rounded-lg border border-success/40 px-2 text-[11px] text-success">By phone</button>}
-                  {l.approved !== false && !l.invoice_id && <button type="button" onClick={() => approve(l, false, "staff")} className="h-7 rounded-lg border border-border px-2 text-[11px] text-muted-foreground">Declined</button>}
+                  {l.status !== "done" && l.approved !== false && <button type="button" onClick={() => patch(l.id, { status: "done" })} className="inline-flex h-7 items-center gap-1 rounded-lg border border-border px-2 text-xs"><Check className="h-3 w-3" />Done</button>}
+                  {l.status === "done" && <button type="button" onClick={() => patch(l.id, { status: "pending" })} className="h-7 rounded-lg border border-border px-2 text-xs">Not done</button>}
+                  {l.approved !== true && <button type="button" onClick={() => approve(l, true, "in person")} className="h-7 rounded-lg border border-success/40 px-2 text-xs text-success">Approved in person</button>}
+                  {l.approved !== true && <button type="button" onClick={() => approve(l, true, "phone")} className="h-7 rounded-lg border border-success/40 px-2 text-xs text-success">By phone</button>}
+                  {l.approved !== false && !l.invoice_id && <button type="button" onClick={() => approve(l, false, "staff")} className="h-7 rounded-lg border border-border px-2 text-xs text-muted-foreground">Declined</button>}
                 </div>
               )}
               {open === l.id && !readOnly && (
@@ -251,7 +251,7 @@ export default function JobLines({ data, onChange, readOnly }: { data: any; onCh
         </div>
       )}
       {!readOnly && <AddLine job={job} onDone={onChange} extra={anyApproved && ["in_progress", "waiting_parts", "quality_check", "waiting_approval"].includes(job.status)} />}
-      {!readOnly && <p className="flex items-center gap-1 text-[11px] text-muted-foreground"><Clock className="h-3 w-3" /> Tap a line to change it, add mechanics, photos or a voice note.</p>}
+      {!readOnly && <p className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="h-3 w-3" /> Tap a line to change it, add mechanics, photos or a voice note.</p>}
     </div>
   );
 }

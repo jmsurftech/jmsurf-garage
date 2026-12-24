@@ -172,7 +172,7 @@ export default function OpenBills() {
               <div className="flex items-center justify-between">
                 <span className="font-semibold">{b.label}</span>
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full ${
+                  className={`text-xs px-2 py-0.5 rounded-full ${
                     b.status === "open" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -231,7 +231,7 @@ export default function OpenBills() {
                 <h2 className="font-display text-lg font-bold">{active.label}</h2>
                 <p className="text-xs text-muted-foreground">{active.bill_number}</p>
               </div>
-              <button onClick={() => setActiveId(null)} className="p-1.5 rounded-lg hover:bg-muted">
+              <button onClick={() => setActiveId(null)} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             </div>

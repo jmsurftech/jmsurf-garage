@@ -54,7 +54,7 @@ export function OwnerCompaniesPanel({ tenant, group, subs, onSelect, onAdd, onPa
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold text-primary">{String(t.business_name || "?").charAt(0).toUpperCase()}</span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{t.business_name}{t.id === tenant.id && <span className="ml-2 text-xs font-normal text-muted-foreground">(this one)</span>}</p>
-                <p className="truncate text-[11px] text-muted-foreground">{t.contact_name || t.contact_email || ""}</p>
+                <p className="truncate text-xs text-muted-foreground">{t.contact_name || t.contact_email || ""}</p>
               </div>
               <div className="hidden text-right text-xs sm:block">
                 <p>{s?.plan_name || "—"}{s ? ` · ${ksh(Number(s.price || 0) * months(s.billing_cycle))}/${s.billing_cycle === "annually" ? "yr" : s.billing_cycle === "quarterly" ? "qtr" : "mo"}` : ""}</p>

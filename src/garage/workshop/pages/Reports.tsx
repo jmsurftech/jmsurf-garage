@@ -71,7 +71,7 @@ export default function Reports() {
             <div className="flex justify-between"><span>Ready, not collected</span><b>{humanMinutes(Number(stage.ready || 0))}</b></div>
             <p className="text-xs text-muted-foreground">Totals for jobs opened in the period, counted when each job leaves a stage.</p>
           </div>
-          <p className="mt-3 text-xs font-semibold uppercase text-muted-foreground">Bay use</p>
+          <p className="mt-3 text-xs font-semibold text-muted-foreground">Bay use</p>
           <ul className="text-sm">{(r.bay_use || []).map((b: any) => <li key={b.bay} className="flex justify-between"><span>{b.bay}</span><span className="tabular-nums">{b.jobs} jobs · {b.hours} h</span></li>)}</ul>
         </Panel>
       </div>

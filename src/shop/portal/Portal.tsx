@@ -110,14 +110,14 @@ function PortalInner({ preview }: { preview?: { customerId: string } }) {
         if (!items.length) return null;
         return (
           <div key={title}>
-            <p className="flex items-center gap-2 px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70">{title}<span className="h-px flex-1 bg-border" /></p>
+            <p className="flex items-center gap-2 px-3 pb-1.5 text-xs font-bold text-muted-foreground">{title}<span className="h-px flex-1 bg-border" /></p>
             <div className="space-y-1">{items.map(([k, label, Icon]) => (
               <NavLink key={k} to={href(k)} end onClick={() => setMenu(false)}
                 className={({ isActive }) => cn("group flex items-center gap-3 rounded-2xl px-2 py-1.5 text-[15px] font-semibold transition-all", isActive ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25" : "text-foreground/80 hover:bg-primary hover:text-primary-foreground")}>
                 {({ isActive }) => <>
                   <span className={cn("flex h-8 w-8 items-center justify-center rounded-[10px]", isActive ? "bg-white/20" : "bg-muted group-hover:bg-white/20")}><Icon className="h-[18px] w-[18px]" /></span>
                   <span className="flex-1">{label}</span>
-                  {!!badge[k] && <span className={cn("rounded-full px-1.5 text-[11px] font-bold text-white", k === "invoices" ? "bg-destructive" : "bg-primary")}>{badge[k]}</span>}
+                  {!!badge[k] && <span className={cn("rounded-full px-1.5 text-xs font-bold text-white", k === "invoices" ? "bg-destructive" : "bg-primary")}>{badge[k]}</span>}
                 </>}
               </NavLink>
             ))}</div>
@@ -149,9 +149,9 @@ function PortalInner({ preview }: { preview?: { customerId: string } }) {
           <div className="flex-1 overflow-y-auto pr-1">{Nav}</div>
           <div className="space-y-1 border-t border-border pt-3">
             <button onClick={toggleDarkMode} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-muted">{darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />} {darkMode ? "Light mode" : "Dark mode"}</button>
-            {!isPreview && sections.orders !== false && <Link to="/shop" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-muted"><Store className="h-4 w-4" /> Shop{count > 0 && <span className="ml-auto rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{count} in cart</span>}</Link>}
+            {!isPreview && sections.orders !== false && <Link to="/shop" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-muted"><Store className="h-4 w-4" /> Shop{count > 0 && <span className="ml-auto rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">{count} in cart</span>}</Link>}
             {!isPreview && <button onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-destructive hover:bg-destructive/10"><LogOut className="h-4 w-4" /> Sign out</button>}
-            <div className="px-3 pt-2"><PoweredBy className="text-[10px]" /></div>
+            <div className="px-3 pt-2"><PoweredBy className="text-xs" /></div>
           </div>
         </aside>
         <div className="min-w-0 flex-1">
@@ -362,7 +362,7 @@ function Overview({ me }: { me: Me }) {
       {(me.monthly || []).some((m: any) => m.total > 0) && (
         <Card title="Your purchases, last 12 months" icon={Wallet}>
           <div className="flex h-40 items-end gap-1.5 p-5">{(me.monthly || []).map((m: any) => (
-            <div key={m.month} className="flex flex-1 flex-col items-center gap-1" title={`${m.month}: ${kes(m.total)}`}><div className="w-full rounded-t-md bg-primary/80" style={{ height: `${(m.total / max) * 100}%`, minHeight: m.total ? 4 : 0 }} /><span className="text-[10px] text-muted-foreground">{new Date(`${m.month}-01`).toLocaleDateString("en-GB", { month: "short" })}</span></div>
+            <div key={m.month} className="flex flex-1 flex-col items-center gap-1" title={`${m.month}: ${kes(m.total)}`}><div className="w-full rounded-t-md bg-primary/80" style={{ height: `${(m.total / max) * 100}%`, minHeight: m.total ? 4 : 0 }} /><span className="text-xs text-muted-foreground">{new Date(`${m.month}-01`).toLocaleDateString("en-GB", { month: "short" })}</span></div>
           ))}</div>
         </Card>
       )}
@@ -473,8 +473,8 @@ function Orders({ me }: { me: Me }) {
               {o.status !== "cancelled" && (
                 <ol className="mt-4 flex items-center">{steps.map(([k, l], i) => (
                   <li key={k} className="flex flex-1 flex-col items-center gap-1 text-center">
-                    <div className="flex w-full items-center"><span className={cn("h-0.5 flex-1", i === 0 ? "opacity-0" : i <= at ? "bg-primary" : "bg-border")} /><span className={cn("flex h-7 w-7 items-center justify-center rounded-full border-2", i <= at ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>{i < at ? <CheckCircle2 className="h-4 w-4" /> : i === at ? (k === "out_for_delivery" ? <Truck className="h-3.5 w-3.5" /> : <Package className="h-3.5 w-3.5" />) : <span className="text-[10px]">{i + 1}</span>}</span><span className={cn("h-0.5 flex-1", i === steps.length - 1 ? "opacity-0" : i < at ? "bg-primary" : "bg-border")} /></div>
-                    <span className={cn("text-[10px] sm:text-xs", i <= at ? "font-semibold" : "text-muted-foreground")}>{l}</span>
+                    <div className="flex w-full items-center"><span className={cn("h-0.5 flex-1", i === 0 ? "opacity-0" : i <= at ? "bg-primary" : "bg-border")} /><span className={cn("flex h-7 w-7 items-center justify-center rounded-full border-2", i <= at ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground")}>{i < at ? <CheckCircle2 className="h-4 w-4" /> : i === at ? (k === "out_for_delivery" ? <Truck className="h-3.5 w-3.5" /> : <Package className="h-3.5 w-3.5" />) : <span className="text-xs">{i + 1}</span>}</span><span className={cn("h-0.5 flex-1", i === steps.length - 1 ? "opacity-0" : i < at ? "bg-primary" : "bg-border")} /></div>
+                    <span className={cn("text-xs sm:text-xs", i <= at ? "font-semibold" : "text-muted-foreground")}>{l}</span>
                   </li>
                 ))}</ol>
               )}
@@ -531,7 +531,7 @@ function Invoices({ me }: { me: Me }) {
           <div className="space-y-4">
             <button onClick={() => void payNow(pay.id)} disabled={busy === pay.id} className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-50">{busy === pay.id ? <OrbSpinner className="size-4" tint="#fff" /> : <Smartphone className="h-4 w-4" />} Pay now by M-Pesa or card</button>
             <p className="text-center text-xs text-muted-foreground">Opens the secure payment page for this invoice. Your balance updates by itself once paid.</p>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Or pay yourself</p>
+            <p className="text-xs font-semibold text-muted-foreground">Or pay yourself</p>
             <div className="space-y-2 rounded-2xl bg-muted/60 p-4 text-sm">
               {shop.till && <p className="flex items-center gap-2"><Smartphone className="h-4 w-4 text-primary" /> M-Pesa <b>Buy Goods, Till {shop.till}</b></p>}
               {shop.paybill && <p className="flex items-center gap-2"><Smartphone className="h-4 w-4 text-primary" /> M-Pesa <b>Paybill {shop.paybill}</b>, account <b>{pay.invoice_number}</b></p>}
@@ -606,7 +606,7 @@ function Statement({ me }: { me: Me }) {
         </div>
         <Card title="Transactions" icon={ScrollText} action={<button onClick={() => refetch()} className="text-xs text-muted-foreground"><RefreshCw className="inline h-3.5 w-3.5" /> Refresh</button>}>
           {st.lines.length === 0 ? <Empty text="No transactions in this period." /> : (
-            <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="bg-muted/50 text-left text-xs uppercase text-muted-foreground"><th className="px-4 py-2">Date</th><th className="px-4 py-2">Transaction</th><th className="px-4 py-2 text-right">Charges</th><th className="px-4 py-2 text-right">Credits</th><th className="px-4 py-2 text-right">Balance</th></tr></thead>
+            <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="bg-muted/50 text-left text-xs text-muted-foreground"><th className="px-4 py-2">Date</th><th className="px-4 py-2">Transaction</th><th className="px-4 py-2 text-right">Charges</th><th className="px-4 py-2 text-right">Credits</th><th className="px-4 py-2 text-right">Balance</th></tr></thead>
               <tbody><PagedRows rows={st.lines} colSpan={5}>{(pageRows) => pageRows.map((l: any, n: number) => (
                 <tr key={n} className="border-t border-border"><td className="whitespace-nowrap px-4 py-2.5">{day(l.date)}</td><td className="px-4 py-2.5">{label(l.kind)} <b>{l.ref}</b><span className="block text-xs text-muted-foreground">{l.detail}</span></td><td className="px-4 py-2.5 text-right tabular-nums">{l.debit ? kes(l.debit) : ""}</td><td className="px-4 py-2.5 text-right tabular-nums text-success">{l.credit ? kes(l.credit) : ""}</td><td className="px-4 py-2.5 text-right font-semibold tabular-nums">{kes(l.balance)}</td></tr>
               ))}</PagedRows></tbody></table></div>
@@ -691,7 +691,7 @@ function Messages({ me, onRead }: { me: Me; onRead: () => void }) {
                 {!mine && <p className="mb-0.5 text-xs font-semibold opacity-80">{m.staff_name || me.shop?.name}</p>}
                 {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
                 {m.attachment_name && <button onClick={() => void open(m)} className={cn("mt-1.5 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold", mine ? "bg-white/20" : "bg-card")}><Paperclip className="h-3.5 w-3.5" /> {m.attachment_name}</button>}
-                <p className={cn("mt-1 text-[10px]", mine ? "text-primary-foreground/75" : "text-muted-foreground")}>{new Date(m.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{mine && m.read_by_staff_at ? " · Read" : ""}</p>
+                <p className={cn("mt-1 text-xs", mine ? "text-primary-foreground/75" : "text-muted-foreground")}>{new Date(m.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{mine && m.read_by_staff_at ? " · Read" : ""}</p>
               </div>
             </div>
           );
@@ -775,7 +775,7 @@ function Offers({ me, compact }: { me: Me; compact?: boolean }) {
           const off = Math.round((1 - Number(o.price) / Number(o.compare_at_price)) * 100);
           return (
             <div key={o.id} className="overflow-hidden rounded-2xl border border-border">
-              <Link to={preview ? "#" : `/shop/p/${o.id}`} className="relative block aspect-square bg-muted/50">{o.image_url ? <img src={o.image_url} alt="" className="h-full w-full object-cover" /> : <BrandIcon className="m-auto h-10 w-10 text-muted-foreground/40" />}<span className="absolute left-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-[10px] font-bold text-white">-{off}%</span></Link>
+              <Link to={preview ? "#" : `/shop/p/${o.id}`} className="relative block aspect-square bg-muted/50">{o.image_url ? <img src={o.image_url} alt="" className="h-full w-full object-cover" /> : <BrandIcon className="m-auto h-10 w-10 text-muted-foreground" />}<span className="absolute left-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-white">-{off}%</span></Link>
               <div className="p-3"><p className="line-clamp-2 min-h-[2.5rem] text-sm font-medium">{o.name}</p><p className="font-display font-bold text-primary">{kes(Number(o.price))} <span className="text-xs font-normal text-muted-foreground line-through">{kes(Number(o.compare_at_price))}</span></p>
                 <button disabled={preview} onClick={() => { add(o.id, 1); setAdded(o.id); setTimeout(() => setAdded(null), 1500); }} className="mt-2 w-full rounded-full bg-primary/10 py-1.5 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground disabled:opacity-50">{added === o.id ? "Added ✓" : "Add to cart"}</button></div>
             </div>

@@ -217,7 +217,7 @@ function RecordPaymentModal({ customer, creditTransactions, onClose }: { custome
       <div className="bg-card rounded-2xl w-full max-w-md max-h-[85vh] overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-display font-bold text-lg">Record Credit Payment</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="p-5 space-y-5 overflow-y-auto max-h-[calc(85vh-4rem)]">
@@ -228,15 +228,15 @@ function RecordPaymentModal({ customer, creditTransactions, onClose }: { custome
 
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-muted/50 rounded-lg p-3 text-center">
-              <p className="text-[10px] text-muted-foreground">Limit</p>
+              <p className="text-xs text-muted-foreground">Limit</p>
               <p className="text-sm font-bold">{formatKES(Number(customer.credit_limit))}</p>
             </div>
             <div className="bg-destructive/5 rounded-lg p-3 text-center">
-              <p className="text-[10px] text-muted-foreground">Owing</p>
+              <p className="text-xs text-muted-foreground">Owing</p>
               <p className="text-sm font-bold text-destructive">{formatKES(balance)}</p>
             </div>
             <div className="bg-success/5 rounded-lg p-3 text-center">
-              <p className="text-[10px] text-muted-foreground">Available</p>
+              <p className="text-xs text-muted-foreground">Available</p>
               <p className="text-sm font-bold text-success">{formatKES(Math.max(0, Number(customer.credit_limit) - balance))}</p>
             </div>
           </div>
@@ -261,7 +261,7 @@ function RecordPaymentModal({ customer, creditTransactions, onClose }: { custome
           {/* Recent credit sales */}
           {creditTransactions.length > 0 && (
             <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Recent Credit Sales</p>
+              <p className="text-xs font-medium text-muted-foreground mb-2">Recent Credit Sales</p>
               <div className="bg-muted/30 rounded-xl divide-y divide-border max-h-48 overflow-y-auto">
                 {<PagedRows rows={creditTransactions} gridSpan>{(pageRows) => pageRows.map((tx: any) => (
                   <div key={tx.id} className="flex items-center justify-between px-4 py-2.5 text-sm">
@@ -333,7 +333,7 @@ function AddCreditCustomerForm({ onClose }: { onClose: () => void }) {
       <div className="bg-card rounded-2xl w-full max-w-md max-h-[85vh] overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-display font-bold text-lg">Add Credit Customer</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
         <div className="p-5 space-y-4 overflow-y-auto max-h-[calc(85vh-4rem)]">
           <div className="flex gap-2">

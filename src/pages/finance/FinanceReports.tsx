@@ -154,7 +154,7 @@ export default function FinanceReports() {
           </Panel>
 
           <div className="space-y-5">
-            <Panel title="Money in vs money out" icon={BarChart3} actions={<button onClick={() => setChartTable(!chartTable)} className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground print:hidden">{chartTable ? <BarChart3 className="h-3 w-3" /> : <Table2 className="h-3 w-3" />}{chartTable ? "Chart" : "Table"}</button>}>
+            <Panel title="Money in vs money out" icon={BarChart3} actions={<button onClick={() => setChartTable(!chartTable)} className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground print:hidden">{chartTable ? <BarChart3 className="h-3 w-3" /> : <Table2 className="h-3 w-3" />}{chartTable ? "Chart" : "Table"}</button>}>
               {r.monthly.length === 0 ? <p className="py-8 text-center text-sm text-muted-foreground">Nothing in this period</p> : chartTable ? (
                 <table className="dt dt-keep"><thead><tr><th>Month</th><th className="num">In</th><th className="num">Out</th><th className="num">Net</th></tr></thead>
                   <tbody>{r.monthly.map((m) => <tr key={m.month}><td>{m.label}</td><td className="num">{formatKES(m.in)}</td><td className="num">{formatKES(m.out)}</td><td className="num font-semibold">{formatKES(m.in - m.out)}</td></tr>)}</tbody></table>

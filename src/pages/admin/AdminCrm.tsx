@@ -107,8 +107,8 @@ export default function AdminCrm() {
                       className="block w-full rounded-xl border border-border bg-card p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
                       <b className="block truncate text-sm">{l.company || l.name}</b>
                       <span className="block truncate text-xs text-muted-foreground">{l.company ? l.name : l.email || l.phone}</span>
-                      <span className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground"><span>{PRODUCT_LABEL[l.product || "dash"]}{l.heard_from ? ` · ${l.heard_from}` : ` · ${l.source}`}</span>{Number(l.value) > 0 && <b className="text-foreground">{kes(l.value)}</b>}</span>
-                      {l.next_follow_up && <span className={cn("mt-1 block text-[11px]", l.next_follow_up <= new Date().toISOString().slice(0, 10) ? "font-semibold text-destructive" : "text-muted-foreground")}>Follow up {new Date(l.next_follow_up).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>}
+                      <span className="mt-2 flex items-center justify-between text-xs text-muted-foreground"><span>{PRODUCT_LABEL[l.product || "dash"]}{l.heard_from ? ` · ${l.heard_from}` : ` · ${l.source}`}</span>{Number(l.value) > 0 && <b className="text-foreground">{kes(l.value)}</b>}</span>
+                      {l.next_follow_up && <span className={cn("mt-1 block text-xs", l.next_follow_up <= new Date().toISOString().slice(0, 10) ? "font-semibold text-destructive" : "text-muted-foreground")}>Follow up {new Date(l.next_follow_up).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>}
                     </button>
                   ))}
                 </div>
@@ -208,7 +208,7 @@ function LeadModal({ lead, onClose }: { lead: Lead | null; onClose: () => void }
               <Button size="sm" onClick={addNote}>Add</Button>
             </div>
             <ul className="mt-3 max-h-80 space-y-2 overflow-y-auto">
-              {acts.map((a) => <li key={a.id} className="rounded-xl bg-muted/50 px-3 py-2 text-sm"><span className="text-[11px] font-semibold uppercase text-muted-foreground">{a.kind} · {new Date(a.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{a.created_by_name ? ` · ${a.created_by_name}` : ""}</span><span className="block">{a.body}</span></li>)}
+              {acts.map((a) => <li key={a.id} className="rounded-xl bg-muted/50 px-3 py-2 text-sm"><span className="text-xs font-semibold text-muted-foreground">{a.kind} · {new Date(a.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{a.created_by_name ? ` · ${a.created_by_name}` : ""}</span><span className="block">{a.body}</span></li>)}
               {!acts.length && <li className="text-sm text-muted-foreground">No activity yet.</li>}
             </ul>
           </> : <p className="text-sm text-muted-foreground">Save the lead to log calls, emails and meetings.</p>}

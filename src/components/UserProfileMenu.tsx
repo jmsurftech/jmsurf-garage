@@ -155,7 +155,7 @@ export default function UserProfileMenu({ variant = "default", settings = false,
         </div>
         <div className="hidden min-[1700px]:block text-left min-w-0">
           <p className={cn("max-w-[120px] text-sm font-medium truncate", "text-foreground")}>{firstName}</p>
-          {role && <p className={cn("text-[10px] capitalize", "text-muted-foreground")}>{role}</p>}
+          {role && <p className={cn("text-xs capitalize", "text-muted-foreground")}>{role}</p>}
         </div>
         <ChevronDown className={cn("hidden sm:block w-3.5 h-3.5 shrink-0 transition-transform", open && "rotate-180", "text-muted-foreground")} />
       </button>
@@ -177,12 +177,12 @@ export default function UserProfileMenu({ variant = "default", settings = false,
                 <p className="font-semibold text-sm truncate">{name}</p>
                 <p className={cn("text-xs truncate", "text-muted-foreground")}>{user?.email}</p>
                 {role && (
-                  <span className={cn("inline-block mt-1 text-[10px] font-medium px-2 py-0.5 rounded-full capitalize",
+                  <span className={cn("inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded-full capitalize",
                     "bg-primary/10 text-primary"
                   )}>{role}</span>
                 )}
               </div>
-              <button onClick={() => setOpen(false)} className={cn("p-1 rounded-lg", "hover:bg-muted text-muted-foreground")}>
+              <button onClick={() => setOpen(false)} className={cn("p-1 rounded-lg", "hover:bg-muted text-muted-foreground")} aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -191,7 +191,7 @@ export default function UserProfileMenu({ variant = "default", settings = false,
               /* Simple list: Profile, Sign Out */
               <div className="py-2">
                 {settings && <button onClick={() => { setOpen(false); navigate("/settings"); }} className={cn("flex w-full items-center gap-3 px-5 py-3 text-sm font-semibold transition-colors", "text-foreground hover:bg-muted")}><Settings2 className="w-4 h-4 text-primary" /><span className="flex-1 text-left">Settings</span><ChevronRight className={cn("w-4 h-4", "text-muted-foreground")} /></button>}
-                <button onClick={() => { setOpen(false); navigate("/whats-new"); }} className={cn("flex w-full items-center gap-3 px-5 py-3 text-sm transition-colors", "text-foreground hover:bg-muted")}><Sparkles className="w-4 h-4" /><span className="flex-1 text-left">What's new</span>{fresh > 0 && <span className="rounded-full bg-primary px-1.5 text-[11px] font-bold leading-5 text-primary-foreground">{fresh}</span>}<ChevronRight className={cn("w-4 h-4", "text-muted-foreground")} /></button>
+                <button onClick={() => { setOpen(false); navigate("/whats-new"); }} className={cn("flex w-full items-center gap-3 px-5 py-3 text-sm transition-colors", "text-foreground hover:bg-muted")}><Sparkles className="w-4 h-4" /><span className="flex-1 text-left">What's new</span>{fresh > 0 && <span className="rounded-full bg-primary px-1.5 text-xs font-bold leading-5 text-primary-foreground">{fresh}</span>}<ChevronRight className={cn("w-4 h-4", "text-muted-foreground")} /></button>
                 {help && <button onClick={() => { setOpen(false); navigate("/help"); }} className={cn("flex w-full items-center gap-3 px-5 py-3 text-sm transition-colors", "text-foreground hover:bg-muted")}><LifeBuoy className="w-4 h-4" /><span className="flex-1 text-left">Help centre</span><ChevronRight className={cn("w-4 h-4", "text-muted-foreground")} /></button>}
                 {onToggleDark && <button onClick={() => { setOpen(false); onToggleDark(); }} className="flex w-full items-center gap-3 px-5 py-3 text-sm text-foreground transition-colors hover:bg-muted xl:hidden">{darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}<span className="flex-1 text-left">{darkMode ? "Light mode" : "Dark mode"}</span></button>}
                 {(settings || help) && <div className="mx-5 my-1 border-t border-border" />}
@@ -205,7 +205,7 @@ export default function UserProfileMenu({ variant = "default", settings = false,
                   <ChevronRight className={cn("w-4 h-4", "text-muted-foreground")} />
                 </button>
                 <div className="hidden px-5 py-2 lg:block">
-                  <p className={cn("mb-1.5 text-[11px] font-semibold uppercase tracking-wide", "text-muted-foreground")}>Menu layout</p>
+                  <p className={cn("mb-1.5 text-xs font-semibold", "text-muted-foreground")}>Menu layout</p>
                   <div className="grid grid-cols-2 gap-1">
                     {NAV_LAYOUTS.map((o) => (
                       <button key={o.value} onClick={() => setLayout(o.value)} title={o.hint}

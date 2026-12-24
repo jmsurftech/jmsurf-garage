@@ -100,7 +100,7 @@ export default function CreditNotes() {
                   <td className="font-semibold text-primary">{n.credit_note_number}</td>
                   <td>{n.customer_name}</td>
                   <td className="hidden max-w-[220px] truncate text-muted-foreground md:table-cell">{n.reason}</td>
-                  <td><span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase", STATUS[n.status])}>{n.status}</span></td>
+                  <td><span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", STATUS[n.status])}>{n.status}</span></td>
                   <td className="num">{formatKES(Number(n.total))}</td>
                   <td className="num font-semibold">{formatKES(left(n))}</td>
                 </tr>

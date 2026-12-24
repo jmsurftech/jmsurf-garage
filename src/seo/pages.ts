@@ -191,12 +191,13 @@ const planIncludes = (code: string) => {
   return ["Garage Core: job cards, estimates, M-Pesa, eTIMS invoices, SMS", ...mods];
 };
 
-function planHtml(): string {
+/** Plans; the home page (owner rule: no prices on the home page) shows them without prices. */
+function planHtml(withPrices = true): string {
   return `<div class="mt-6 grid gap-6 sm:grid-cols-2">` + SALE_PLANS.map((pl) => `<div>${h3(pl.name)}${p(pl.blurb)}`
-    + `<p class="mt-2 font-display text-xl font-extrabold">${pl.quoteOnly ? "Priced for you" : `${kes(pl.price)} / month`}`
-    + (pl.quoteOnly ? "" : ` <span class="text-sm font-normal text-muted-foreground">or ${kes(pl.priceYear)} / year</span>`) + `</p>`
+    + (withPrices ? `<p class="mt-2 font-display text-xl font-extrabold">${pl.quoteOnly ? "Priced for you" : `${kes(pl.price)} / month`}`
+    + (pl.quoteOnly ? "" : ` <span class="text-sm font-normal text-muted-foreground">or ${kes(pl.priceYear)} / year</span>`) + `</p>` : "")
     + `<p class="text-xs text-muted-foreground">${pl.users >= 999999 ? "Any number of users" : `Up to ${pl.users} users`} · ${pl.branches >= 999 ? "many branches" : `${pl.branches} branch${pl.branches === 1 ? "" : "es"}`}</p>`
-    + ul(pl.bundle ? ["Pro plus every garage module", `Normally ${kes(bundleListPrice(DEFAULT_CATALOGUE))} a month`] : planIncludes(pl.code))
+    + ul(pl.bundle ? (withPrices ? ["Pro plus every garage module", `Normally ${kes(bundleListPrice(DEFAULT_CATALOGUE))} a month`] : ["Pro plus every garage module"]) : planIncludes(pl.code))
     + `</div>`).join("") + `</div>`;
 }
 
@@ -217,17 +218,17 @@ function homeBody(): string {
   return wrap(
     `<section><h1 class="font-display text-4xl font-extrabold tracking-tight sm:text-6xl"><span class="lx-eyebrow">${esc(HOME.eyebrow)}</span> <span class="mt-4 block">${esc(HOME.headline)}</span></h1>`
     + p(HOME.lead)
-    + `<p class="mt-6 flex flex-wrap gap-4"><a href="/register" class="${linkCls}">Start free for 14 days</a><a href="/pricing" class="${linkCls}">See prices</a></p>`
+    + `<p class="mt-6 flex flex-wrap gap-4"><a href="/register" class="${linkCls}">Start free for 14 days</a><a href="/pricing" class="${linkCls}">See plans</a></p>`
     + `<ul class="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">${HOME.stats.map((s) => `<li>${esc(s.v)} ${esc(s.l)}</li>`).join("")}</ul></section>`
     + `<section id="who">${h2(HOME_HEADINGS.who)}${p("One system that grows with you: start small, add modules as you grow.")}${cards(HOME.who)}</section>`
     + `<section id="how">${h2(HOME_HEADINGS.flow)}${p("Garage Core follows every car through your gate, the same way every time.")}`
-    + `<ol class="mt-2">${HOME.flow.map((s, i) => `<li><p class="mt-6 text-xs font-bold uppercase tracking-widest text-primary">Step ${i + 1}</p>${h3(s.t)}${p(s.d)}</li>`).join("")}</ol></section>`
+    + `<ol class="mt-2">${HOME.flow.map((s, i) => `<li><p class="mt-6 text-xs font-bold text-primary">Step ${i + 1}</p>${h3(s.t)}${p(s.d)}</li>`).join("")}</ol></section>`
     + `<section>${h2(HOME_HEADINGS.kenya)}${cards(HOME.kenya)}</section>`
     + `<section id="modules">${h2(HOME_HEADINGS.modules)}${p("Garage Core is in every plan. Add a module for each thing your business does, each free for 14 days.")}`
     + `<ul class="mt-4 space-y-2">${MODS.map((m) => `<li><a href="/solutions/${m.key}" class="${linkCls}">${esc(m.name)}</a>: ${esc(m.tagline)}</li>`).join("")}</ul>`
     + `<p class="mt-4"><a href="/solutions" class="${linkCls}">See every module</a></p></section>`
     + `<section id="pricing">${h2(HOME_HEADINGS.pricing)}${p("Choose a plan by the size of your garage, then add modules. Every plan starts with 14 days free; pay yearly and get 2 months free.")}`
-    + planHtml() + `<p class="mt-4"><a href="/pricing" class="${linkCls}">Module prices and the price calculator</a></p></section>`
+    + planHtml(false) + `<p class="mt-4"><a href="/pricing" class="${linkCls}">See plans and prices</a></p></section>`
     + `<section>${h2(HOME_HEADINGS.security)}${cards(HOME.security)}</section>`
     + `<section id="faq">${h2(HOME_HEADINGS.faq)}${faqHtml(HOME.faq)}</section>`
     + `<section>${h2(HOME_HEADINGS.final)}${p("Set up in a few minutes. Free for 14 days, no card needed.")}`
@@ -239,7 +240,7 @@ function homeBody(): string {
 
 function pricingBody(): string {
   return wrap(
-    `<p class="text-xs font-bold uppercase tracking-widest text-primary">Pricing</p>`
+    `<p class="text-xs font-bold text-primary">Pricing</p>`
     + `<h1 class="mt-4 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Pay for your size. Add what you do.</h1>`
     + p("Every plan includes Garage Core. Prices are per garage per month in Kenya shillings, VAT excluded. Pay yearly and get 2 months free. Everything is free for 14 days.")
     + `<section>${h2("Plans")}${planHtml()}</section>`
@@ -255,11 +256,11 @@ function pricingBody(): string {
 
 function solutionsBody(): string {
   return wrap(
-    `<p class="text-xs font-bold uppercase tracking-widest text-primary">${MODS.length} modules · one login</p>`
+    `<p class="text-xs font-bold text-primary">${MODS.length} modules · one login</p>`
     + `<h1 class="mt-4 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">Every module your garage needs.</h1>`
     + p("Garage Core is in every plan. Switch on any other module from inside your workspace, each free for 14 days, and it shares your customers, vehicles, parts and invoices from the first minute.")
     + MODS.map((m) => `<section><h2 class="mt-10 font-display text-2xl font-extrabold tracking-tight"><a href="/solutions/${m.key}">${esc(suiteShort(m.name))}</a></h2>`
-      + `<p class="text-xs font-bold uppercase tracking-widest text-muted-foreground">${m.included ? "In every plan" : esc(m.category)}</p>`
+      + `<p class="text-xs font-bold text-muted-foreground">${m.included ? "In every plan" : esc(m.category)}</p>`
       + p(m.tagline) + ul(m.features.slice(0, 3)) + `</section>`).join("")
     + cta(),
   );
@@ -276,8 +277,8 @@ function suiteBody(m: ModuleDef): string {
   const idx = MODS.findIndex((x) => x.key === m.key);
   const prev = MODS[(idx - 1 + MODS.length) % MODS.length], next = MODS[(idx + 1) % MODS.length];
   return wrap(
-    `<nav aria-label="Breadcrumb" class="text-xs font-bold uppercase tracking-widest text-muted-foreground"><a href="/">Home</a> / <a href="/solutions">All modules</a> / ${esc(m.name)}</nav>`
-    + `<p class="mt-6 text-xs font-bold uppercase tracking-widest text-primary">${esc(m.category)}</p>`
+    `<nav aria-label="Breadcrumb" class="text-xs font-bold text-muted-foreground"><a href="/">Home</a> / <a href="/solutions">All modules</a> / ${esc(m.name)}</nav>`
+    + `<p class="mt-6 text-xs font-bold text-primary">${esc(m.category)}</p>`
     + `<h1 class="mt-2 font-display text-4xl font-extrabold tracking-tight sm:text-6xl">${esc(m.name)}</h1>`
     + `<p class="mt-4 text-lg font-medium">${esc(m.tagline)}</p>` + p(m.description)
     + `<p class="mt-6 flex flex-wrap gap-4"><a href="/register" class="${linkCls}">Start free for 14 days</a><a href="/pricing" class="${linkCls}">See prices</a></p>`
@@ -321,7 +322,7 @@ const LEGAL_EMAIL = "info@jmsurf.co.ke";
 
 function legalBody(title: string, sections: Section[]): string {
   return wrap(
-    `<p class="text-sm font-semibold uppercase tracking-widest text-primary">Legal</p>`
+    `<p class="text-sm font-semibold text-primary">Legal</p>`
     + `<h1 class="mt-2 font-display text-4xl font-bold tracking-tight">${esc(title)}</h1>`
     + `<p class="mt-2 text-sm text-muted-foreground">Last updated ${esc(UPDATED)}</p>`
     + sections.map((s) => `<section>${h2(s.h)}${s.p.map((para) => Array.isArray(para) ? ul(para) : p(para)).join("")}</section>`).join(""),
@@ -347,8 +348,8 @@ function contentBody(c: ContentPage): string {
   const photo = c.photo ? PHOTOS[c.photo] : null;
   const ctas = `<p class="mt-6 flex flex-wrap gap-4"><a href="/register" class="${linkCls}">${esc(CONTENT_LABELS.start)}</a><a href="${esc(waLink(c.wa))}" class="${linkCls}">${esc(CONTENT_LABELS.whatsapp)}</a></p>`;
   return wrap(
-    `<nav aria-label="Breadcrumb" class="text-xs font-bold uppercase tracking-widest text-muted-foreground">${crumbs.map(([n, pth], i) => i === crumbs.length - 1 ? esc(n) : `<a href="${esc(pth)}">${esc(n)}</a> / `).join("")}</nav>`
-    + `<p class="mt-6 text-xs font-bold uppercase tracking-widest text-primary">${esc(c.eyebrow)}</p>`
+    `<nav aria-label="Breadcrumb" class="text-xs font-bold text-muted-foreground">${crumbs.map(([n, pth], i) => i === crumbs.length - 1 ? esc(n) : `<a href="${esc(pth)}">${esc(n)}</a> / `).join("")}</nav>`
+    + `<p class="mt-6 text-xs font-bold text-primary">${esc(c.eyebrow)}</p>`
     + `<h1 class="mt-2 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">${esc(c.h1)}</h1>`
     + `<p class="mt-4 text-lg font-medium">${esc(c.lead)}</p>`
     + (c.article ? `<p class="mt-2 text-xs text-muted-foreground">${esc(CONTENT_LABELS.updated)} ${esc(CONTENT_PUBLISHED)} · JMSURF Technologies</p>` : "")

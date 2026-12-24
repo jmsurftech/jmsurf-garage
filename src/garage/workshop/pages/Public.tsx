@@ -22,7 +22,7 @@ function Shell({ garage, title, children }: { garage?: any; title: string; child
         </div>
       </header>
       <main className="mx-auto max-w-xl space-y-3 px-4 py-4 pb-16">{children}</main>
-      <footer className="pb-6 text-center text-[11px] text-muted-foreground">Powered by JMSURF Garage</footer>
+      <footer className="pb-6 text-center text-xs text-muted-foreground">Powered by JMSURF Garage</footer>
     </div>
   );
 }
@@ -95,7 +95,7 @@ export function EstimateApproval() {
             if (!ls.length) return null;
             return (
               <Card key={key}>
-                <p className={cn("mb-2 text-xs font-semibold uppercase", key === "must" ? "text-destructive" : key === "advised" ? "text-warning" : "text-muted-foreground")}>{label}</p>
+                <p className={cn("mb-2 text-xs font-semibold", key === "must" ? "text-destructive" : key === "advised" ? "text-warning" : "text-muted-foreground")}>{label}</p>
                 <div className="space-y-2">
                   {ls.map((l: any) => (
                     <div key={l.id} className="rounded-xl border border-border p-2.5">
@@ -112,7 +112,7 @@ export function EstimateApproval() {
             );
           })}
           {(data.photos || []).filter((p: any) => !p.line_id).length > 0 && (
-            <Card><p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Photos</p><div className="grid grid-cols-3 gap-2">{data.photos.filter((p: any) => !p.line_id).map((p: any) => <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer"><img src={p.url} alt={p.caption || ""} className="aspect-square w-full rounded-lg object-cover" /></a>)}</div></Card>
+            <Card><p className="mb-2 text-xs font-semibold text-muted-foreground">Photos</p><div className="grid grid-cols-3 gap-2">{data.photos.filter((p: any) => !p.line_id).map((p: any) => <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer"><img src={p.url} alt={p.caption || ""} className="aspect-square w-full rounded-lg object-cover" /></a>)}</div></Card>
           )}
           <Card>
             <textarea className="fi" rows={2} value={note} onChange={(x) => setNote(x.target.value)} placeholder="Add a note for the garage (optional)" />
@@ -120,7 +120,7 @@ export function EstimateApproval() {
             {e.deposit_amount ? <p className="text-xs text-muted-foreground">The garage asks for a deposit of {money(e.deposit_amount)} before starting.</p> : null}
             {fail && <p className="mt-2 text-sm text-destructive">{fail}</p>}
             <button type="button" disabled={busy} onClick={send} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-primary-foreground disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}Send my answer</button>
-            <p className="mt-2 text-center text-[11px] text-muted-foreground">Your answer, the time and this link are saved with the job.</p>
+            <p className="mt-2 text-center text-xs text-muted-foreground">Your answer, the time and this link are saved with the job.</p>
           </Card>
         </>
       )}
@@ -167,25 +167,25 @@ export function JobTracking() {
           <ol className="space-y-2">
             {STEPS.map((s, i) => (
               <li key={s} className="flex items-center gap-3">
-                <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold", i < idx ? "bg-success text-white" : i === idx ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{i < idx ? <Check className="h-3.5 w-3.5" /> : i + 1}</span>
+                <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold", i < idx ? "bg-success text-white" : i === idx ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>{i < idx ? <Check className="h-3.5 w-3.5" /> : i + 1}</span>
                 <span className={cn("flex-1 text-sm", i === idx ? "font-semibold" : i > idx && "text-muted-foreground")}>{STATUS_CUSTOMER[s]}</span>
-                {at(s) && <span className="text-[11px] text-muted-foreground">{when(at(s))}</span>}
+                {at(s) && <span className="text-xs text-muted-foreground">{when(at(s))}</span>}
               </li>
             ))}
           </ol>
           {status === "waiting_parts" && <p className="mt-2 flex items-center gap-1 text-xs text-warning"><Clock className="h-3.5 w-3.5" />Waiting for parts</p>}
         </Card>
       )}
-      {j.customer_notes && <Card><p className="text-xs font-semibold uppercase text-muted-foreground">From the garage</p><p className="mt-1 whitespace-pre-line text-sm">{j.customer_notes}</p></Card>}
-      {data.work?.length > 0 && <Card><p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Work approved</p><ul className="space-y-1 text-sm">{data.work.map((w: any, i: number) => <li key={i} className="flex items-center gap-2">{w.status === "done" ? <CheckCircle2 className="h-4 w-4 text-success" /> : <Wrench className="h-4 w-4 text-muted-foreground" />}{w.description}</li>)}</ul></Card>}
+      {j.customer_notes && <Card><p className="text-xs font-semibold text-muted-foreground">From the garage</p><p className="mt-1 whitespace-pre-line text-sm">{j.customer_notes}</p></Card>}
+      {data.work?.length > 0 && <Card><p className="mb-1 text-xs font-semibold text-muted-foreground">Work approved</p><ul className="space-y-1 text-sm">{data.work.map((w: any, i: number) => <li key={i} className="flex items-center gap-2">{w.status === "done" ? <CheckCircle2 className="h-4 w-4 text-success" /> : <Wrench className="h-4 w-4 text-muted-foreground" />}{w.description}</li>)}</ul></Card>}
       {data.photos?.length > 0 && (
-        <Card><p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Photos</p>
+        <Card><p className="mb-2 text-xs font-semibold text-muted-foreground">Photos</p>
           <div className="grid grid-cols-3 gap-2">{data.photos.map((p: any) => p.kind === "video" ? <video key={p.url} src={p.url} controls className="aspect-square w-full rounded-lg object-cover" /> : <a key={p.url} href={p.url} target="_blank" rel="noopener noreferrer"><img src={p.url} alt={p.caption || ""} className="aspect-square w-full rounded-lg object-cover" /></a>)}</div>
         </Card>
       )}
       {data.invoices?.length > 0 && (
         <Card>
-          <p className="mb-2 flex items-center gap-1 text-xs font-semibold uppercase text-muted-foreground"><Receipt className="h-3.5 w-3.5" />Bill</p>
+          <p className="mb-2 flex items-center gap-1 text-xs font-semibold text-muted-foreground"><Receipt className="h-3.5 w-3.5" />Bill</p>
           <div className="space-y-2">
             {data.invoices.map((inv: any) => (
               <div key={inv.number} className="rounded-xl border border-border p-2.5">
@@ -295,7 +295,7 @@ export function OnlineBooking() {
           </div>
           {fail && <p className="mt-2 text-sm text-destructive">{fail}</p>}
           <button type="button" disabled={busy} onClick={book} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-primary-foreground disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin" />}Book {when(slot)}</button>
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">Your name and number are used only for this booking and reminders about it.</p>
+          <p className="mt-2 text-center text-xs text-muted-foreground">Your name and number are used only for this booking and reminders about it.</p>
         </Card>
       )}
     </Shell>

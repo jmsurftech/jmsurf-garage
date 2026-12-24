@@ -219,7 +219,7 @@ export default function RecordPayment() {
                         {format(saleDate, "PPP")}
                       </span>
                       {isPast && (
-                        <span className="text-[10px] uppercase tracking-wide text-warning font-medium">
+                        <span className="text-xs text-warning font-medium">
                           Backdated
                         </span>
                       )}
@@ -426,7 +426,7 @@ export default function RecordPayment() {
           </div>
 
           {isPast && (
-            <p className="text-[11px] text-warning bg-warning/10 border border-warning/20 rounded-md p-2">
+            <p className="text-xs text-warning bg-warning/10 border border-warning/20 rounded-md p-2">
               Backdated sale — recorded on {format(saleDate, "PP")}. Inventory will be deducted.
             </p>
           )}

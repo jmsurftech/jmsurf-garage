@@ -115,17 +115,17 @@ export default function AdminModules() {
               <div className="relative h-20 overflow-hidden" style={{ background: `linear-gradient(135deg, ${color}, ${color}cc 55%, #111827)` }}>
                 <span aria-hidden className="absolute -right-6 -top-10 h-28 w-28 rounded-full bg-white/15 blur-xl" />
                 <span className="absolute bottom-0 left-5 flex h-12 w-12 translate-y-1/2 items-center justify-center rounded-2xl bg-card shadow-lg ring-4 ring-card" style={{ color }}>{def ? <def.icon className="h-6 w-6" /> : <Grid2x2 className="h-6 w-6" />}</span>
-                <span className="absolute right-4 top-3 rounded-full bg-black/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">{r.category}</span>
+                <span className="absolute right-4 top-3 rounded-full bg-black/25 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur">{r.category}</span>
               </div>
               <div className="space-y-4 p-5 pt-9">
                 <div>
                   <p className="font-display text-lg font-extrabold leading-tight">{r.name}</p>
                   <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{def?.tagline || "—"}</p>
-                  {def?.apps?.length ? <p className="mt-2 text-[11px] font-semibold text-muted-foreground">{def.apps.length} apps: {def.apps.slice(0, 4).map((a: any) => a.name).join(", ")}{def.apps.length > 4 ? "…" : ""}</p> : null}
+                  {def?.apps?.length ? <p className="mt-2 text-xs font-semibold text-muted-foreground">{def.apps.length} apps: {def.apps.slice(0, 4).map((a: any) => a.name).join(", ")}{def.apps.length > 4 ? "…" : ""}</p> : null}
                 </div>
                 <div className="flex items-end gap-3">
                   <div className="flex-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Price per month</p>
+                    <p className="text-xs font-semibold text-muted-foreground">Price per month</p>
                     {r.included ? <p className="font-display text-xl font-extrabold text-success">Included</p> : (
                       <div className="mt-1 flex items-center gap-1.5"><span className="text-sm font-semibold text-muted-foreground">KES</span>
                         <input type="number" min={0} className="fi h-10 w-32 text-right font-display text-lg font-bold" value={e.price ?? String(Number(r.price_monthly))} onChange={(ev) => setEdits((x) => ({ ...x, [r.key]: { ...x[r.key], price: ev.target.value } }))} aria-label={`Price of ${r.name}`} />
@@ -134,11 +134,11 @@ export default function AdminModules() {
                   </div>
                   <button type="button" disabled={r.included} onClick={() => setEdits((x) => ({ ...x, [r.key]: { ...x[r.key], active: !active } }))} className="flex flex-col items-center gap-1 disabled:opacity-40" aria-pressed={active} aria-label={active ? "Offered: click to hide" : "Hidden: click to offer"}>
                     <span className={`relative h-6 w-11 rounded-full transition-colors ${active ? "bg-success" : "bg-muted-foreground/30"}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${active ? "left-[22px]" : "left-0.5"}`} /></span>
-                    <span className="text-[10px] font-semibold text-muted-foreground">{active ? "Offered" : "Hidden"}</span>
+                    <span className="text-xs font-semibold text-muted-foreground">{active ? "Offered" : "Hidden"}</span>
                   </button>
                 </div>
                 <div>
-                  <div className="mb-1 flex justify-between text-[11px] text-muted-foreground"><span><b className="text-foreground">{st.paying}</b> paying · <b className="text-foreground">{st.trial}</b> on trial</span><span className="font-semibold text-foreground">{kes(st.mrr)}/mo</span></div>
+                  <div className="mb-1 flex justify-between text-xs text-muted-foreground"><span><b className="text-foreground">{st.paying}</b> paying · <b className="text-foreground">{st.trial}</b> on trial</span><span className="font-semibold text-foreground">{kes(st.mrr)}/mo</span></div>
                   <div className="flex h-2 overflow-hidden rounded-full bg-muted">{total > 0 && <><span className="h-full bg-success" style={{ width: `${(st.paying / total) * 100}%` }} /><span className="h-full bg-warning" style={{ width: `${(st.trial / total) * 100}%` }} /></>}</div>
                 </div>
               </div>

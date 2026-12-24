@@ -149,7 +149,7 @@ export default function DevelopersTab() {
           <div className="space-y-5 text-sm leading-relaxed">
             <div><p className="mb-1 font-semibold">Base URL</p><CopyBox value={BASE} /></div>
             <div className="overflow-x-auto rounded-2xl border border-border">
-              <table className="w-full min-w-[560px] text-sm"><thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="px-4 py-2">Endpoint</th><th className="px-4 py-2">What it does</th></tr></thead>
+              <table className="w-full min-w-[560px] text-sm"><thead className="bg-muted/50 text-left text-xs text-muted-foreground"><tr><th className="px-4 py-2">Endpoint</th><th className="px-4 py-2">What it does</th></tr></thead>
                 <tbody className="divide-y divide-border font-mono text-[12.5px]"><PagedRows rows={[
                   ["GET /company", "Your company name, type, contacts and logo"],
                   ["GET /customers?q=&limit=&offset=", "List or search customers"], ["GET /customers/{id}", "One customer"], ["POST /customers", "Add a customer (write key): name, phone, email…"], ["PATCH /customers/{id}", "Edit a customer (write key)"],

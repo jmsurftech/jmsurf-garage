@@ -150,7 +150,7 @@ function VendorPaymentForm({ suppliers, bills, onClose, onSaved }: { suppliers: 
             <Field label="Reference#"><input className="fi uppercase" value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} placeholder={f.method === "mpesa" ? "M-Pesa code" : ""} /></Field>
           </div>
           <div className="overflow-hidden rounded-xl border border-border">
-            <div className="flex items-center justify-between bg-muted/50 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><span>Bills</span>{edited && <button type="button" className="font-semibold normal-case tracking-normal text-primary" onClick={() => setEdited(false)}>Split automatically</button>}</div>
+            <div className="flex items-center justify-between bg-muted/50 px-3 py-2 text-xs font-semibold text-muted-foreground"><span>Bills</span>{edited && <button type="button" className="font-semibold normal-case tracking-normal text-primary" onClick={() => setEdited(false)}>Split automatically</button>}</div>
             {!mine.length ? <p className="p-3 text-sm text-muted-foreground">This vendor has no unpaid bills.</p> : (
               <table className="w-full text-sm">
                 <thead className="text-left text-xs text-muted-foreground"><tr><th className="px-3 py-2">Date</th><th className="px-3 py-2">Bill#</th><th className="px-3 py-2">Due</th><th className="px-3 py-2 text-right">Amount Due</th><th className="w-36 px-3 py-2 text-right">Payment</th></tr></thead>

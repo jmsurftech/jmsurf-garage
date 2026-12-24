@@ -28,14 +28,14 @@ function StepRow({ s }: { s: Step }) {
         {s.state === "running" ? <Loader2 className="h-4 w-4 animate-spin text-primary" />
           : s.state === "done" ? (s.warn ? <AlertTriangle className="h-4 w-4 text-warning" /> : <CheckCircle2 className="h-4 w-4 text-success" />)
           : s.state === "failed" ? <XCircle className="h-4 w-4 text-destructive" />
-          : <Circle className="h-4 w-4 text-muted-foreground/40" />}
+          : <Circle className="h-4 w-4 text-muted-foreground" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className={cn("block truncate text-sm font-medium", s.state === "waiting" && "text-muted-foreground")} title={s.label}>{s.label}</span>
         {s.note && <span className={cn("block break-words text-xs", s.state === "failed" ? "text-destructive" : "text-muted-foreground")}>{s.note}</span>}
       </span>
-      <span className={cn("shrink-0 pt-0.5 text-[11px] font-semibold uppercase tracking-wide",
-        s.state === "running" ? "text-primary" : s.state === "done" ? (s.warn ? "text-warning" : "text-success") : s.state === "failed" ? "text-destructive" : "text-muted-foreground/70")}>
+      <span className={cn("shrink-0 pt-0.5 text-xs font-semibold",
+        s.state === "running" ? "text-primary" : s.state === "done" ? (s.warn ? "text-warning" : "text-success") : s.state === "failed" ? "text-destructive" : "text-muted-foreground")}>
         {s.state === "running" ? "Working" : s.state === "done" ? "Done" : s.state === "failed" ? "Failed" : "Waiting"}
       </span>
     </li>

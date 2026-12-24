@@ -144,7 +144,7 @@ export default function AdminMessagingPanel() {
               <tbody>
                 <PagedRows rows={filtered} colSpan={4}>{(pageRows) => pageRows.map((t: any) => (
                   <tr key={t.id}>
-                    <td><p className="font-medium">{t.business_name || t.slug}</p><p className="font-mono text-[11px] text-muted-foreground">{t.slug}</p></td>
+                    <td><p className="font-medium">{t.business_name || t.slug}</p><p className="font-mono text-xs text-muted-foreground">{t.slug}</p></td>
                     <td className="num font-semibold">{t.units.toLocaleString()}</td>
                     <td className="num text-muted-foreground">{t.sent.toLocaleString()}</td>
                     <td className="text-right"><Button size="sm" variant="outline" onClick={() => setTopup(t)}><Plus /> Add units</Button></td>

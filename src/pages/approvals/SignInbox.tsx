@@ -66,7 +66,7 @@ export default function SignInbox() {
       </ul>
       {recent.length > 0 && (
         <div className="mt-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Recent</p>
+          <p className="mb-2 text-xs font-semibold text-muted-foreground">Recent</p>
           <ul className="space-y-1 text-sm">{recent.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-2"><Pill tone={r.status === "signed" ? "success" : "danger"}>{r.status === "signed" ? "Signed" : "Rejected"}</Pill>
               <span>{label(r.doc_type)} {r.doc_number}</span><span className="text-muted-foreground">by {r.signed_by_name || "—"}{r.signed_at ? ` · ${new Date(r.signed_at).toLocaleDateString("en-GB")}` : ""}{r.reason ? ` · ${r.reason}` : ""}</span></li>

@@ -201,7 +201,7 @@ export default function AdminTenantFeaturesPanel({
           <label className="text-muted-foreground text-xs mb-1 block">Price (KES / month)</label>
           <input type="number" min="0" value={price} onChange={(e) => setPrice(e.target.value)} className="fi" />
           {planInfo && (
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 text-xs text-muted-foreground">
               Package KES {Number(planInfo.price_monthly).toLocaleString()}.{" "}
               {Number(price) !== Number(planInfo.price_monthly) && <button type="button" className="font-medium text-primary underline" onClick={() => setPrice(String(planInfo.price_monthly))}>Use it</button>}
             </p>
@@ -210,12 +210,12 @@ export default function AdminTenantFeaturesPanel({
         <div>
           <label className="text-muted-foreground text-xs mb-1 flex items-center gap-1"><Users className="w-3 h-3" /> Users allowed</label>
           <input type="number" min="1" value={maxUsers} onChange={(e) => setMaxUsers(e.target.value)} className="fi" />
-          <p className="mt-1 text-[11px] text-muted-foreground">{staffCount != null ? `${staffCount} in use. ` : ""}{planInfo ? `Package: ${planInfo.max_users >= 999999 ? "unlimited" : planInfo.max_users}. ` : ""}999999 = unlimited.</p>
+          <p className="mt-1 text-xs text-muted-foreground">{staffCount != null ? `${staffCount} in use. ` : ""}{planInfo ? `Package: ${planInfo.max_users >= 999999 ? "unlimited" : planInfo.max_users}. ` : ""}999999 = unlimited.</p>
         </div>
         <div>
           <label className="text-muted-foreground text-xs mb-1 flex items-center gap-1"><MapPin className="w-3 h-3" /> Branches allowed</label>
           <input type="number" min="1" value={maxLocations} onChange={(e) => setMaxLocations(e.target.value)} className="fi" />
-          {planInfo && <p className="mt-1 text-[11px] text-muted-foreground">Package: {planInfo.max_locations >= 999999 ? "unlimited" : planInfo.max_locations}.</p>}
+          {planInfo && <p className="mt-1 text-xs text-muted-foreground">Package: {planInfo.max_locations >= 999999 ? "unlimited" : planInfo.max_locations}.</p>}
         </div>
       </div>
 
@@ -349,7 +349,7 @@ function EffectiveFeaturesPreview({
         <button
           type="button"
           onClick={copyJson}
-          className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground px-2 py-1 rounded border border-border hover:bg-muted"
+          className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded border border-border hover:bg-muted"
         >
           <Copy className="w-3 h-3" /> {copied ? "Copied!" : "Copy JSON"}
         </button>
@@ -360,7 +360,7 @@ function EffectiveFeaturesPreview({
           return (
             <span key={f.key}
               className={
-                "px-2 py-0.5 rounded-full text-[11px] border " +
+                "px-2 py-0.5 rounded-full text-xs border " +
                 (on
                   ? "bg-success/10 text-success border-success/30"
                   : "bg-muted/40 text-muted-foreground border-border line-through")

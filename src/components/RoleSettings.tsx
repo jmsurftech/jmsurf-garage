@@ -127,7 +127,7 @@ export default function RoleSettings() {
             onKeyDown={e => e.key === "Enter" && addRole()}
             className="fi flex-1" />
           <button onClick={addRole} className="px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm"><Save className="w-4 h-4" /></button>
-          <button onClick={() => setShowAddRole(false)} className="px-3 py-2 rounded-lg bg-secondary text-secondary-foreground text-sm"><X className="w-4 h-4" /></button>
+          <button onClick={() => setShowAddRole(false)} className="px-3 py-2 rounded-lg bg-secondary text-secondary-foreground text-sm" aria-label="Close"><X className="w-4 h-4" /></button>
         </div>
       )}
 
@@ -141,7 +141,7 @@ export default function RoleSettings() {
                   <div className="flex flex-col items-center gap-1">
                     <span>{role.replace(/_/g, " ")}</span>
                     {!["admin", "manager", "finance", "customer_service", "cashier", "stock_manager"].includes(role) && (
-                      <button onClick={() => deleteRole(role)} className="text-[10px] text-destructive hover:underline">delete</button>
+                      <button onClick={() => deleteRole(role)} className="text-xs text-destructive hover:underline">delete</button>
                     )}
                   </div>
                 </th>

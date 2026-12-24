@@ -94,7 +94,7 @@ export default function NotificationBell({ makePath }: { makePath: (p: string) =
         className="relative rounded-xl p-2 hover:bg-muted">
         <Bell className="h-5 w-5" />
         {unread.length > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+          <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1 text-xs font-bold text-destructive-foreground">
             {unread.length > 9 ? "9+" : unread.length}
           </span>
         )}
@@ -116,7 +116,7 @@ export default function NotificationBell({ makePath }: { makePath: (p: string) =
                   onClick={() => { markRead([r.id]); setOpen(false); if (r.link) nav(makePath(r.link)); }}>
                   <p className="text-sm font-medium">{r.title}</p>
                   {r.body && <p className="mt-0.5 text-xs text-muted-foreground">{r.body}</p>}
-                  <p className="mt-1 text-[11px] text-muted-foreground">{new Date(r.created_at).toLocaleString()}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString()}</p>
                 </button>
               </li>
             ))}

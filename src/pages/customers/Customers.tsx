@@ -169,7 +169,7 @@ export default function Customers() {
                 </DropdownMenu>
               </BulkBar>
               <table className="w-full min-w-[860px] text-sm">
-                <thead className="sticky top-0 z-[1] bg-card"><tr className="border-b border-border bg-muted/40 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <thead className="sticky top-0 z-[1] bg-card"><tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground">
                   <th className="w-10 px-3 py-3 text-left"><Tick on={sel.allOn} mixed={sel.someOn} onChange={sel.toggleAll} label="Select all on this page" /></th>
                   <th className="px-4 py-3 text-left">Name</th><th className="px-4 py-3 text-left">Company Name</th><th className="px-4 py-3 text-left">Email</th>
                   <th className="px-4 py-3 text-left">Phone</th><th className="px-4 py-3 text-right">Receivables</th><th className="px-4 py-3 text-right">Overdue</th>
@@ -178,7 +178,7 @@ export default function Customers() {
                 <tbody>{(paged.rows as any[]).map((c) => (
                   <tr key={c.id} onClick={() => navigate(`/customers/${c.id}`)} className={cn("cursor-pointer border-b border-border hover:bg-muted/40", sel.has(c.id) && "bg-primary/5")}>
                     <td className="w-10 px-3 py-3"><Tick on={sel.has(c.id)} onChange={() => sel.toggle(c.id)} /></td>
-                    <td className="px-4 py-3 font-semibold text-primary"><span className="inline-flex items-center gap-2.5"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold">{String(c.name || "?").charAt(0).toUpperCase()}</span>{c.name}</span>{c.source === "pos" && <span className="ml-1.5 rounded bg-muted px-1 text-[10px] font-normal text-muted-foreground">Till</span>}{c.source === "shop" && <span className="ml-1.5 rounded bg-primary/10 px-1 text-[10px] font-normal text-primary">Online</span>}{["pending", "info_requested"].includes(c.approval_status) && <span className="ml-1.5 rounded bg-warning/15 px-1 text-[10px] font-semibold text-warning">{c.approval_status === "pending" ? "Pending approval" : "Details requested"}</span>}</td>
+                    <td className="px-4 py-3 font-semibold text-primary"><span className="inline-flex items-center gap-2.5"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold">{String(c.name || "?").charAt(0).toUpperCase()}</span>{c.name}</span>{c.source === "pos" && <span className="ml-1.5 rounded bg-muted px-1 text-xs font-normal text-muted-foreground">Till</span>}{c.source === "shop" && <span className="ml-1.5 rounded bg-primary/10 px-1 text-xs font-normal text-primary">Online</span>}{["pending", "info_requested"].includes(c.approval_status) && <span className="ml-1.5 rounded bg-warning/15 px-1 text-xs font-semibold text-warning">{c.approval_status === "pending" ? "Pending approval" : "Details requested"}</span>}</td>
                     <td className="px-4 py-3 text-muted-foreground">{c.company_name || ""}</td>
                     <td className="px-4 py-3 text-muted-foreground">{c.email || ""}</td>
                     <td className="px-4 py-3">{c.phone || ""}</td>
@@ -269,7 +269,7 @@ function CustomerDetail({ c, onClose }: { c: any; onClose: () => void }) {
       {["pending", "info_requested"].includes(c.approval_status) && <ApprovalBar c={c} />}
       <div className="flex gap-1 overflow-x-auto border-b border-border bg-card px-3">
         {TABS.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={cn("shrink-0 border-b-2 px-3 py-2.5 text-sm font-medium capitalize transition-colors", tab === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>{t}{t === "messages" && unread > 0 && <span className="ml-1.5 rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{unread}</span>}</button>
+          <button key={t} onClick={() => setTab(t)} className={cn("shrink-0 border-b-2 px-3 py-2.5 text-sm font-medium capitalize transition-colors", tab === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>{t}{t === "messages" && unread > 0 && <span className="ml-1.5 rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground">{unread}</span>}</button>
         ))}
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
@@ -345,7 +345,7 @@ function Overview({ c }: { c: any }) {
             {monthly.map((m, i) => (
               <div key={i} className="flex flex-1 flex-col items-center gap-1" title={`${m.label}: ${formatKES(m.total)}`}>
                 <div className="w-full rounded-t-md bg-primary/80" style={{ height: `${Math.max(2, (m.total / max) * 100)}%` }} />
-                <span className="text-[10px] text-muted-foreground">{m.label}</span>
+                <span className="text-xs text-muted-foreground">{m.label}</span>
               </div>
             ))}
           </div>

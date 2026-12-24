@@ -6,6 +6,7 @@ import {
   LayoutDashboard, Building2, CreditCard, FileText, Settings, Banknote, Users, Activity, Menu, X, BarChart3, ExternalLink, ChevronLeft, PanelLeft, HeartPulse, Globe, MessagesSquare, Grid2x2, Sun, Moon, Search, Target, Bell, UserRound, LogOut, Headset, KeyRound, Wifi } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
+import { useDialog, useMinWidth, inertIf } from "@/lib/useDialog";
 import { closeAllDropdowns } from "@/lib/singleDropdown";
 import { DashMark } from "@/components/brand/DashLogo";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -130,6 +131,8 @@ export default function AdminLayout() {
   const loc = useLocation();
   const [platformName, setPlatformName] = useState("JMSURF Garage");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const wideNav = useMinWidth(1024);
+  const sideRef = useDialog<HTMLElement>(mobileOpen && !wideNav, () => setMobileOpen(false));
   const [palette, setPalette] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   useEffect(() => {
@@ -197,9 +200,9 @@ export default function AdminLayout() {
       {mobileOpen && <div className="fixed inset-0 z-40 bg-foreground/30 backdrop-blur-[1px] lg:hidden" onClick={() => setMobileOpen(false)} />}
 
       {/* Side menu as in the workspace (JMSURF ISP): flush full height, logo block as tall as the top bar, section labels, flat rows. */}
-      <aside
+      <aside ref={sideRef} tabIndex={-1} {...(!wideNav && mobileOpen ? { role: "dialog", "aria-modal": true, "aria-label": "Menu", "data-ui-dialog": "" } : {})} {...inertIf(!wideNav && !mobileOpen)}
         className={cn(
-          "ws-side print:hidden fixed lg:static inset-y-0 left-0 z-50 flex flex-col transition-[width,transform] duration-300",
+          "ws-side print:hidden fixed lg:static inset-y-0 left-0 z-50 flex flex-col outline-none transition-[width,transform] duration-300",
           collapsed ? "is-collapsed w-[min(272px,86vw)] lg:w-[64px]" : "w-[min(272px,86vw)] lg:w-[232px]",
           mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0",
           sidebarHidden && "lg:hidden",
@@ -259,7 +262,7 @@ export default function AdminLayout() {
             >
               <ChevronLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
             </button>
-            <span className="ws-powered ml-auto whitespace-nowrap text-right text-[10px]">Platform admin</span>
+            <span className="ws-powered ml-auto whitespace-nowrap text-right text-xs">Platform admin</span>
           </div>
         </div>
       </aside>
@@ -267,7 +270,7 @@ export default function AdminLayout() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden print:block print:overflow-visible">
         {/* Top bar as in the workspace: flush, 60px, page name, search pill, quiet icon buttons, gear, name and role. */}
         <header className="ws-top print:hidden">
-          <button onClick={toggleSidebar} className="ws-ib" aria-label="Menu" title="Menu">
+          <button onClick={toggleSidebar} className="ws-ib" aria-label="Menu" title="Menu" aria-expanded={wideNav ? undefined : mobileOpen}>
             <Menu className="lg:hidden" />
             <PanelLeft className="hidden lg:block" />
           </button>
@@ -341,11 +344,11 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 border-b border-border px-4"><Search className="h-4 w-4 text-muted-foreground" /><input autoFocus className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none" placeholder="Search pages and companies" value={q} onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { if (hitCos[0]) go(`/admin/companies/${hitCos[0].id}`); else if (hitPages[0]) go(hitPages[0].to); } }} />
-          <kbd className="hidden rounded-md border border-border px-1.5 py-0.5 text-[10.5px] font-semibold text-muted-foreground sm:block">Esc</kbd></div>
+          <kbd className="hidden rounded-md border border-border px-1.5 py-0.5 text-xs font-semibold text-muted-foreground sm:block">Esc</kbd></div>
         <div className="max-h-[60vh] overflow-y-auto p-1.5">
-          {hitPages.length > 0 && <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Pages</p>}
+          {hitPages.length > 0 && <p className="px-3 pb-1 pt-2 text-xs font-bold text-muted-foreground">Pages</p>}
           {hitPages.map((p) => <button key={p.to} onClick={() => go(p.to)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"><p.icon className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="min-w-0 truncate">{p.label}</span><span className="ml-auto shrink-0 text-xs text-muted-foreground">{p.section}</span></button>)}
-          {hitCos.length > 0 && <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Companies</p>}
+          {hitCos.length > 0 && <p className="px-3 pb-1 pt-3 text-xs font-bold text-muted-foreground">Companies</p>}
           {hitCos.map((c) => <button key={c.id} onClick={() => go(`/admin/companies/${c.id}`)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"><Building2 className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="min-w-0 truncate">{c.business_name}</span><span className="ml-auto max-w-[40%] shrink-0 truncate text-xs text-muted-foreground">{c.contact_name}</span></button>)}
           {!hitPages.length && !hitCos.length && <p className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing found.</p>}
         </div>

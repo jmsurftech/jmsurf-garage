@@ -63,7 +63,7 @@ export default function CustomerLogin() {
   );
   return (
     <AuthShell title={titles[mode][0]} subtitle={titles[mode][1]} brandName={name} logoUrl={site.shop?.logo_url || null}
-      badge={<span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground ring-1 ring-border">Customer portal</span>}
+      badge={<span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground ring-1 ring-border">Customer portal</span>}
       footer={<Link to="/" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><ArrowLeft className="h-4 w-4" /> Back to the website</Link>}>
       <PageHead title={`${titles[mode][0]} · ${name}`} description="Sign in to see your orders, invoices, statement and offers." path="/login" noindex />
       {(mode === "in" || mode === "up") && (

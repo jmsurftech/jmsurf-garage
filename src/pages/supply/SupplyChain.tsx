@@ -189,7 +189,7 @@ function RfqDetail({ rfq, onClose, onChanged }: { rfq: any; onClose: () => void;
             {quotes.map((q) => (
               <label key={q.id} className={cn("flex cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-sm", convert === q.supplier_id ? "border-primary bg-primary/5" : "border-border")}>
                 <input type="radio" className="accent-primary" checked={convert === q.supplier_id} onChange={() => setConvert(q.supplier_id)} />
-                <span className="flex-1 font-semibold">{q.supplier_name}{cheapest?.id === q.id && <span className="ml-2 rounded bg-success/10 px-1.5 py-0.5 text-[10px] text-success">Lowest</span>}</span>
+                <span className="flex-1 font-semibold">{q.supplier_name}{cheapest?.id === q.id && <span className="ml-2 rounded bg-success/10 px-1.5 py-0.5 text-xs text-success">Lowest</span>}</span>
                 <span className="tabular-nums">{money(n(q.total))}</span>
               </label>
             ))}
@@ -298,7 +298,7 @@ function RfqSend({ rfq, suppliers, onClose, onSent }: { rfq: any; suppliers: any
             {list.map((s) => (
               <label key={s.id} className={cn("flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm hover:bg-muted/60", picked.includes(s.id) && "bg-primary/5")}>
                 <input type="checkbox" className="accent-primary" checked={picked.includes(s.id)} onChange={() => toggle(s.id)} />
-                <span className="flex-1 font-medium">{s.name}{(rfq.supplier_ids || []).includes(s.id) && <span className="ml-2 text-[10px] font-semibold text-muted-foreground">already sent</span>}</span>
+                <span className="flex-1 font-medium">{s.name}{(rfq.supplier_ids || []).includes(s.id) && <span className="ml-2 text-xs font-semibold text-muted-foreground">already sent</span>}</span>
                 <span className="text-xs text-muted-foreground">{[s.email, s.phone].filter(Boolean).join(" · ") || "no contact"}</span>
               </label>
             ))}

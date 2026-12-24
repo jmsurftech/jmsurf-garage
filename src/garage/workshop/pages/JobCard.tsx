@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
+import { confirmAction, promptText } from "@/components/books/confirm";
 import { Wrench, ChevronRight, Copy, Printer, Send, Save, AlertTriangle, ClipboardCheck, Plus, Timer, Undo2, Car, XCircle, ArrowRight, type LucideIcon } from "lucide-react";
 import { PageHeader, Panel, PageLoader, EmptyState, LineTabs, MoreMenu, RecordSplit, btnPrimaryCls, type MenuAction } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
@@ -91,7 +92,7 @@ export default function JobCard() {
     if (data?.job && !list.some((j) => j.id === data.job.id)) list.unshift(data.job);
     return list.map((j) => ({
       id: j.id, title: <span className="inline-flex items-center gap-1.5">{j.job_no}<PlateTag plate={j.vehicle?.plate} /></span>,
-      sub: vehicleLabel(j.vehicle) || j.complaint || "", meta: <JobStatusPill status={j.status} className="px-1.5 text-[10px]" />,
+      sub: vehicleLabel(j.vehicle) || j.complaint || "", meta: <JobStatusPill status={j.status} className="px-1.5 text-xs" />,
       search: `${j.job_no} ${j.vehicle?.plate || ""} ${j.vehicle?.make || ""} ${j.vehicle?.model || ""} ${j.customer?.name || ""}`,
     }));
   }, [openJobs, data?.job]);
@@ -144,7 +145,7 @@ export default function JobCard() {
     } catch (e: any) { toast({ title: "Not started", description: e.message, variant: "destructive" }); }
   };
   const saveTemplate = async () => {
-    const name = window.prompt("Name this template", job.complaint?.slice(0, 40) || "Job template");
+    const name = await promptText({ title: "Name this template", label: "Template name", defaultValue: job.complaint?.slice(0, 40) || "Job template", confirmLabel: "Save template", required: true });
     if (!name) return;
     const r = await sb.from("garage_job_templates").insert({ tenant_id: tenantId, name, job_type: job.job_type, complaint: job.complaint,
       lines: lines.filter((l: any) => l.status !== "cancelled").map((l: any) => ({ kind: l.kind, description: l.description, qty: l.qty, rate: l.rate, tax_rate: l.tax_rate, item_id: l.item_id, pricing: l.pricing, hours: l.hours })) });
@@ -179,7 +180,7 @@ export default function JobCard() {
     { label: "Duplicate", icon: Copy, onSelect: () => go(`/garage/jobs/new?from=${job.id}`), separator: true },
     { label: "Save as template", icon: Save, onSelect: () => void saveTemplate() },
     { label: "Comeback", icon: Undo2, onSelect: () => go(`/garage/jobs/new?from=${job.id}&comeback=1`), hidden: status !== "collected" },
-    { label: "Cancel job", icon: XCircle, danger: true, separator: true, onSelect: () => { if (window.confirm("Cancel this job?")) void move("cancelled"); }, hidden: !nextStatuses(status).includes("cancelled") },
+    { label: "Cancel job", icon: XCircle, danger: true, separator: true, onSelect: () => { void confirmAction({ title: "Cancel this job?", message: "The job card is marked cancelled.", confirmLabel: "Cancel job", danger: true }).then((ok) => { if (ok) void move("cancelled"); }); }, hidden: !nextStatuses(status).includes("cancelled") },
   ];
   const tabs: { value: Tab; label: string; count?: number }[] = [
     { value: "work", label: "Work", count: lines.length }, { value: "estimate", label: "Estimate" }, { value: "parts", label: "Parts", count: data.parts.length },

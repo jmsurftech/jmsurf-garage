@@ -53,7 +53,7 @@ export function TraceLink({ product, quantity, lots, serials, locationId, onChan
   const serialsShort = !!product.track_serials && nSerials !== quantity;
   return (
     <>
-      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 px-2 text-[11px]">
+      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 px-2 text-xs">
         {(product.track_batches || hasLots) && (
           <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
             <Layers className="h-3 w-3" />
@@ -145,7 +145,7 @@ function TraceModal({ product, quantity, lots, serials, lotRows, onClose, onSave
                     const expired = !!r.expiry && r.expiry < today;
                     return (
                       <tr key={k} className={cn(expired && "bg-destructive/5")}>
-                        <td><span className="font-medium">{r.batch || "No batch"}</span>{r.where.length > 0 && <span className="block text-[11px] text-muted-foreground">{r.where.join(", ")}</span>}</td>
+                        <td><span className="font-medium">{r.batch || "No batch"}</span>{r.where.length > 0 && <span className="block text-xs text-muted-foreground">{r.where.join(", ")}</span>}</td>
                         <td className={cn(expired && "font-semibold text-destructive")}>{r.expiry ? fmtDate(r.expiry) : "—"}{expired ? " · expired" : ""}</td>
                         <td className="num">{qtyFmt(r.available)}</td>
                         <td className="num"><input className="fi h-9 w-28 text-right" type="number" min={0} max={r.available} step="any" value={take[k] || ""} onChange={(e) => setTake({ ...take, [k]: e.target.value })} aria-label={`Quantity from batch ${r.batch || ""}`} /></td>
@@ -173,7 +173,7 @@ function TraceModal({ product, quantity, lots, serials, lotRows, onClose, onSave
                       <input type="checkbox" className="h-4 w-4 accent-[hsl(var(--primary))]" checked={picked.includes(x.serial_number)}
                         onChange={(e) => setPicked((p) => (e.target.checked ? [...p, x.serial_number] : p.filter((s) => s !== x.serial_number)))} />
                       <span className="font-mono">{x.serial_number}</span>
-                      {x.batch_number && <span className="text-[11px] text-muted-foreground">Batch {x.batch_number}</span>}
+                      {x.batch_number && <span className="text-xs text-muted-foreground">Batch {x.batch_number}</span>}
                     </label>
                   ))}
                 </div>

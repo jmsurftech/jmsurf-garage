@@ -13,11 +13,11 @@ export function SocialIcons({ className, size = "sm" }: { className?: string; si
   const box = size === "md" ? "h-9 w-9" : "h-7 w-7";
   const icon = size === "md" ? 16 : 14;
   return (
-    <ul className={cn("flex items-center gap-0.5", className)} aria-label="JMSURF Technologies on social media">
+    <ul className={cn("flex items-center", size === "md" ? "gap-2" : "gap-2 min-[400px]:gap-4", className)} aria-label="JMSURF Technologies on social media">
       {JMSURF_SOCIALS.map((s) => (
         <li key={s.url}>
           <a href={s.url} target="_blank" rel="noopener me" aria-label={s.label} title={s.name}
-            className={cn("inline-flex items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", box)}>
+            className={cn("tap-44 inline-flex items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary", box)}>
             <svg viewBox="0 0 24 24" width={icon} height={icon} fill="currentColor" aria-hidden="true" focusable="false"><path d={s.path} /></svg>
           </a>
         </li>
@@ -34,7 +34,7 @@ export function SocialTopBar({ fixedLight }: { fixedLight?: boolean }) {
       ? "border-black/5 bg-[#f6f6f7] [&_a:hover]:bg-black/5 [&_a:hover]:text-[#15171c] [&_a]:text-[#15171c]/60 [&_p]:text-[#15171c]/60"
       : "border-border/60 bg-background/80 backdrop-blur-xl")}>
       <div className="mx-auto flex h-8 max-w-7xl items-center justify-end gap-2 px-4 sm:justify-between sm:px-6">
-        <p className="hidden text-[11px] font-semibold text-muted-foreground sm:block"><a href="mailto:info@jmsurf.co.ke" className="inline-flex items-center gap-1 underline-offset-2 hover:underline"><Mail className="h-3 w-3 shrink-0" aria-hidden="true" />info@jmsurf.co.ke</a></p>
+        <p className="hidden text-xs font-semibold text-muted-foreground sm:block"><a href="mailto:info@jmsurf.co.ke" className="inline-flex items-center gap-1 underline-offset-2 hover:underline"><Mail className="h-3 w-3 shrink-0" aria-hidden="true" />info@jmsurf.co.ke</a></p>
         <SocialIcons />
       </div>
     </div>

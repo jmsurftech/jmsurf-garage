@@ -217,7 +217,7 @@ export default function ModulesStore() {
         <div className="relative flex flex-wrap items-start gap-4">
           <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 sm:flex"><Grid2x2 className="h-6 w-6" /></span>
           <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">Modules & billing</p>
+            <p className="text-xs font-bold text-white/70">Modules & billing</p>
             <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Add what your garage does</h1>
             <p className="mt-1 max-w-2xl text-sm text-white/80">Garage Core is your base. Switch on any module below: it appears in your menu straight away, free for 14 days the first time, and the bill rises from that day. Switch off any time: it runs to the end of the period you paid for and your records are kept.</p>
           </div>
@@ -256,16 +256,16 @@ export default function ModulesStore() {
               <button type="button" onClick={() => setDetail(m)} className="relative h-24 overflow-hidden text-left" style={{ background: `linear-gradient(135deg, ${m.color}, ${m.color}cc 55%, #111827)` }} aria-label={`About ${m.name}`}>
                 <span aria-hidden className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/15 blur-xl transition-transform group-hover:scale-125" />
                 <m.icon aria-hidden className="absolute -bottom-3 right-3 h-20 w-20 text-white/10" />
-                <span className="absolute left-4 top-3 rounded-full bg-black/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur">{m.category}</span>
-                {on && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-700"><CheckCircle2 className="h-3 w-3" /> On</span>}
+                <span className="absolute left-4 top-3 rounded-full bg-black/25 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur">{m.category}</span>
+                {on && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-xs font-bold text-emerald-700"><CheckCircle2 className="h-3 w-3" /> On</span>}
                 <span className="absolute bottom-0 left-4 flex h-12 w-12 translate-y-1/2 items-center justify-center rounded-2xl bg-card shadow-lg ring-4 ring-card" style={{ color: m.color }}><m.icon className="h-6 w-6" /></span>
               </button>
               <div className="flex flex-1 flex-col p-5 pt-8">
                 <div className="flex flex-wrap items-center gap-2"><h3 className="font-display text-lg font-extrabold leading-tight">{m.name}</h3>{statusChip(m)}</div>
                 <p className="mt-1 text-[13px] leading-snug text-muted-foreground">{m.tagline}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {m.apps.slice(0, 6).map((x) => <span key={x.key} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground"><x.icon className="h-3 w-3" />{x.name}</span>)}
-                  {m.apps.length > 6 && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">+{m.apps.length - 6} more</span>}
+                  {m.apps.slice(0, 6).map((x) => <span key={x.key} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"><x.icon className="h-3 w-3" />{x.name}</span>)}
+                  {m.apps.length > 6 && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">+{m.apps.length - 6} more</span>}
                 </div>
                 <div className="flex-1" />
                 <div className="mt-4 flex items-end justify-between gap-2">

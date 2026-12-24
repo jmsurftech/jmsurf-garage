@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { X, Printer, Mail, MessageCircle, MessageSquare } from "lucide-react";
+import { DialogBox } from "@/components/DialogBox";
 import { openWhatsApp, openSms, looksLikePhone } from "@/lib/shareMessage";
 import { useMessagingSettings, smsReady, whatsappReady, whatsappPdf, sendShopMessage } from "@/lib/messaging";
 import { sendDocumentOnWhatsApp } from "@/lib/docSend";
@@ -360,7 +361,7 @@ export default function ReceiptModal({ receipt, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-card rounded-2xl w-full max-w-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
+      <DialogBox onClose={onClose} label="Receipt" className="bg-card rounded-2xl w-full max-w-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
         {/* Toolbar */}
         <div className="flex items-center justify-between p-4 border-b border-border">
           <h2 className="font-display font-bold">Receipt</h2>
@@ -370,7 +371,7 @@ export default function ReceiptModal({ receipt, onClose }: Props) {
             {emailEnabled && (
               <button onClick={() => { setShowEmail((v) => !v); setShowPhone(false); }} className="p-2 rounded-lg hover:bg-muted text-primary" title="Send via Email"><Mail className="w-4 h-4" /></button>
             )}
-            <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted"><X className="w-4 h-4" /></button>
+            <button onClick={onClose} className="p-2 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-4 h-4" /></button>
           </div>
         </div>
 
@@ -390,7 +391,7 @@ export default function ReceiptModal({ receipt, onClose }: Props) {
                 {sendingVia === "sms" ? <OrbSpinner className="h-3.5 w-3.5" /> : <MessageSquare className="h-3.5 w-3.5" />} SMS
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {smsReady(messaging) || whatsappReady(messaging)
                 ? "Sent straight to the customer from your company's messaging account."
                 : "Opens WhatsApp or your messages app with the receipt written — just press send."}
@@ -421,10 +422,10 @@ export default function ReceiptModal({ receipt, onClose }: Props) {
             </div>
             {recentEmails.length > 0 && (
               <div className="flex flex-wrap gap-1 pt-1">
-                <span className="text-[10px] text-muted-foreground self-center">Recent:</span>
+                <span className="text-xs text-muted-foreground self-center">Recent:</span>
                 {recentEmails.map((c) => (
                   <button key={c.email} onClick={() => setEmailAddr(c.email)} title={c.name}
-                    className="px-2 py-1 rounded-md bg-card border border-border text-[10px] hover:bg-muted">
+                    className="px-2 py-1 rounded-md bg-card border border-border text-xs hover:bg-muted">
                     {c.name.split(" ")[0]} · {c.email}
                   </button>
                 ))}
@@ -504,7 +505,7 @@ export default function ReceiptModal({ receipt, onClose }: Props) {
           </div>
 
           {receiptTerms && (
-            <div className="mt-4 rounded-xl border border-border p-3 text-[11px] text-muted-foreground">
+            <div className="mt-4 rounded-xl border border-border p-3 text-xs text-muted-foreground">
               <div className="mb-1 font-semibold text-foreground">Terms &amp; conditions</div>
               <p className="whitespace-pre-line">{receiptTerms}</p>
             </div>
@@ -533,7 +534,7 @@ export default function ReceiptModal({ receipt, onClose }: Props) {
             )}
           </div>
         </div>
-      </div>
+      </DialogBox>
     </div>
   );
 }

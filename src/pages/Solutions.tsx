@@ -90,7 +90,7 @@ export default function Solutions() {
                       <span className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" style={{ background: m.color, boxShadow: `0 12px 24px -12px ${m.color}` }}>
                         <m.icon className="h-6 w-6" />
                       </span>
-                      <span className="rounded-full border border-border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{m.included ? "In every plan" : m.category}</span>
+                      <span className="rounded-full border border-border px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{m.included ? "In every plan" : m.category}</span>
                     </div>
                     <h2 className="relative mt-5 font-display text-2xl font-extrabold tracking-tight">{short(m.name)}</h2>
                     <p className="relative mt-2 text-[15px] leading-relaxed text-muted-foreground">{m.tagline}</p>

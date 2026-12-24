@@ -120,7 +120,7 @@ function Calendar() {
               const fl = flags(c);
               return (
                 <tr key={c.id} className="border-b border-border">
-                  <td className="sticky left-0 bg-card px-2 py-1.5"><Link to={`/apps/car_hire/hire_car?open=${c.id}`} className="font-semibold">{c.data?.plate || c.title}</Link><p className="truncate text-[10px] text-muted-foreground">{c.title}</p>{fl.length > 0 && <p className="text-[10px] font-semibold text-destructive">{fl.join(", ")}</p>}</td>
+                  <td className="sticky left-0 bg-card px-2 py-1.5"><Link to={`/apps/car_hire/hire_car?open=${c.id}`} className="font-semibold">{c.data?.plate || c.title}</Link><p className="truncate text-xs text-muted-foreground">{c.title}</p>{fl.length > 0 && <p className="text-xs font-semibold text-destructive">{fl.join(", ")}</p>}</td>
                   {days.map((d) => {
                     const b = bookings.find((x) => x.parent_id === c.id && ACTIVE.concat("returned").includes(String(x.stage)) && on(x, d));
                     return (

@@ -130,7 +130,7 @@ export default function CustomerStatement({ customer, onClose }: { customer: any
             { l: "Balance due", v: view.closing, strong: true },
           ].map((b) => (
             <div key={b.l} className={cn("rounded-xl p-3", b.strong ? "bg-primary/10" : "bg-muted/60")}>
-              <p className="text-[11px] text-muted-foreground">{b.l}</p>
+              <p className="text-xs text-muted-foreground">{b.l}</p>
               <p className={cn("font-display font-bold tabular-nums", b.strong ? "text-lg text-primary" : "")}>{formatKES(b.v)}</p>
             </div>
           ))}
@@ -145,7 +145,7 @@ export default function CustomerStatement({ customer, onClose }: { customer: any
                 {view.rows.map((r, i) => (
                   <tr key={i}>
                     <td className="whitespace-nowrap text-muted-foreground">{format(new Date(r.at), "d MMM yyyy")}</td>
-                    <td>{r.label}{r.ref && <span className="block font-mono text-[11px] text-muted-foreground">{r.ref}</span>}</td>
+                    <td>{r.label}{r.ref && <span className="block font-mono text-xs text-muted-foreground">{r.ref}</span>}</td>
                     <td className="num">{r.change > 0 ? formatKES(r.change) : ""}</td>
                     <td className="num text-success">{r.change < 0 ? formatKES(-r.change) : ""}</td>
                     <td className="num font-semibold">{formatKES(r.balance)}</td>

@@ -214,7 +214,7 @@ export default function AdminReports() {
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-bold">{i + 1}</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{t.name}</p>
-                    {t.slug && <p className="font-mono text-[11px] text-muted-foreground">{t.slug}</p>}
+                    {t.slug && <p className="font-mono text-xs text-muted-foreground">{t.slug}</p>}
                   </div>
                   <span className="text-sm font-semibold tabular-nums text-success">{ksh(t.total)}</span>
                 </li>

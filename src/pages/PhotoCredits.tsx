@@ -26,7 +26,7 @@ export default function PhotoCredits() {
       </Helmet>
       <Nav />
       <main className="mx-auto max-w-5xl px-4 pb-20 pt-28 sm:px-6 sm:pt-36">
-        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">Thank you</p>
+        <p className="text-xs font-bold text-primary">Thank you</p>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Photo credits</h1>
         <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">
           The photos on this website are real garages and workshops, shared on Wikimedia Commons by the people below.

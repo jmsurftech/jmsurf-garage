@@ -172,7 +172,7 @@ function PersonPanel({ p, isAdmin, onClose }: { p: Person; isAdmin: boolean; onC
           <p className="text-sm text-muted-foreground">{p.role === "admin" ? "Owners can use everything." : <>Access is set per role: changes apply to every <b>{ROLE[p.role] || p.role}</b>.</>}</p>
           <ul className="divide-y divide-border rounded-2xl border border-border">{ALL_PERMISSIONS.map((perm) => (
             <li key={perm.key} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-              {has(perm.key) ? <CheckCircle2 className="h-4 w-4 text-success" /> : <XCircle className="h-4 w-4 text-muted-foreground/50" />}
+              {has(perm.key) ? <CheckCircle2 className="h-4 w-4 text-success" /> : <XCircle className="h-4 w-4 text-muted-foreground" />}
               <span className="flex-1">{perm.label}</span>
               <Switch checked={has(perm.key)} onCheckedChange={() => toggle(perm.key)} disabled={!isAdmin || p.role === "admin"} />
             </li>

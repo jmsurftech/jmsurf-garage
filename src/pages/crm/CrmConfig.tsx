@@ -111,7 +111,7 @@ export default function CrmConfig() {
                 <span className="flex-1" />
                 <button className="icon-btn-danger" onClick={() => del("crm_teams", t.id, t.name)} aria-label="Delete"><Trash2 className="h-4 w-4" /></button>
               </div>
-              <p className="mb-2 mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Members</p>
+              <p className="mb-2 mt-4 text-xs font-bold text-muted-foreground">Members</p>
               <div className="flex flex-wrap gap-2">{cfg.users.map((u) => {
                 const on = t.member_ids?.includes(u.user_id);
                 return <button key={u.user_id} onClick={() => upd("crm_teams", t.id, { member_ids: on ? t.member_ids.filter((x) => x !== u.user_id) : [...(t.member_ids || []), u.user_id] })}

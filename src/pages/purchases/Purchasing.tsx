@@ -125,7 +125,7 @@ export function PurchaseOrders() {
         <ul className="min-h-0 flex-1 overflow-y-auto">{rows.map((p: any) => { const [label] = poStatus(p); return (
           <li key={p.id}><Link to={`/purchases/orders/${p.id}`} className={cn("block border-b border-border px-3 py-2.5 hover:bg-muted/50", p.id === selected.id && "bg-primary/5 shadow-[inset_3px_0_0_hsl(var(--primary))]")}>
             <div className="flex justify-between gap-2"><span className="truncate text-sm font-semibold">{p.supplier_name}</span><span className="text-sm tabular-nums">{formatKES(Number(p.total))}</span></div>
-            <div className="mt-0.5 flex justify-between gap-2 text-xs text-muted-foreground"><span>{p.po_number} · {fmtDate(p.order_date || p.created_at)}</span><span className="font-semibold uppercase">{label}</span></div>
+            <div className="mt-0.5 flex justify-between gap-2 text-xs text-muted-foreground"><span>{p.po_number} · {fmtDate(p.order_date || p.created_at)}</span><span className="font-semibold">{label}</span></div>
           </Link></li>
         ); })}</ul>
       </div>
@@ -625,11 +625,11 @@ export function Bills() {
                 id: x.id, number: x.bill_number || x.name, party: x.suppliers?.name || "", date: fmtDate(x.bill_date || x.created_at),
                 due: x.due_date ? fmtDate(x.due_date) : null, amount: formatKES(Number(x.amount || 0)),
                 balance: !["paid", "void"].includes(st) ? formatKES(Math.max(0, Number(x.amount) - Number(x.amount_paid))) : null,
-                status: <span className={cn("text-[11px] font-semibold uppercase", st === "overdue" && "text-destructive", st === "paid" && "text-success", st === "draft" && "text-muted-foreground", st === "open" && "text-info")}>{st}</span>,
+                status: <span className={cn("text-xs font-semibold", st === "overdue" && "text-destructive", st === "paid" && "text-success", st === "draft" && "text-muted-foreground", st === "open" && "text-info")}>{st}</span>,
               }; })} />
               <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[800px] text-sm">
-                  <thead className="sticky top-0 z-[1] bg-card"><tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <thead className="sticky top-0 z-[1] bg-card"><tr className="border-b border-border text-xs font-semibold text-muted-foreground">
                     <th className="w-10 px-3 py-2.5 text-left"><Tick on={sel.allOn} mixed={sel.someOn} onChange={sel.toggleAll} label="Select all on this page" /></th>
                     <th className="px-4 py-2.5 text-left">Date</th><th className="px-4 py-2.5 text-left">Bill#</th><th className="px-4 py-2.5 text-left">Reference Number</th><th className="px-4 py-2.5 text-left">Vendor Name</th>
                     <th className="px-4 py-2.5 text-left">Status</th><th className="px-4 py-2.5 text-left">Due Date</th><th className="px-4 py-2.5 text-right">Amount</th><th className="px-4 py-2.5 text-right">Balance Due</th>
@@ -641,7 +641,7 @@ export function Bills() {
                       <td className="px-4 py-3 font-semibold text-primary">{x.bill_number || x.name}</td>
                       <td className="px-4 py-3 text-muted-foreground">{x.reference || ""}</td>
                       <td className="px-4 py-3 font-medium">{x.suppliers?.name || "—"}</td>
-                      <td className="px-4 py-3"><span className={cn("text-xs font-semibold uppercase", st === "overdue" && "text-destructive", st === "paid" && "text-success", st === "draft" && "text-muted-foreground", st === "open" && "text-info")}>{st}</span></td>
+                      <td className="px-4 py-3"><span className={cn("text-xs font-semibold", st === "overdue" && "text-destructive", st === "paid" && "text-success", st === "draft" && "text-muted-foreground", st === "open" && "text-info")}>{st}</span></td>
                       <td className="px-4 py-3 text-muted-foreground">{x.due_date ? fmtDate(x.due_date) : "—"}</td>
                       <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatKES(Number(x.amount || 0))}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{formatKES(Math.max(0, Number(x.amount) - Number(x.amount_paid)))}</td>

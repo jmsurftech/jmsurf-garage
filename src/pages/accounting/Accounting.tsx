@@ -543,7 +543,7 @@ function TagPnl({ rows, tagName, options, from, to }: { rows: TagBalance[]; tagN
   const isExp = (r: TagBalance) => r.type === "expense" && r.sub_type !== "cost_of_goods_sold";
   const values: (string | null)[] = [...cols, null];
   const section = (title: string, pick: (r: TagBalance) => boolean) => <>
-    <tr><td className="text-xs font-semibold uppercase text-muted-foreground" colSpan={values.length + 1}>{title}</td></tr>
+    <tr><td className="text-xs font-semibold text-muted-foreground" colSpan={values.length + 1}>{title}</td></tr>
     {accounts.filter(pick).map((a) => (
       <tr key={a.account_id}><td className="pl-8">{a.name}</td>{values.map((v) => <td key={v ?? "total"} className={cn("num", v === null && "font-semibold")}>{money(amt(a.account_id, v))}</td>)}</tr>
     ))}
@@ -641,13 +641,13 @@ export function FinancialStatements() {
         <>
           <Panel flush title={`Profit and loss${tag ? ` · ${tag.name}: ${tagValue === "__none" ? "not tagged" : tagValue}` : ""} · ${from} to ${to}`}>
             <table className="dt dt-keep"><tbody>
-              <tr><td className="text-xs font-semibold uppercase text-muted-foreground" colSpan={2}>Operating income</td></tr>
+              <tr><td className="text-xs font-semibold text-muted-foreground" colSpan={2}>Operating income</td></tr>
               {inc.filter((b) => period(b)).map((b) => <Row key={b.account_id} label={b.name} value={-period(b)} indent />)}
               <Row label="Total income" value={income} bold />
-              <tr><td className="text-xs font-semibold uppercase text-muted-foreground" colSpan={2}>Cost of goods sold</td></tr>
+              <tr><td className="text-xs font-semibold text-muted-foreground" colSpan={2}>Cost of goods sold</td></tr>
               {cogs.filter((b) => period(b)).map((b) => <Row key={b.account_id} label={b.name} value={period(b)} indent />)}
               <Row label="Gross profit" value={gross} bold />
-              <tr><td className="text-xs font-semibold uppercase text-muted-foreground" colSpan={2}>Operating expenses</td></tr>
+              <tr><td className="text-xs font-semibold text-muted-foreground" colSpan={2}>Operating expenses</td></tr>
               {exp.filter((b) => period(b)).map((b) => <Row key={b.account_id} label={b.name} value={period(b)} indent />)}
               <Row label="Total expenses" value={expenses} bold />
               <Row label="Net profit / (loss)" value={net} bold />
@@ -657,13 +657,13 @@ export function FinancialStatements() {
       ) : view === "bs" ? (
         <Panel flush title={`Balance sheet as at ${to}`}>
           <table className="dt dt-keep"><tbody>
-            <tr><td className="text-xs font-semibold uppercase text-muted-foreground" colSpan={2}>Assets</td></tr>
+            <tr><td className="text-xs font-semibold text-muted-foreground" colSpan={2}>Assets</td></tr>
             {assets.filter((b) => b.closing).map((b) => <Row key={b.account_id} label={b.name} value={b.closing} indent />)}
             <Row label="Total assets" value={totalAssets} bold />
-            <tr><td className="text-xs font-semibold uppercase text-muted-foreground" colSpan={2}>Liabilities</td></tr>
+            <tr><td className="text-xs font-semibold text-muted-foreground" colSpan={2}>Liabilities</td></tr>
             {liabilities.filter((b) => b.closing).map((b) => <Row key={b.account_id} label={b.name} value={-b.closing} indent />)}
             <Row label="Total liabilities" value={totalLiab} bold />
-            <tr><td className="text-xs font-semibold uppercase text-muted-foreground" colSpan={2}>Equity</td></tr>
+            <tr><td className="text-xs font-semibold text-muted-foreground" colSpan={2}>Equity</td></tr>
             {equity.filter((b) => b.closing).map((b) => <Row key={b.account_id} label={b.name} value={-b.closing} indent />)}
             <Row label="Current year earnings" value={pnlToDate} indent />
             <Row label="Total equity" value={totalEq} bold />

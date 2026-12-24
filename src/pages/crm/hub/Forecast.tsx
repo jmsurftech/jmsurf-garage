@@ -58,7 +58,7 @@ export default function Forecast() {
                 <div className="w-full rounded-t-md bg-primary/25" style={{ height: `${(x.pipeline / max) * 100}%` }} />
                 <div className="absolute bottom-0 left-0 w-full rounded-t-md bg-primary" style={{ height: `${(x.weighted / max) * 100}%` }} />
               </div>
-              <span className="text-[11px] text-muted-foreground">{label(x.k)}</span>
+              <span className="text-xs text-muted-foreground">{label(x.k)}</span>
             </div>
           ))}
         </div>

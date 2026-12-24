@@ -110,7 +110,7 @@ export default function ContentPage() {
           <Orbs intensity="subtle" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_1fr]">
             <div>
-              <nav aria-label="Breadcrumb" className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+              <nav aria-label="Breadcrumb" className="text-xs font-bold text-muted-foreground">
                 {crumbs.map(([n, p], i) => i === crumbs.length - 1
                   ? <span key={p} className="text-foreground/70">{n}</span>
                   : <span key={p}><Link to={p} className="hover:text-foreground">{n}</Link> / </span>)}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Monitor, ExternalLink, Smartphone, Copy, Check } from "lucide-react";
+import { DialogBox } from "@/components/DialogBox";
 import { useTenant } from "@/hooks/useTenant";
 import { useToast } from "@/hooks/use-toast";
 import { tenantUrl } from "@/lib/host";
@@ -61,7 +62,7 @@ export default function CustomerDisplayLauncher({ sessionId, onOpen, iconOnly }:
 
       {open && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setOpen(false)}>
-          <div className="bg-card rounded-2xl border border-border max-w-md w-full p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
+          <DialogBox onClose={() => setOpen(false)} label="Open customer display" className="bg-card rounded-2xl border border-border max-w-md w-full p-6 space-y-5" onClick={(e) => e.stopPropagation()}>
             <div>
               <h2 className="text-lg font-display font-bold">Open Customer Display</h2>
               <p className="text-xs text-muted-foreground mt-1">Show your customers their items and total in real time.</p>
@@ -101,7 +102,7 @@ export default function CustomerDisplayLauncher({ sessionId, onOpen, iconOnly }:
             </div>
 
             <button onClick={() => setOpen(false)} className="w-full px-4 py-2 rounded-lg bg-secondary text-secondary-foreground text-sm">Close</button>
-          </div>
+          </DialogBox>
         </div>
       )}
     </>

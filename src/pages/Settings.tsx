@@ -550,7 +550,7 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
 
   const clearPaystack = async () => {
     if (!canManage || !settings?.id) return;
-    if (!window.confirm("Remove all Paystack credentials? Card and Paystack-routed M-Pesa checkouts will stop working.")) return;
+    if (!(await confirmAction({ title: "Remove all Paystack credentials?", message: "Card and Paystack-routed M-Pesa checkouts will stop working.", confirmLabel: "Remove", danger: true }))) return;
     const { error } = await supabase.from("business_settings" as any).update({ paystack_public_key: "", paystack_secret_key: "" }).eq("id", settings.id);
     if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     queryClient.invalidateQueries({ queryKey: ["business-settings"] });
@@ -597,7 +597,7 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
             <span className="font-semibold text-sm whitespace-nowrap">{name}</span>
             {/* Only the gateway the shop has saved as active is marked; one at a time. */}
             {inUse && configured && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-success/15 text-success whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-full bg-success/15 text-success whitespace-nowrap">
                 <Check className="w-3 h-3" /> In use
               </span>
             )}
@@ -634,8 +634,8 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
                   <b className="block text-sm">{title}</b>
                   <span className="text-xs text-muted-foreground">{text}</span>
                   <span className="mt-1.5 flex flex-wrap gap-1.5">
-                    {ok ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">Set up</span> : <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-semibold text-[hsl(32_90%_38%)]">Not set up</span>}
-                    {savedProvider === key && ok && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">In use</span>}
+                    {ok ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">Set up</span> : <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-[hsl(32_90%_38%)]">Not set up</span>}
+                    {savedProvider === key && ok && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">In use</span>}
                   </span>
                 </span>
               </button>
@@ -699,7 +699,7 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
               <Input className="font-mono" inputMode={form.jmsurf_type === "till" ? "numeric" : "text"} placeholder="Enter number"
                 value={form.jmsurf_account_number}
                 onChange={(e) => setForm((f) => ({ ...f, jmsurf_account_number: (f.jmsurf_type === "till" ? e.target.value.replace(/\D/g, "").slice(0, 7) : e.target.value.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32)) }))} />
-              {form.jmsurf_type === "paybill" && <p className="text-[11px] text-muted-foreground">The account customers pay into on that paybill.</p>}
+              {form.jmsurf_type === "paybill" && <p className="text-xs text-muted-foreground">The account customers pay into on that paybill.</p>}
             </div>
           </div>
           {canManage && (
@@ -721,11 +721,11 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
               </div>
               <div>
                 <h2 className="font-semibold leading-tight">Direct Safaricom Daraja</h2>
-                <p className="text-[11px] text-muted-foreground">Use your own Safaricom Daraja app. Funds settle directly into your Paybill/Till and the STK prompt shows your business name.</p>
+                <p className="text-xs text-muted-foreground">Use your own Safaricom Daraja app. Funds settle directly into your Paybill/Till and the STK prompt shows your business name.</p>
               </div>
             </div>
             {darajaConfigured && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-success/15 text-success">
+              <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-success/15 text-success">
                 <Check className="w-3 h-3" /> Active
               </span>
             )}
@@ -778,7 +778,7 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
                     : { ...f, daraja_shortcode: v });
                 }}
               />
-              <p className="text-[11px] text-muted-foreground">5–7 digits. Must match the Shortcode registered to your Daraja app.</p>
+              <p className="text-xs text-muted-foreground">5–7 digits. Must match the Shortcode registered to your Daraja app.</p>
             </div>
 
             {form.daraja_type === "paybill" && (
@@ -791,13 +791,13 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
                   value={form.daraja_account_reference}
                   onChange={(e) => setForm((f) => ({ ...f, daraja_account_reference: e.target.value.slice(0, 20) }))}
                 />
-                <p className="text-[11px] text-muted-foreground">Shown as the account on the Paybill prompt.</p>
+                <p className="text-xs text-muted-foreground">Shown as the account on the Paybill prompt.</p>
               </div>
             )}
 
             <div className="space-y-1.5 sm:col-span-2 border-t border-border pt-4">
               <p className="text-xs font-semibold text-foreground">Daraja API Credentials</p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Get these from <a href="https://developer.safaricom.co.ke/" target="_blank" rel="noreferrer" className="underline text-primary">developer.safaricom.co.ke</a> → My Apps → Lipa na M-Pesa Online.
               </p>
             </div>
@@ -836,13 +836,13 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
                 value={form.daraja_passkey}
                 onChange={(e) => setForm((f) => ({ ...f, daraja_passkey: e.target.value }))}
               />
-              <p className="text-[11px] text-muted-foreground">Leave blank to keep the saved value.</p>
+              <p className="text-xs text-muted-foreground">Leave blank to keep the saved value.</p>
             </div>
 
             {/* Key check (nothing is charged) and where paybill payments are registered. */}
             <div className="sm:col-span-2 border-t border-border pt-4 space-y-2">
               <Label className="text-xs font-semibold text-foreground">Check your keys</Label>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Asks Safaricom to accept the saved keys. Nothing is charged. To have payments customers make to your paybill marked paid automatically, register C2B in System → Connections.
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -863,11 +863,11 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
                 <Link to="/settings?tab=connections" className="inline-flex items-center text-sm font-medium text-primary hover:underline">Register C2B (paybill payments)</Link>
               </div>
               {!darajaKeysSaved && (
-                <p className="text-[11px] text-muted-foreground">Save your Daraja credentials first, then come back to check them.</p>
+                <p className="text-xs text-muted-foreground">Save your Daraja credentials first, then come back to check them.</p>
               )}
               {darajaTestResult && (
                 <div className={cn(
-                  "text-[11px] rounded-lg border p-2 break-all",
+                  "text-xs rounded-lg border p-2 break-all",
                   darajaTestResult.ok
                     ? "border-success/30 bg-success/5 text-success"
                     : "border-destructive/30 bg-destructive/5 text-destructive"
@@ -887,12 +887,12 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
             <h2 className="font-semibold flex items-center gap-2"><CreditCard className="w-4 h-4" /> Paystack Credentials</h2>
             <div className="flex items-center gap-2">
               {paystackConfigured && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-success/15 text-success">
+                <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-success/15 text-success">
                   <Check className="w-3 h-3" /> Configured
                 </span>
               )}
               {canManage && paystackConfigured && (
-                <button onClick={clearPaystack} className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20">
+                <button onClick={clearPaystack} className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20">
                   <Trash2 className="w-3 h-3" /> Remove
                 </button>
               )}

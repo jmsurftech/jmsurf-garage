@@ -214,7 +214,7 @@ export default function StaffPerformance({ staff, transactions, shifts }: Props)
             </tbody>
           </table>
         </div>
-        <p className="px-4 py-2 text-[11px] text-muted-foreground border-t border-border">Click a staff member to see the items they sold and each sale.</p>
+        <p className="px-4 py-2 text-xs text-muted-foreground border-t border-border">Click a staff member to see the items they sold and each sale.</p>
       </div>
 
       {/* Drill-down */}

@@ -195,8 +195,8 @@ export default function DomainSettings() {
                   {records.map((r) => (
                     <tr key={r.full} className="border-t border-border align-top">
                       <td className="px-3 py-2 font-mono">A</td>
-                      <td className="px-3 py-2"><span className="font-mono">{r.name}</span><span className="block text-[11px] text-muted-foreground">{r.full}</span>
-                        {problem(r.dns) && <span className="mt-1 block text-[11px] text-destructive">{problem(r.dns)}</span>}</td>
+                      <td className="px-3 py-2"><span className="font-mono">{r.name}</span><span className="block text-xs text-muted-foreground">{r.full}</span>
+                        {problem(r.dns) && <span className="mt-1 block text-xs text-destructive">{problem(r.dns)}</span>}</td>
                       <td className="px-3 py-2"><button type="button" onClick={() => copy(state.server_ip)} className="inline-flex items-center gap-1 font-mono hover:text-primary">{state.server_ip}<Copy className="h-3 w-3" /></button></td>
                     </tr>
                   ))}

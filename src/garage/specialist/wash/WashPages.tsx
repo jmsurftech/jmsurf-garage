@@ -166,7 +166,7 @@ function Board() {
                   <div key={w.id} className="rounded-xl border border-border bg-card p-2.5 shadow-sm">
                     <div className="flex items-start justify-between gap-2">
                       <p className="font-display text-2xl font-black tracking-wide">{w.title}</p>
-                      {w.data?.free ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-bold text-success">FREE</span> : w.data?.paid ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-bold text-success">PAID</span> : <span className="text-sm font-bold tabular-nums">{fmtMoney(num(w.amount))}</span>}
+                      {w.data?.free ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-bold text-success">FREE</span> : w.data?.paid ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-bold text-success">PAID</span> : <span className="text-sm font-bold tabular-nums">{fmtMoney(num(w.amount))}</span>}
                     </div>
                     <p className="truncate text-xs text-muted-foreground">{[w.data?.package_name, ...(w.data?.addon_names || [])].filter(Boolean).join(" + ")}</p>
                     <p className="text-xs text-muted-foreground">{w.data?.washer_name || "No washer"} · {Math.max(0, Math.round((Date.now() - new Date(w.created_at).getTime()) / 60000))} min</p>

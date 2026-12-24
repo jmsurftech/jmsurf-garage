@@ -127,7 +127,7 @@ export function SystemNav({ onPick }: { onPick?: () => void }) {
         if (!items.length) return null;
         return (
           <div key={g.title}>
-            <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{g.title}</p>
+            <p className="px-3 pb-1.5 text-xs font-bold text-muted-foreground">{g.title}</p>
             <div className="space-y-0.5">
               {items.map((it) => {
                 const on = isOn(it);

@@ -71,7 +71,7 @@ export function ModuleHome({ module, title, icon, stats, links, actions, childre
           {links.map((l) => (
             <Link key={l.to} to={l.to} className="flex items-center gap-2 rounded-2xl border border-border bg-card px-3 py-2 text-sm font-medium hover:border-primary/40 hover:bg-primary/5">
               <l.icon className="h-4 w-4 shrink-0 text-primary" />
-              <span className="min-w-0"><span className="block leading-tight">{l.label}</span>{l.hint && <span className="block text-[11px] leading-tight text-muted-foreground">{l.hint}</span>}</span>
+              <span className="min-w-0"><span className="block leading-tight">{l.label}</span>{l.hint && <span className="block text-xs leading-tight text-muted-foreground">{l.hint}</span>}</span>
             </Link>
           ))}
         </div>
@@ -90,8 +90,8 @@ const TONE: Record<StageDef["tone"], string> = {
 
 export function StageChip({ stages, stage }: { stages: StageDef[]; stage: string | null | undefined }) {
   const s = stages.find((x) => x.key === stage);
-  if (!s) return stage ? <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold">{stage}</span> : null;
-  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold", TONE[s.tone])}>{s.label}</span>;
+  if (!s) return stage ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{stage}</span> : null;
+  return <span className={cn("inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold", TONE[s.tone])}>{s.label}</span>;
 }
 
 /** Clickable stage bar (same look as the record form). */
@@ -227,7 +227,7 @@ export function KV({ items, className }: { items: [ReactNode, ReactNode][]; clas
   return (
     <dl className={cn("grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm sm:grid-cols-4", className)}>
       {items.map(([k, v], i) => (
-        <div key={i} className="min-w-0"><dt className="truncate text-[11px] text-muted-foreground">{k}</dt><dd className="truncate font-medium">{v ?? "—"}</dd></div>
+        <div key={i} className="min-w-0"><dt className="truncate text-xs text-muted-foreground">{k}</dt><dd className="truncate font-medium">{v ?? "—"}</dd></div>
       ))}
     </dl>
   );
@@ -238,7 +238,7 @@ export function Labeled({ label, children, className, hint }: { label: ReactNode
     <label className={cn("block space-y-1", className)}>
       <span className="block text-xs font-medium text-muted-foreground">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-muted-foreground">{hint}</span>}
+      {hint && <span className="block text-xs text-muted-foreground">{hint}</span>}
     </label>
   );
 }
@@ -304,9 +304,9 @@ export function PublicPhotos({ folder, value, onChange, max = 20 }: { folder: st
       {value.map((u, i) => (
         <div key={u} className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted">
           <img src={u} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
-          {i === 0 && <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 text-[10px] font-semibold text-white">Main</span>}
+          {i === 0 && <span className="absolute left-1 top-1 rounded bg-black/60 px-1.5 text-xs font-semibold text-white">Main</span>}
           <div className="absolute right-1 top-1 flex gap-1">
-            {i > 0 && <button type="button" onClick={() => onChange([u, ...value.filter((x) => x !== u)])} className="rounded bg-black/60 px-1.5 text-[10px] font-semibold text-white">Main</button>}
+            {i > 0 && <button type="button" onClick={() => onChange([u, ...value.filter((x) => x !== u)])} className="rounded bg-black/60 px-1.5 text-xs font-semibold text-white">Main</button>}
             <button type="button" onClick={() => onChange(value.filter((x) => x !== u))} className="rounded bg-black/60 p-0.5 text-white" aria-label="Remove photo"><X className="h-3.5 w-3.5" /></button>
           </div>
         </div>

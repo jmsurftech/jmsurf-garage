@@ -32,7 +32,7 @@ export const statusLabel = (s?: string | null) => String(s || "draft").replace(/
 export function ZStatus({ status, className }: { status?: string | null; className?: string }) {
   const key = String(status || "draft").toLowerCase();
   return (
-    <span className={cn("text-[11px] font-semibold uppercase tracking-wide", TONES[key] || "text-muted-foreground", className)}>
+    <span className={cn("text-xs font-semibold", TONES[key] || "text-muted-foreground", className)}>
       {statusLabel(key)}
     </span>
   );

@@ -72,7 +72,7 @@ export default function RecordForm({ m, open, onClose, record, preset, onSaved }
       <div className="space-y-6">
         {sections.map((s) => (
           <section key={s} className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">{s}</p>
+            <p className="text-xs font-semibold text-primary">{s}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {m.fields.filter((f) => f.section === s && !f.readOnly).map((f) => (
                 <Field key={f.key} label={f.label} required={f.required} className={cn(f.full && "sm:col-span-2")}>

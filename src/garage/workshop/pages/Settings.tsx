@@ -81,7 +81,7 @@ function Checklists() {
             <select className="fi" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })}><option value="multi_point">Multi-point inspection</option><option value="pre_purchase">Pre-purchase</option><option value="ntsa">NTSA inspection prep</option><option value="other">Other</option></select>
           </div>
           <textarea className="fi font-mono text-xs" rows={12} value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
-          <p className="text-[11px] text-muted-foreground">One item per line. Start a line with # for a section heading.</p>
+          <p className="text-xs text-muted-foreground">One item per line. Start a line with # for a section heading.</p>
           <div className="flex gap-2"><button type="button" onClick={save} className="h-9 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">Save checklist</button><button type="button" onClick={() => { setOpen(null); setDraft(null); }} className="h-9 rounded-xl border border-border px-3 text-sm">Cancel</button></div>
         </div>
       )}
@@ -214,7 +214,7 @@ export default function WorkshopSettings() {
             <div className="flex gap-2"><input className="fi" value={bay.name} onChange={(e) => setBay({ ...bay, name: e.target.value })} onKeyDown={(e) => e.key === "Enter" && addBay()} placeholder="Enter bay name (e.g. Bay 1, Lift A)" />
               <select className="fi w-36" value={bay.kind} onChange={(e) => setBay({ ...bay, kind: e.target.value })}><option value="bay">Bay</option><option value="lift">Lift</option><option value="pit">Pit</option><option value="wash">Wash bay</option><option value="paint_booth">Paint booth</option><option value="outside">Outside</option></select>
               <button type="button" onClick={addBay} className="h-10 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground">Add</button></div>
-            <p className="text-[11px] text-muted-foreground">The number of bays in use is how many cars can be booked online at the same time.</p>
+            <p className="text-xs text-muted-foreground">The number of bays in use is how many cars can be booked online at the same time.</p>
           </div>
         </Panel>
       )}

@@ -97,7 +97,7 @@ export default function Workshop({ start = "board" }: { start?: "board" | "list"
           )}
           <div className="flex items-center justify-between gap-2">
             <Segmented value={mode} onChange={(v) => setMode(v as typeof mode)} options={[{ value: "stage", label: "By stage" }, { value: "bay", label: "By bay" }]} />
-            <span className="hidden text-[11px] text-muted-foreground md:inline">Drag a car to move it</span>
+            <span className="hidden text-xs text-muted-foreground md:inline">Drag a car to move it</span>
           </div>
           {(open as any[]).length ? <Board jobs={open as any[]} mode={mode} onOpen={(id) => go(`/garage/jobs/${id}`)} onChanged={refresh} />
             : <Panel><EmptyState icon={Car} title="No cars in the workshop" description="Check in a car to open its job card." action={<button type="button" onClick={() => go("/garage/jobs/new")} className={btnPrimaryCls}><Plus className="h-4 w-4" />Check in</button>} /></Panel>}
@@ -125,7 +125,7 @@ export default function Workshop({ start = "board" }: { start?: "board" | "list"
                         <td><p className="font-medium">{j.job_no}</p><p className="max-w-[16rem] truncate text-xs text-muted-foreground">{j.complaint}</p></td>
                         <td><PlateTag plate={j.vehicle?.plate} /><p className="truncate text-xs text-muted-foreground">{vehicleLabel(j.vehicle)}</p></td>
                         <td><p className="truncate">{j.customer?.name || "—"}</p><p className="text-xs text-muted-foreground">{j.customer?.phone || ""}</p></td>
-                        <td><JobStatusPill status={j.status} />{j.comeback_of && <span className="ml-1 text-[10px] font-semibold text-warning">Comeback</span>}</td>
+                        <td><JobStatusPill status={j.status} />{j.comeback_of && <span className="ml-1 text-xs font-semibold text-warning">Comeback</span>}</td>
                         <td className="whitespace-nowrap tabular-nums">{["collected", "cancelled"].includes(j.status) ? "—" : humanMinutes(Number(stageMinutes(j)[j.status]) || 0)}</td>
                         <td className={cn("whitespace-nowrap", j.promised_at && Date.parse(j.promised_at) < Date.now() && !["ready", "collected", "cancelled"].includes(j.status) && "font-semibold text-destructive")}>{when(j.promised_at)}</td>
                         <td className="num">{money(j.approved_total)}</td>

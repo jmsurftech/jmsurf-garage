@@ -251,7 +251,7 @@ function Reports() {
 }
 
 function Tile({ label, value }: { label: string; value: any }) {
-  return <div className="rounded-2xl border border-border bg-card px-3 py-2"><p className="text-[11px] text-muted-foreground">{label}</p><p className="font-display text-[15px] font-bold tabular-nums">{value}</p></div>;
+  return <div className="rounded-2xl border border-border bg-card px-3 py-2"><p className="text-xs text-muted-foreground">{label}</p><p className="font-display text-[15px] font-bold tabular-nums">{value}</p></div>;
 }
 
 export function Table({ head, rows }: { head: string[]; rows: any[][] }) {

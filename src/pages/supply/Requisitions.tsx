@@ -96,7 +96,7 @@ export default function Requisitions() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-sm">
-                <thead className="sticky top-0 bg-card"><tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <thead className="sticky top-0 bg-card"><tr className="border-b border-border text-xs font-semibold text-muted-foreground">
                   <th className="px-4 py-2.5 text-left">Date</th><th className="px-4 py-2.5 text-left">Requisition#</th><th className="px-4 py-2.5 text-left">Type</th><th className="px-4 py-2.5 text-left">Vendor</th>
                   <th className="px-4 py-2.5 text-left">Requested By</th><th className="px-4 py-2.5 text-left">Needed By</th><th className="px-4 py-2.5 text-left">Status</th><th className="px-4 py-2.5 text-right">Estimate</th>
                 </tr></thead>
@@ -108,7 +108,7 @@ export default function Requisitions() {
                     <td className="px-4 py-3">{r.supplier_name || "—"}</td>
                     <td className="px-4 py-3">{r.requested_by_name}</td>
                     <td className="px-4 py-3 text-muted-foreground">{r.needed_by ? fmtDate(r.needed_by) : "—"}</td>
-                    <td className="px-4 py-3"><ZStatus status={r.status} />{["sent", "acknowledged"].includes(r.status) && r.follow_up_on && r.follow_up_on <= today && <span className="ml-2 text-[11px] font-semibold text-destructive">follow up</span>}</td>
+                    <td className="px-4 py-3"><ZStatus status={r.status} />{["sent", "acknowledged"].includes(r.status) && r.follow_up_on && r.follow_up_on <= today && <span className="ml-2 text-xs font-semibold text-destructive">follow up</span>}</td>
                     <td className="px-4 py-3 text-right font-semibold tabular-nums">{formatKES(Number(r.total_estimate || 0))}</td>
                   </tr>
                 ))}</PagedRows></tbody>
@@ -415,7 +415,7 @@ function RequisitionForm({ id }: { id?: string }) {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-sm">
-              <thead><tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><th className="px-3 py-2 text-left">{kind === "expense" ? "Description" : "Item"}</th><th className="w-28 px-3 py-2 text-right">Quantity</th><th className="w-24 px-3 py-2 text-left">Unit</th><th className="w-32 px-3 py-2 text-right">{kind === "expense" ? "Amount each" : "Est. unit cost"}</th><th className="w-10" /></tr></thead>
+              <thead><tr className="border-b border-border text-xs font-semibold text-muted-foreground"><th className="px-3 py-2 text-left">{kind === "expense" ? "Description" : "Item"}</th><th className="w-28 px-3 py-2 text-right">Quantity</th><th className="w-24 px-3 py-2 text-left">Unit</th><th className="w-32 px-3 py-2 text-right">{kind === "expense" ? "Amount each" : "Est. unit cost"}</th><th className="w-10" /></tr></thead>
               <tbody>{lines.map((l, i) => (
                 <tr key={i} className="border-b border-border last:border-0">
                   <td className="px-2 py-2">

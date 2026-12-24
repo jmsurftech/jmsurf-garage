@@ -85,7 +85,7 @@ export default function AdminHealth() {
                   </div>
                 </button>
                 {openFp === g.fp && (
-                  <pre className="mx-4 mb-4 max-h-64 overflow-auto rounded-xl bg-muted p-3 text-[11px] leading-relaxed sm:mx-5">{g.sample.stack || "No stack trace"}{"\n\n"}{g.sample.user_agent}</pre>
+                  <pre className="mx-4 mb-4 max-h-64 overflow-auto rounded-xl bg-muted p-3 text-xs leading-relaxed sm:mx-5">{g.sample.stack || "No stack trace"}{"\n\n"}{g.sample.user_agent}</pre>
                 )}
               </li>
             ))}

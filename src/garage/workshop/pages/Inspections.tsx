@@ -150,7 +150,7 @@ export function InspectionForm() {
                   <RagPicker value={r.status} onChange={(v: Rag | null) => setItem(i, { status: v })} />
                 </div>
                 {(r.status === "red" || r.status === "amber" || r.note) && <input className="fi mt-1.5 h-8 py-0 text-xs" value={r.note || ""} onChange={(e) => setItem(i, { note: e.target.value })} placeholder="Enter what you found (shows on the estimate)" />}
-                {photoFor === i && <div className="mt-2"><MediaStrip compact media={(data.media || []).filter((m: any) => m.caption === r.label)} meta={{ job_id: data.job?.id || null, vehicle_id: data.vehicle?.id, inspection_id: data.id, stage: "inspection", caption: r.label }} onChange={() => refetch()} allowVoice={false} /><p className="mt-1 text-[10px] text-muted-foreground">Photos are added to the job and shown to the customer with the estimate.</p></div>}
+                {photoFor === i && <div className="mt-2"><MediaStrip compact media={(data.media || []).filter((m: any) => m.caption === r.label)} meta={{ job_id: data.job?.id || null, vehicle_id: data.vehicle?.id, inspection_id: data.id, stage: "inspection", caption: r.label }} onChange={() => refetch()} allowVoice={false} /><p className="mt-1 text-xs text-muted-foreground">Photos are added to the job and shown to the customer with the estimate.</p></div>}
               </div>
             ))}
           </div>

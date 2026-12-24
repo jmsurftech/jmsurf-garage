@@ -66,7 +66,7 @@ export default function ReceiptTemplatesPanel({ current, businessName, phone, ad
                   tabIndex={-1} aria-hidden="true" loading="lazy"
                   className="pointer-events-none absolute left-1/2 top-2 h-[640px] w-[300px] origin-top -translate-x-1/2 scale-[0.5] rounded bg-white shadow" />
                 {isActive && (
-                  <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                  <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                     <Check className="h-3 w-3" /> In use
                   </span>
                 )}
@@ -74,7 +74,7 @@ export default function ReceiptTemplatesPanel({ current, businessName, phone, ad
               <div className="flex flex-1 flex-col gap-2 border-t border-border p-3">
                 <div>
                   <p className="text-sm font-semibold">{t.name}</p>
-                  <p className="text-[11px] leading-snug text-muted-foreground">{t.description}</p>
+                  <p className="text-xs leading-snug text-muted-foreground">{t.description}</p>
                 </div>
                 <div className="mt-auto flex gap-1.5">
                   <Button type="button" size="sm" variant="outline" className="h-8 flex-1 px-2 text-xs" onClick={() => setPreview(t.id)}>

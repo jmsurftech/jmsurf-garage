@@ -113,7 +113,7 @@ export default function StockTransfer() {
                   const q = transferItems[p.id] || 0;
                   return (
                     <tr key={p.id} className={q > 0 ? "bg-primary/5" : undefined}>
-                      <td className="font-medium">{p.name}{p.barcode && <span className="block font-mono text-[11px] text-muted-foreground">{p.barcode}</span>}</td>
+                      <td className="font-medium">{p.name}{p.barcode && <span className="block font-mono text-xs text-muted-foreground">{p.barcode}</span>}</td>
                       <td className="text-center tabular-nums">{p.stock}</td>
                       <td>
                         <div className="mx-auto flex w-fit items-center gap-1">

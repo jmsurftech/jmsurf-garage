@@ -248,14 +248,14 @@ export function ReceiveForm() {
                         const lots = l.lots.length === 1 ? [{ ...l.lots[0], qty: String(q) }, { batch: "", expiry: "", qty: "0" }] : [...l.lots, { batch: "", expiry: "", qty: String(Math.max(0, q - lotSum(l))) }];
                         set(i, { lots });
                       }}><Plus className="mr-0.5 inline h-3 w-3" />Split into batches</button>
-                      {l.lots.length > 1 && <p className={cn("text-[11px]", Math.abs(lotSum(l) - qtyNow(l)) > 0.0001 ? "text-destructive" : "text-muted-foreground")}>Batches: {lotSum(l)} of {qtyNow(l)}</p>}
+                      {l.lots.length > 1 && <p className={cn("text-xs", Math.abs(lotSum(l) - qtyNow(l)) > 0.0001 ? "text-destructive" : "text-muted-foreground")}>Batches: {lotSum(l)} of {qtyNow(l)}</p>}
                     </div>
                   </td>
                   <td>
                     {l.trackSerials ? (
                       <>
                         <textarea className="fi min-h-[38px] w-48 font-mono text-xs" rows={2} value={l.serials} onChange={(e) => set(i, { serials: e.target.value })} placeholder="Scan or type, one per line" aria-label="Serial numbers" />
-                        <p className={cn("text-[11px]", parseSerials(l.serials).length !== qtyNow(l) ? "text-destructive" : "text-muted-foreground")}>{parseSerials(l.serials).length} of {qtyNow(l)}</p>
+                        <p className={cn("text-xs", parseSerials(l.serials).length !== qtyNow(l) ? "text-destructive" : "text-muted-foreground")}>{parseSerials(l.serials).length} of {qtyNow(l)}</p>
                       </>
                     ) : <span className="text-xs text-muted-foreground">Not tracked</span>}
                   </td>

@@ -69,7 +69,7 @@ export default function MenuItemsTab({ canManage }: { canManage: boolean }) {
                         className={cn("flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition-colors hover:bg-muted", off && "text-muted-foreground")}>
                         <i.icon className="h-4 w-4 shrink-0" />
                         <span className={cn("flex-1", off && "line-through decoration-1")}>{i.label}</span>
-                        <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", off ? "bg-muted text-muted-foreground" : "bg-success/15 text-success")}>
+                        <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold", off ? "bg-muted text-muted-foreground" : "bg-success/15 text-success")}>
                           {off ? <><EyeOff className="h-3 w-3" /> Hidden</> : <><Eye className="h-3 w-3" /> Shown</>}
                         </span>
                       </button>

@@ -123,7 +123,7 @@ export default function AdminPayments() {
                 <PagedRows rows={filtered} colSpan={7}>{(rows) => rows.map((p) => (
                   <tr key={p.id}>
                     <td className="whitespace-nowrap text-muted-foreground">{format(new Date(p.created_at), "d MMM yyyy, HH:mm")}</td>
-                    <td><Pill tone={p.product === "Garage" ? "primary" : p.product === "JMSURF Mail" ? "info" : "warning"}>{p.product}</Pill><span className="block text-[11px] text-muted-foreground">{p.what}</span></td>
+                    <td><Pill tone={p.product === "Garage" ? "primary" : p.product === "JMSURF Mail" ? "info" : "warning"}>{p.product}</Pill><span className="block text-xs text-muted-foreground">{p.what}</span></td>
                     <td className="max-w-[220px] truncate font-medium">{names[p.tenant_id] || "Unknown company"}</td>
                     <td className="num font-semibold">{p.currency === "USD" ? `US$ ${p.amount.toLocaleString()}` : ksh(p.amount)}</td>
                     <td><Pill tone="muted">{gatewayLabel(p.gateway)}</Pill></td>

@@ -76,7 +76,7 @@ export default function Visits() {
             </Panel>
             <Panel title="Where visitors come from" icon={Globe}>
               <ul className="space-y-2 text-sm">{count(sourceOf, firsts).map(([k, n]) => <li key={k} className="flex justify-between"><span className="truncate">{k}</span><b className="tabular-nums">{n}</b></li>)}</ul>
-              <p className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Top pages</p>
+              <p className="mb-2 mt-4 text-xs font-semibold text-muted-foreground">Top pages</p>
               <ul className="space-y-2 text-sm">{count((v) => v.path, visits).map(([k, n]) => <li key={k} className="flex justify-between gap-2"><span className="truncate font-mono text-xs">{k}</span><b className="tabular-nums">{n}</b></li>)}</ul>
             </Panel>
           </div>

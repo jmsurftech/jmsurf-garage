@@ -135,7 +135,7 @@ export default function VariantEditor({
       {variants.length > 0 && (
         <div className="flex flex-wrap items-end gap-2 border-t border-input pt-2.5">
           <div>
-            <label className="text-[11px] text-muted-foreground block mb-1">Set selling price for all</label>
+            <label className="text-xs text-muted-foreground block mb-1">Set selling price for all</label>
             <div className="flex gap-1.5">
               <input
                 type="number" min="0" step="0.01" value={bulkPrice}
@@ -148,7 +148,7 @@ export default function VariantEditor({
             </div>
           </div>
           <div>
-            <label className="text-[11px] text-muted-foreground block mb-1">Set quantity for all</label>
+            <label className="text-xs text-muted-foreground block mb-1">Set quantity for all</label>
             <div className="flex gap-1.5">
               <input
                 type="number" min="0" value={bulkQty}
@@ -163,7 +163,7 @@ export default function VariantEditor({
         </div>
       )}
 
-      <div className="hidden sm:grid grid-cols-12 gap-1.5 text-[11px] text-muted-foreground px-1">
+      <div className="hidden sm:grid grid-cols-12 gap-1.5 text-xs text-muted-foreground px-1">
         <span className="col-span-2">Size</span>
         <span className="col-span-3">Colour</span>
         <span className="col-span-2">Quantity</span>

@@ -37,8 +37,8 @@ function ProviderCard({ name, subtitle, active, inUse, configured, onClick, icon
         <span className="block font-semibold">{name}</span>
         <span className="block text-xs text-muted-foreground">{subtitle}</span>
         <span className="mt-1.5 flex flex-wrap gap-1.5">
-          {inUse && <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">In use</span>}
-          {!inUse && configured && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">Set up</span>}
+          {inUse && <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">In use</span>}
+          {!inUse && configured && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">Set up</span>}
         </span>
       </span>
     </button>
@@ -107,7 +107,7 @@ export function SmsGatewaysTab({ canManage }: { canManage: boolean }) {
       {shown === "log" && <div className="space-y-5"><SmsMonthTiles hasJmsurf /><SmsUsageLog /></div>}
 
       {shown === "connect" && (<>
-        <Panel title={<span className="flex items-center gap-2.5"><BrandLogo id="jmsurfsms" name="JMSURF SMS" className="h-8 w-8" />JMSURF SMS <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">Default</span></span> as any} description="Create a key at jmsurfsms.co.ke → API keys (send, balance and top-up permissions)."
+        <Panel title={<span className="flex items-center gap-2.5"><BrandLogo id="jmsurfsms" name="JMSURF SMS" className="h-8 w-8" />JMSURF SMS <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">Default</span></span> as any} description="Create a key at jmsurfsms.co.ke → API keys (send, balance and top-up permissions)."
           actions={jmsSaved ? <span className="flex items-center gap-1 text-xs font-semibold text-success"><CheckCircle2 className="h-4 w-4" /> Connected</span> : null}>
           <div className="space-y-4">
             <Field label={jmsSaved ? "Replace the API key" : "API key"} hint="Stored on the server and never shown again.">

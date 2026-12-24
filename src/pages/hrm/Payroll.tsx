@@ -326,7 +326,7 @@ function PayrollInner() {
               <tbody>{pagedSlips.rows.map((s) => (
                 <tr key={s.id} className={cn(sel.has(s.id) && "bg-primary/5")}><td data-label=""><Tick on={sel.has(s.id)} onChange={() => sel.toggle(s.id)} /></td>
                   <td className="font-medium">{s.employee_name}
-                    <span className="mt-0.5 flex flex-wrap gap-x-2 text-[11px] font-normal">
+                    <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs font-normal">
                       {s.data?.prorate_mode === "prorate" && <span className="text-warning">Paid {s.data.prorate_days}/{s.data.prorate_days_period} days</span>}
                       {s.data?.prorate_mode === "fixed" && <span className="text-warning">Fixed basic</span>}
                       {s.data?.edits && <span className="text-info">Edited</span>}

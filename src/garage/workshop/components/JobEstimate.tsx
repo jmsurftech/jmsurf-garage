@@ -69,7 +69,7 @@ export default function JobEstimate({ data, onChange }: { data: any; onChange: (
             {busy === "make" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} {open ? "New version" : hadApproval ? "Extra work estimate" : "Make estimate"}
           </button>
         </div>
-        <p className="mt-1 text-[11px] text-muted-foreground">Valid for {settings?.estimate_valid_days || 14} days. The customer approves or declines each line on their phone; the time and the channel are saved on each line.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Valid for {settings?.estimate_valid_days || 14} days. The customer approves or declines each line on their phone; the time and the channel are saved on each line.</p>
       </div>
 
       {!estimates.length && <p className="text-sm text-muted-foreground">No estimates yet.</p>}
@@ -91,7 +91,7 @@ export default function JobEstimate({ data, onChange }: { data: any; onChange: (
             ))}
           </ul>
           {e.customer_note && <p className="mt-1 rounded bg-muted/50 px-2 py-1 text-xs">Customer: "{e.customer_note}"</p>}
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {e.sent_at ? `Sent ${when(e.sent_at)} by ${e.sent_via || "link"}` : "Not sent"}{e.viewed_at ? ` · opened ${when(e.viewed_at)}` : ""}{e.responded_at ? ` · answered ${when(e.responded_at)}` : ""}{e.expires_at ? ` · valid to ${when(e.expires_at, false)}` : ""}
           </p>
           {["draft", "sent", "viewed"].includes(e.status) && (

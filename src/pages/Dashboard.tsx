@@ -306,7 +306,7 @@ export default function Dashboard() {
                 </div>
                 <div className="text-right">
                   <p className={cn("text-sm font-semibold", t.status !== "completed" && "text-muted-foreground line-through")}>{formatKES(Number(t.total || 0))}</p>
-                  {t.status !== "completed" && <p className="text-[11px] capitalize text-muted-foreground">{t.status}</p>}
+                  {t.status !== "completed" && <p className="text-xs capitalize text-muted-foreground">{t.status}</p>}
                 </div>
               </div>
             ))}

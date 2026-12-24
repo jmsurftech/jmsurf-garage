@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { scrollBehavior } from "@/lib/useDialog";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -74,7 +75,7 @@ export default function CategoryStrip({
   const scrollBy = (dir: -1 | 1) => {
     const el = scrollerRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * Math.max(160, el.clientWidth * 0.7), behavior: "smooth" });
+    el.scrollBy({ left: dir * Math.max(160, el.clientWidth * 0.7), behavior: scrollBehavior() });
   };
 
   return (
@@ -136,7 +137,7 @@ export default function CategoryStrip({
               >
                 {it.label}
                 {typeof it.count === "number" && (
-                  <span className={cn("ml-1.5 text-[10px] opacity-80", isActive ? "" : "text-muted-foreground")}>
+                  <span className={cn("ml-1.5 text-xs opacity-80", isActive ? "" : "text-muted-foreground")}>
                     ({it.count})
                   </span>
                 )}

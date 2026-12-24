@@ -72,7 +72,7 @@ export default function Reminders() {
           <Field label="Not before (hour)"><input className="fi" inputMode="numeric" value={cfg.send_hour} onChange={(e) => setCfg({ ...cfg, send_hour: Math.min(20, Math.max(6, Number(e.target.value) || 9)) })} /></Field>
           <Field label="Service by km: remind this many km before"><input className="fi" inputMode="numeric" value={cfg.lead_km} onChange={(e) => setCfg({ ...cfg, lead_km: Number(e.target.value) || 0 })} /></Field>
         </div>
-        <p className="mt-2 text-[11px] text-muted-foreground">One message per due item, checked every 15 minutes. Customers who said no to reminders at check-in get none; "we miss you" messages go only to customers who agreed to offers. The SMS events (Booking reminders, Restock and visit reminders, Marketing journeys) in System → SMS must be on.</p>
+        <p className="mt-2 text-xs text-muted-foreground">One message per due item, checked every 15 minutes. Customers who said no to reminders at check-in get none; "we miss you" messages go only to customers who agreed to offers. The SMS events (Booking reminders, Restock and visit reminders, Marketing journeys) in System → SMS must be on.</p>
       </Panel>
 
       <Panel title="Messages" actions={<div className="flex items-center gap-2"><select className="fi h-8 w-auto py-0 text-xs" value={lang} onChange={(e) => setLang(e.target.value as any)}><option value="en">English text</option><option value="sw">Swahili text</option></select><input className="fi h-8 w-36 py-0 text-xs" value={testPhone} onChange={(e) => setTestPhone(e.target.value)} placeholder="07XXXXXXXX (test)" /></div>}>
@@ -110,7 +110,7 @@ export default function Reminders() {
                 <span className="w-28 text-xs text-muted-foreground">{when(l.created_at)}</span><span className="font-medium">{KIND_LABEL[l.kind as ReminderKind] || l.kind}</span>
                 {l.vehicle?.plate && <PlateTag plate={l.vehicle.plate} />}<span className="text-xs text-muted-foreground">{l.recipient || ""}</span>
                 <span className="ml-auto"><StatusPill status={l.status === "sent" ? "completed" : l.status} /></span>
-                {l.detail && <span className="w-full text-[11px] text-destructive">{l.detail}</span>}
+                {l.detail && <span className="w-full text-xs text-destructive">{l.detail}</span>}
               </div>
             ))}
           </div>

@@ -335,9 +335,9 @@ function ApiMove({ onLog, source }: { onLog: (l: Log[]) => void; source: ApiSour
               const scopes = p === "one" ? st.scopes : st.scopes_books || st.scopes;
               return (
                 <div key={p} className={`mb-2 rounded-xl border p-2 ${zplan === p ? "border-primary bg-primary/5" : "border-border bg-muted/40"}`}>
-                  <p className="mb-1 text-[11px] font-semibold">{p === "one" ? "Zoho One (Books, CRM, Projects, People)" : "Zoho Books only"}</p>
+                  <p className="mb-1 text-xs font-semibold">{p === "one" ? "Zoho One (Books, CRM, Projects, People)" : "Zoho Books only"}</p>
                   <div className="flex items-center gap-2">
-                    <code className="min-w-0 flex-1 truncate text-[11px]">{scopes}</code>
+                    <code className="min-w-0 flex-1 truncate text-xs">{scopes}</code>
                     <button onClick={() => { void navigator.clipboard.writeText(scopes); setZplan(p); toast.success(p === "one" ? "Zoho One scopes copied" : "Books scopes copied"); }} className="icon-btn" aria-label={p === "one" ? "Copy Zoho One scopes" : "Copy Books scopes"}><Copy className="h-4 w-4" /></button>
                   </div>
                 </div>
@@ -537,7 +537,7 @@ export default function MigrateImport() {
           <button key={x.key} role="tab" aria-selected={x.key === key} type="button" onClick={() => pickSource(x.key)} title={x.name}
             className={cn("flex min-w-0 items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition-all sm:p-3", x.key === key ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-card hover:border-primary/40")}>
             <BrandLogo id={x.logo} name={x.name} className="h-9 w-9 shrink-0" />
-            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{x.name}</span><span className="block truncate text-[11px] text-muted-foreground">{x.api ? "API or files" : "Export files"}</span></span>
+            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{x.name}</span><span className="block truncate text-xs text-muted-foreground">{x.api ? "API or files" : "Export files"}</span></span>
           </button>
         ))}
       </div>

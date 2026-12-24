@@ -81,7 +81,7 @@ export function PortalMessages({ customer }: { customer: { id: string; name: str
                 <p className="mb-0.5 text-xs font-semibold opacity-80">{staff ? m.staff_name || "Staff" : customer.name}</p>
                 {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
                 {m.attachment_path && <button onClick={() => openDocument({ path: m.attachment_path, url: null, name: m.attachment_name, mime_type: m.attachment_mime }).catch((e) => toast.error(friendlyError(e)))} className={cn("mt-1.5 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold", staff ? "bg-white/20" : "bg-card")}><Paperclip className="h-3.5 w-3.5" /> {m.attachment_name || "File"}</button>}
-                <p className={cn("mt-1 text-[10px]", staff ? "text-primary-foreground/75" : "text-muted-foreground")}>{new Date(m.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{staff && m.read_by_customer_at ? " · Read" : ""}</p>
+                <p className={cn("mt-1 text-xs", staff ? "text-primary-foreground/75" : "text-muted-foreground")}>{new Date(m.created_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}{staff && m.read_by_customer_at ? " · Read" : ""}</p>
               </div>
             </div>
           );

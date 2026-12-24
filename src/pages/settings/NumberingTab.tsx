@@ -88,7 +88,7 @@ export default function NumberingTab({ canManage }: { canManage: boolean }) {
         <div className="overflow-x-auto">
           <table className="dt-phone dt-stack w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+              <tr className="text-left text-xs text-muted-foreground">
                 <th className="py-2 pr-3">Document</th><th className="py-2 pr-3">Prefix</th><th className="py-2 pr-3">Digits</th>
                 <th className="py-2 pr-3">Next number</th><th className="py-2 pr-3">Next document</th><th className="py-2">Last used</th>
               </tr>

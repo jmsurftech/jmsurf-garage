@@ -287,9 +287,9 @@ export default function AdminSubscriptions() {
                   {features.map((f, i) => <Pill key={i} tone="primary">{f}</Pill>)}
                 </div>
                 <div className="mt-5 grid grid-cols-3 gap-2 border-t border-border pt-4 text-center">
-                  <div><p className="font-bold text-success">{stats.active}</p><p className="text-[11px] text-muted-foreground">Paying</p></div>
-                  <div><p className="font-bold text-warning">{stats.trial}</p><p className="text-[11px] text-muted-foreground">Trial</p></div>
-                  <div><p className="truncate font-bold">{stats.revenue.toLocaleString()}</p><p className="text-[11px] text-muted-foreground">KSh / cycle</p></div>
+                  <div><p className="font-bold text-success">{stats.active}</p><p className="text-xs text-muted-foreground">Paying</p></div>
+                  <div><p className="font-bold text-warning">{stats.trial}</p><p className="text-xs text-muted-foreground">Trial</p></div>
+                  <div><p className="truncate font-bold">{stats.revenue.toLocaleString()}</p><p className="text-xs text-muted-foreground">KSh / cycle</p></div>
                 </div>
               </div>
             );

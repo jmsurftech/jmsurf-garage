@@ -31,7 +31,7 @@ export function vehicleLabel(v?: any): string {
 
 /** Small section heading inside a panel. */
 export function Sub({ children, right }: { children: ReactNode; right?: ReactNode }) {
-  return <div className="mb-1.5 mt-3 flex items-center justify-between gap-2 first:mt-0"><h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{children}</h3>{right}</div>;
+  return <div className="mb-1.5 mt-3 flex items-center justify-between gap-2 first:mt-0"><h3 className="text-xs font-semibold text-muted-foreground">{children}</h3>{right}</div>;
 }
 
 /* ------------------------------------------------------------- vehicle picker */
@@ -163,7 +163,7 @@ function Thumb({ m, onDelete, onToggle }: { m: any; onDelete?: () => void; onTog
       {url && m.kind === "video" && <video src={url} controls className="h-full w-full object-cover" />}
       {url && m.kind === "voice" && <div className="flex h-full items-center p-1"><audio src={url} controls className="w-full" /></div>}
       {url && m.kind === "file" && <a href={url} target="_blank" rel="noopener noreferrer" className="flex h-full items-center justify-center p-2 text-center text-xs underline">{m.caption || "Open file"}</a>}
-      {m.caption && m.kind === "photo" && <span className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-1.5 py-0.5 text-[10px] text-white">{m.caption}</span>}
+      {m.caption && m.kind === "photo" && <span className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-1.5 py-0.5 text-xs text-white">{m.caption}</span>}
       <div className="absolute right-1 top-1 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
         {onToggle && <button type="button" onClick={onToggle} title={m.customer_visible ? "Customer can see it" : "Staff only"} className="rounded-md bg-black/60 p-1 text-white">{m.customer_visible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}</button>}
         {onDelete && <button type="button" onClick={onDelete} title="Delete" className="rounded-md bg-black/60 p-1 text-white"><Trash2 className="h-3 w-3" /></button>}
@@ -301,9 +301,9 @@ export function CarDiagram({ marks, onChange, readOnly }: { marks: DamageMark[];
           <CarTop />{dots("top")}
         </svg>
         <div className="space-y-1">
-          <p className="text-[10px] font-semibold uppercase text-muted-foreground">Left side</p>
+          <p className="text-xs font-semibold text-muted-foreground">Left side</p>
           <svg viewBox="0 0 300 110" className="w-full touch-manipulation select-none" onClick={(e) => add("left", e)} role="img" aria-label="Left side"><CarSide />{dots("left")}</svg>
-          <p className="text-[10px] font-semibold uppercase text-muted-foreground">Right side</p>
+          <p className="text-xs font-semibold text-muted-foreground">Right side</p>
           <svg viewBox="0 0 300 110" className="w-full touch-manipulation select-none" onClick={(e) => add("right", e)} role="img" aria-label="Right side"><CarSide flip />{dots("right")}</svg>
         </div>
       </div>
@@ -311,7 +311,7 @@ export function CarDiagram({ marks, onChange, readOnly }: { marks: DamageMark[];
         <ol className="space-y-1 text-xs">
           {marks.map((m, i) => (
             <li key={i} className="flex items-center gap-2">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white" style={{ background: colorOf(m.type) }}>{i + 1}</span>
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: colorOf(m.type) }}>{i + 1}</span>
               <span className="w-24 shrink-0">{DAMAGE_TYPES.find((d) => d[0] === m.type)?.[1]} ({m.view})</span>
               {readOnly ? <span className="text-muted-foreground">{m.note}</span> : (
                 <input className="fi h-7 py-0 text-xs" value={m.note || ""} placeholder="Add a note (optional)" onChange={(e) => onChange?.(marks.map((x, j) => (j === i ? { ...x, note: e.target.value } : x)))} />
@@ -332,7 +332,7 @@ export function RagPicker({ value, onChange }: { value: Rag | null; onChange: (v
     <div className="inline-flex shrink-0 gap-1">
       {opts.map(([k, l, on]) => (
         <button key={k} type="button" onClick={() => onChange(value === k ? null : k)}
-          className={cn("h-7 min-w-[2.5rem] rounded-lg border px-1.5 text-[11px] font-semibold", value === k ? cn(on, "border-transparent") : "border-border bg-card text-muted-foreground")}>{l}</button>
+          className={cn("h-7 min-w-[2.5rem] rounded-lg border px-1.5 text-xs font-semibold", value === k ? cn(on, "border-transparent") : "border-border bg-card text-muted-foreground")}>{l}</button>
       ))}
     </div>
   );
@@ -346,7 +346,7 @@ export function SmsTextBox({ value, onChange, placeholder, rows = 3 }: { value: 
   return (
     <div className="space-y-1">
       <textarea className="fi" rows={rows} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-muted-foreground">Fields: {"{name} {plate} {date} {garage} {phone} {link}"}</span>
         <span className={cn("font-semibold tabular-nums", info.parts > 1 ? "text-destructive" : info.length > info.limit - 15 ? "text-warning" : "text-success")}>
           {info.length}/{info.limit} · {info.parts} SMS{info.parts > 1 ? " (shorten to fit 1)" : ""}{info.unicode ? " · special characters" : ""}

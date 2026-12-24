@@ -43,12 +43,12 @@ function Kpi({ label, value, sub, subTone, to, icon: Icon, tone, danger }: {
     <Link to={to} className="kpi-cell group flex min-w-0 flex-col justify-center gap-1 rounded-2xl border border-border/70 bg-card px-3 py-2 transition-colors hover:border-primary/30">
       <span className="flex items-center gap-1.5">
         <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-md", TONE[tone])}><Icon className="h-3 w-3" /></span>
-        <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium text-muted-foreground">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted-foreground">{label}</span>
         <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/0 transition-colors group-hover:text-muted-foreground" />
       </span>
       {value === undefined ? <span className="block h-5 w-24 animate-pulse rounded-md bg-muted" />
         : <span className={cn("block truncate whitespace-nowrap font-display text-[17px] font-bold leading-tight tracking-tight tabular-nums", danger && "text-destructive")} title={value}>{value}</span>}
-      <span className={cn("block truncate text-[11px]", subTone === "bad" ? "text-destructive" : subTone === "good" ? "text-success" : "text-muted-foreground")}>{sub || " "}</span>
+      <span className={cn("block truncate text-xs", subTone === "bad" ? "text-destructive" : subTone === "good" ? "text-success" : "text-muted-foreground")}>{sub || " "}</span>
     </Link>
   );
 }
@@ -148,7 +148,7 @@ export default function Overview({ lines, loading, fetching, from, to, preset, o
   if (home?.reminders_due) notes.push({ to: "/sales/reminders", text: `${plural(home.reminders_due, "reminder")} due`, icon: Bell, tone: "info" });
   if (has("ecommerce") && home?.web_orders) notes.push({ to: "/sales/online-orders", text: `${plural(home.web_orders, "web order")} open`, icon: Globe, tone: "info" });
   const todo = (home?.overdue_list.length || 0) + (home?.bills_due.length || 0) + notes.length + garageNotes.length;
-  const count = (n: number) => <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">{n}</span>;
+  const count = (n: number) => <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{n}</span>;
 
   return (
     <div className="space-y-4">
@@ -255,14 +255,14 @@ export default function Overview({ lines, loading, fetching, from, to, preset, o
               {recent.map((r) => (
                 <li key={r.key}>
                   <Link to={r.to} className="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-muted/60">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold uppercase text-primary">{r.who.slice(0, 1)}</span>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{r.who.slice(0, 1)}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{r.who}</span>
                       <span className="block truncate text-xs text-muted-foreground">{r.ref} · {day(r.at)}</span>
                     </span>
                     <span className="text-right">
                       <span className="block whitespace-nowrap text-sm font-semibold tabular-nums">{formatKES(r.amount)}</span>
-                      <span className="block text-[11px] capitalize text-muted-foreground">{String(r.status).replace(/_/g, " ")}</span>
+                      <span className="block text-xs capitalize text-muted-foreground">{String(r.status).replace(/_/g, " ")}</span>
                     </span>
                   </Link>
                 </li>

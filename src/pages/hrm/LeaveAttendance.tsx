@@ -190,7 +190,7 @@ export function Leave() {
             <div><p className="text-xs text-muted-foreground">Reason</p><p className="mt-1 rounded-xl bg-muted/50 p-3 text-sm">{viewing.reason || "No reason given"}</p></div>
             {viewing.manager_note && viewing.manager_note !== viewing.decision_note && <div><p className="text-xs text-muted-foreground">Manager's note</p><p className="mt-1 rounded-xl bg-primary/5 p-3 text-sm">{viewing.manager_note}</p></div>}
             {viewing.decision_note && <div><p className="text-xs text-muted-foreground">Decision note</p><p className="mt-1 rounded-xl bg-primary/5 p-3 text-sm">{viewing.decision_note}</p></div>}
-            {(viewing.history || []).length > 0 && <div><p className="mb-2 text-xs font-semibold text-muted-foreground">History</p><ol className="space-y-2 border-l-2 border-border pl-4 text-sm">{viewing.history.map((h: any, i: number) => <li key={i}><span className="font-medium first-letter:uppercase">{h.action}</span>{h.by ? ` by ${h.by}` : ""}<span className="block text-xs text-muted-foreground">{new Date(h.at).toLocaleString("en-GB")}{h.note ? ` · ${h.note}` : ""}</span></li>)}</ol></div>}
+            {(viewing.history || []).length > 0 && <div><p className="mb-2 text-xs font-semibold text-muted-foreground">History</p><ol className="space-y-2 border-l-2 border-border pl-4 text-sm">{viewing.history.map((h: any, i: number) => <li key={i}><span className="font-medium first-letter:">{h.action}</span>{h.by ? ` by ${h.by}` : ""}<span className="block text-xs text-muted-foreground">{new Date(h.at).toLocaleString("en-GB")}{h.note ? ` · ${h.note}` : ""}</span></li>)}</ol></div>}
           </div>
         </Modal>
       )}

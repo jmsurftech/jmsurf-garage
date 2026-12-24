@@ -1,5 +1,6 @@
 import "@/styles/clean.css";
 import { useState } from "react";
+import { DialogBox } from "@/components/DialogBox";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatKES } from "@/lib/format";
@@ -51,7 +52,7 @@ export default function CustomerHistory({ customerId, customerName, onReorder, o
 
   return (
     <div className="fixed inset-0 z-50 bg-foreground/40 side-pop flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
+      <DialogBox onClose={onClose} label="Customer history" className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-border">
           <div>
             <h2 className="font-display font-bold text-lg flex items-center gap-2">
@@ -59,7 +60,7 @@ export default function CustomerHistory({ customerId, customerName, onReorder, o
             </h2>
             <p className="text-xs text-muted-foreground">{customerName}</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -129,12 +130,12 @@ export default function CustomerHistory({ customerId, customerName, onReorder, o
                           <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
                           <div>
                             <p className="text-xs font-medium">{new Date(tx.created_at).toLocaleDateString()}</p>
-                            <p className="text-[10px] text-muted-foreground">{new Date(tx.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                            <p className="text-xs text-muted-foreground">{new Date(tx.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
                           </div>
                         </div>
                         <div className="text-right">
                           <p className="text-sm font-bold">{formatKES(Number(tx.total))}</p>
-                          <p className="text-[10px] text-muted-foreground">{items.length} item(s) · {tx.payment_method}</p>
+                          <p className="text-xs text-muted-foreground">{items.length} item(s) · {tx.payment_method}</p>
                         </div>
                       </button>
                       {isExpanded && (
@@ -154,7 +155,7 @@ export default function CustomerHistory({ customerId, customerName, onReorder, o
             )}
           </div>
         </div>
-      </div>
+      </DialogBox>
     </div>
   );
 }

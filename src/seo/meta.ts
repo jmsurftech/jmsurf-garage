@@ -23,7 +23,7 @@ export const canonicalUrl = (path: string) => `${SITE_ORIGIN}${path === "/" ? "/
 export const HOME_META: PageMeta = {
   path: "/",
   title: "JMSURF Garage: Garage Management Software for Kenya",
-  description: "Job cards, estimates customers approve online, parts stock, M-Pesa and KRA eTIMS invoices for every garage in Kenya. From KES 500 a month, 14 days free.",
+  description: "Job cards, estimates customers approve online, parts stock, M-Pesa and KRA eTIMS invoices for every garage in Kenya. Start free for 14 days, no card.",
 };
 
 export const PRICING_META: PageMeta = {

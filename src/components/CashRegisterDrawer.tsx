@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { DialogBox } from "@/components/DialogBox";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatKES, currencyCode } from "@/lib/format";
@@ -130,12 +131,12 @@ export default function CashRegisterDrawer({ locationId, onClose }: { locationId
 
   return (
     <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
+      <DialogBox onClose={onClose} label="Cash register" className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-display font-bold text-lg flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-primary" /> Cash Register
           </h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
@@ -258,7 +259,7 @@ export default function CashRegisterDrawer({ locationId, onClose }: { locationId
             </div>
           )}
         </div>
-      </div>
+      </DialogBox>
     </div>
   );
 }

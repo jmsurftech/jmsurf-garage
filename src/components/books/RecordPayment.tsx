@@ -183,7 +183,7 @@ export function RecordPaymentModal({ customer, invoice, onClose, onSaved }: {
 
         {/* Split across the unpaid invoices. */}
         <div className="overflow-hidden rounded-xl border border-border">
-          <div className="flex items-center justify-between bg-muted/50 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center justify-between bg-muted/50 px-3 py-2 text-xs font-semibold text-muted-foreground">
             <span>Apply to invoices</span>
             {splitEdited && <button type="button" className="font-semibold normal-case tracking-normal text-primary" onClick={() => setSplitEdited(false)}>Split automatically</button>}
           </div>

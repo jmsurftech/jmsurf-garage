@@ -202,7 +202,7 @@ export default function Items() {
                 </DropdownMenu>
               </BulkBar>
               <table className="w-full min-w-[860px] text-sm">
-                <thead className="sticky top-0 z-[1] bg-card"><tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <thead className="sticky top-0 z-[1] bg-card"><tr className="border-b border-border text-xs font-semibold text-muted-foreground">
                   <th className="w-10 px-3 py-2.5 text-left"><Tick on={sel.allOn} mixed={sel.someOn} onChange={sel.toggleAll} label="Select all on this page" /></th>
                   <th className="px-4 py-2.5 text-left">Name</th><th className="px-4 py-2.5 text-left">SKU</th><th className="px-4 py-2.5 text-left">Type</th>
                   <th className="px-4 py-2.5 text-left">Category</th><th className="px-4 py-2.5 text-right">Rate</th><th className="px-4 py-2.5 text-right">Stock on Hand</th>
@@ -360,7 +360,7 @@ function Overview({ item }: { item: any }) {
         {isProduct && (
           <Section title="Stock Locations">
             <table className="w-full text-sm">
-              <thead><tr className="text-[11px] uppercase tracking-wider text-muted-foreground"><th className="py-1.5 text-left">Branch</th><th className="py-1.5 text-right">Stock on Hand</th><th className="py-1.5 text-right">Reorder Level</th></tr></thead>
+              <thead><tr className="text-xs text-muted-foreground"><th className="py-1.5 text-left">Branch</th><th className="py-1.5 text-right">Stock on Hand</th><th className="py-1.5 text-right">Reorder Level</th></tr></thead>
               <tbody><PagedRows rows={(branches as any[])} colSpan={3}>{(pageRows) => pageRows.map((b) => (
                 <tr key={b.id} className="border-t border-border"><td className="py-2">{b.name}</td>
                   <td className={cn("py-2 text-right tabular-nums", Number(b.stock || 0) <= Number(b.reorder_level ?? item.reorder_level ?? 0) && "font-semibold text-destructive")}>{Number(b.stock || 0)} {item.unit || ""}</td>
@@ -457,9 +457,9 @@ function OnlinePanel({ item }: { item: any }) {
           {gallery.map((u, i) => (
             <div key={u + i} className="group relative">
               <img src={u} alt="" className={cn("aspect-square w-full rounded-xl border object-cover", i === 0 ? "border-primary ring-2 ring-primary/30" : "border-border")} />
-              {i === 0 && <span className="absolute left-1 top-1 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">Main</span>}
+              {i === 0 && <span className="absolute left-1 top-1 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">Main</span>}
               <div className="absolute inset-x-1 bottom-1 hidden gap-1 group-hover:flex">
-                {i > 0 && <button type="button" onClick={() => setF((x) => { const all = [x.image_url, ...x.images].filter(Boolean); const [m] = all.splice(i, 1); return { ...x, image_url: m, images: all }; })} className="flex-1 rounded-md bg-white/90 py-0.5 text-[10px] font-semibold text-foreground">Main</button>}
+                {i > 0 && <button type="button" onClick={() => setF((x) => { const all = [x.image_url, ...x.images].filter(Boolean); const [m] = all.splice(i, 1); return { ...x, image_url: m, images: all }; })} className="flex-1 rounded-md bg-white/90 py-0.5 text-xs font-semibold text-foreground">Main</button>}
                 <button type="button" onClick={() => setF((x) => { const all = [x.image_url, ...x.images].filter(Boolean); all.splice(i, 1); return { ...x, image_url: all[0] || "", images: all.slice(1) }; })} className="rounded-md bg-white/90 px-1 text-destructive" aria-label="Remove photo"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             </div>
@@ -541,7 +541,7 @@ function ItemTransactions({ productId }: { productId: string }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
       <table className="w-full text-sm">
-        <thead><tr className="border-b border-border text-[11px] uppercase tracking-wider text-muted-foreground"><th className="px-4 py-2 text-left">Date</th><th className="px-4 py-2 text-left">Customer</th><th className="px-4 py-2 text-right">Qty</th><th className="px-4 py-2 text-right">Price</th><th className="px-4 py-2 text-left">Payment</th></tr></thead>
+        <thead><tr className="border-b border-border text-xs text-muted-foreground"><th className="px-4 py-2 text-left">Date</th><th className="px-4 py-2 text-left">Customer</th><th className="px-4 py-2 text-right">Qty</th><th className="px-4 py-2 text-right">Price</th><th className="px-4 py-2 text-left">Payment</th></tr></thead>
         <tbody><PagedRows rows={(data as any[])} colSpan={5}>{(pageRows) => pageRows.map((t) => {
           const line = (t.items || []).find((i: any) => (i.product_id || i.id) === productId) || {};
           return (
@@ -565,7 +565,7 @@ function StockHistory({ productId }: { productId: string }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
       <table className="w-full text-sm">
-        <thead><tr className="border-b border-border text-[11px] uppercase tracking-wider text-muted-foreground"><th className="px-4 py-2 text-left">Date</th><th className="px-4 py-2 text-left">Reason</th><th className="px-4 py-2 text-right">Change</th><th className="px-4 py-2 text-right">Stock after</th></tr></thead>
+        <thead><tr className="border-b border-border text-xs text-muted-foreground"><th className="px-4 py-2 text-left">Date</th><th className="px-4 py-2 text-left">Reason</th><th className="px-4 py-2 text-right">Change</th><th className="px-4 py-2 text-right">Stock after</th></tr></thead>
         <tbody><PagedRows rows={(data as any[])} colSpan={4}>{(pageRows) => pageRows.map((a) => (
           <tr key={a.id} className="border-t border-border"><td className="px-4 py-2">{fmtDate(a.created_at)}</td><td className="px-4 py-2 capitalize">{String(a.reason || "").replace(/_/g, " ")}</td>
             <td className={cn("px-4 py-2 text-right font-semibold tabular-nums", Number(a.quantity_change) < 0 ? "text-destructive" : "text-success")}>{Number(a.quantity_change) > 0 ? "+" : ""}{Number(a.quantity_change)}</td>

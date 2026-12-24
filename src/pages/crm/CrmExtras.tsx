@@ -68,7 +68,7 @@ export function Campaigns() {
             <tbody><PagedRows rows={camps} colSpan={8}>{(pageRows) => pageRows.map((c) => { const s = stats(c.name); return (
               <tr key={c.id}><td className="font-medium">{c.name}</td><td className="hidden sm:table-cell">{CHANNELS.find(([v]) => v === c.channel)?.[1] || c.channel}</td>
                 <td className="hidden whitespace-nowrap text-muted-foreground md:table-cell">{c.start_date ? fmtDate(c.start_date) : "—"} – {c.end_date ? fmtDate(c.end_date) : "—"}</td>
-                <td><span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", ST[c.status])}>{c.status}</span></td>
+                <td><span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold capitalize", ST[c.status])}>{c.status}</span></td>
                 <td className="num">{formatKES(Number(c.actual_cost || 0))}</td><td className="num">{s.leads}</td><td className="num">{formatKES(s.revenue)}</td>
                 <td><span className="flex gap-1"><button className="icon-btn" onClick={() => setEdit(c)} aria-label="Edit"><Pencil className="h-4 w-4" /></button><button className="icon-btn-danger" onClick={() => del(c)} aria-label="Delete"><Trash2 className="h-4 w-4" /></button></span></td></tr>
             ); })}</PagedRows></tbody>

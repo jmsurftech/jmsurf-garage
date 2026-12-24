@@ -1,5 +1,6 @@
 import { getAuthUser } from "@/lib/authUser";
 import { useEffect, useState } from "react";
+import { promptText } from "@/components/books/confirm";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -80,10 +81,7 @@ export default function AdminSettings() {
     // Default to the signed-in owner's own inbox, not the sending address,
     // so the test lands somewhere that is actually checked.
     const { data: { user } } = await getAuthUser();
-    const to = window.prompt(
-      "Send a test email to which address?\n(Use an inbox you actually read, then check the spam folder.)",
-      user?.email || "",
-    );
+    const to = await promptText({ title: "Send a test email to which address?", message: "Use an inbox you actually read, then check the spam folder.", label: "Email address", defaultValue: user?.email || "", confirmLabel: "Send test", required: true });
     if (!to) return;
 
 
@@ -275,7 +273,7 @@ export default function AdminSettings() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-sm text-foreground">{name}</span>
                         {configured && savedProvider === id && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-success/15 text-success">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-full bg-success/15 text-success">
                             <Check className="w-3 h-3" /> In use
                           </span>
                         )}
@@ -294,16 +292,16 @@ export default function AdminSettings() {
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border mb-3">
                 <div className="min-w-0">
                   <h2 className="font-semibold text-foreground">{title}</h2>
-                  <p className="text-[11px] text-muted-foreground">{subtitle}</p>
+                  <p className="text-xs text-muted-foreground">{subtitle}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {configured && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-success/15 text-success">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-success/15 text-success">
                       <Check className="w-3 h-3" /> Active
                     </span>
                   )}
                   {configured && onRemove && (
-                    <button onClick={onRemove} className="text-[11px] font-medium px-2 py-1 rounded-md border border-border text-muted-foreground hover:text-foreground">
+                    <button onClick={onRemove} className="text-xs font-medium px-2 py-1 rounded-md border border-border text-muted-foreground hover:text-foreground">
                       Remove
                     </button>
                   )}
@@ -320,7 +318,7 @@ export default function AdminSettings() {
                       <h2 className="font-semibold flex items-center gap-2 text-base">Collect with</h2>
                       <p className="text-xs text-muted-foreground mt-1">One gateway is active at a time.</p>
                     </div>
-                    <span className="text-[11px] px-2 py-1 rounded-md bg-muted text-muted-foreground font-medium">
+                    <span className="text-xs px-2 py-1 rounded-md bg-muted text-muted-foreground font-medium">
                       Active: <span className="text-foreground capitalize">{provider}</span>
                     </span>
                   </div>
@@ -330,7 +328,7 @@ export default function AdminSettings() {
                     <ProviderTile id="daraja" name="Daraja" subtitle="Your Safaricom Daraja app" configured={darajaConfigured} />
                   </div>
                   {(provider === "paystack" || provider === "daraja") && (
-                    <p className="text-[11px] text-muted-foreground">Fill in the keys below, then press <strong className="text-foreground">Save</strong> at the bottom.</p>
+                    <p className="text-xs text-muted-foreground">Fill in the keys below, then press <strong className="text-foreground">Save</strong> at the bottom.</p>
                   )}
                 </section>
   
@@ -424,12 +422,12 @@ export default function AdminSettings() {
                 <section className="bg-muted/30 border border-border rounded-2xl p-3 sm:p-4 space-y-3">
                 <div>
                   <h2 className="font-semibold text-foreground">More ways to pay</h2>
-                  <p className="text-[11px] text-muted-foreground">Shown on Billing next to M-Pesa. Each gateway saves on its own.</p>
+                  <p className="text-xs text-muted-foreground">Shown on Billing next to M-Pesa. Each gateway saves on its own.</p>
                 </div>
                 <GatewaysPanel scope="platform" baseCurrency="KES" />
               </section>
 
-              <div className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-[11px] text-muted-foreground">
+              <div className="rounded-xl border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
                   Saving clears the keys of the other providers.
                 </div>
   

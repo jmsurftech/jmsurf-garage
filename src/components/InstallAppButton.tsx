@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { DialogBox } from "@/components/DialogBox";
 import { Download, X, Loader2, Share, PlusSquare, ExternalLink, CheckCircle2 } from "lucide-react";
 
 type Platform = "ios" | "android" | "desktop";
@@ -110,7 +111,7 @@ export default function InstallAppButton({ className }: { className?: string }) 
       {/* On the page body: the side menu has a transform, which would trap a fixed box inside it. */}
       {open && createPortal(
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-4 sm:items-center" onClick={() => setOpen(false)}>
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <DialogBox onClose={() => setOpen(false)} label="Install the app" className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-start justify-between gap-3">
               <h3 className="font-display font-semibold">Install on this {platform === "desktop" ? "computer" : "phone"}</h3>
               <button onClick={() => setOpen(false)} className="text-muted-foreground hover:text-foreground" aria-label="Close"><X className="h-4 w-4" /></button>
@@ -155,7 +156,7 @@ export default function InstallAppButton({ className }: { className?: string }) 
                 <p className="text-xs text-muted-foreground">Already installed? Open it from {platform === "desktop" ? "the Start menu, desktop or taskbar" : "the home screen"}: the browser only offers it once.</p>
               </div>
             )}
-          </div>
+          </DialogBox>
         </div>,
         document.body,
       )}

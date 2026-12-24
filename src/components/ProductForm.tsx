@@ -642,7 +642,7 @@ export default function ProductForm({ product, locationId, onClose, fullPage = f
                   {imagePreview && (
                     <button type="button" onClick={() => { setImageFile(null); setImagePreview(null); }} className="text-xs text-destructive mt-1 hover:underline">Remove</button>
                   )}
-                  <p className="text-[10px] text-muted-foreground mt-1">JPG, PNG. Max 5MB</p>
+                  <p className="text-xs text-muted-foreground mt-1">JPG, PNG. Max 5MB</p>
                 </div>
                 <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageSelect} className="hidden" />
               </div>
@@ -848,7 +848,7 @@ export default function ProductForm({ product, locationId, onClose, fullPage = f
             <div>
               <label className="text-sm font-medium mb-1 block">Starting Stock</label>
               <input required type="number" min="0" step="0.001" disabled={branchStockLoading || (isEdit && locationId === "__all__")} value={form.stock} onChange={(e) => set("stock", e.target.value)} className="fi" />
-              <p className="text-[10px] text-muted-foreground mt-1">{isEdit && locationId === "__all__" ? "Select a branch to change stock" : isEdit ? "For this location" : "Same starting stock applied to each selected location"}</p>
+              <p className="text-xs text-muted-foreground mt-1">{isEdit && locationId === "__all__" ? "Select a branch to change stock" : isEdit ? "For this location" : "Same starting stock applied to each selected location"}</p>
             </div>
             )}
             {!usesVariants && (
@@ -874,11 +874,11 @@ export default function ProductForm({ product, locationId, onClose, fullPage = f
                 {allowedUnits.map((u) => <option key={u} value={u}>{u}</option>)}
               </select>
               {unitsByCategory.get(form.category)?.size ? (
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Restricted to units already used in "{form.category}".
                 </p>
               ) : (
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   No products in "{form.category}" yet — any tenant unit is allowed.
                 </p>
               )}
@@ -904,7 +904,7 @@ export default function ProductForm({ product, locationId, onClose, fullPage = f
                   }}
                   className="fi"
                 />
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {isEdit
                     ? "Adds a new batch entry for this product. Existing batches are not changed."
                     : "If set, a batch is recorded for expiry tracking."}
@@ -923,7 +923,7 @@ export default function ProductForm({ product, locationId, onClose, fullPage = f
                   className="fi"
                   disabled={!form.expiry_date}
                 />
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {form.expiry_date
                     ? "Linked to the expiry date above."
                     : "A batch number can only be saved together with an expiry date."}
@@ -985,7 +985,7 @@ export default function ProductForm({ product, locationId, onClose, fullPage = f
                     );
                   })}
                 </div>
-                <p className="text-[10px] text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   Product will only be visible at the selected locations. Choose "Select all locations" to make it available everywhere.
                 </p>
               </div>

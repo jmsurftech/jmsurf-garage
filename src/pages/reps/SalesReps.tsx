@@ -142,8 +142,8 @@ export default function SalesReps() {
                   <td><ZStatus status={l.status} /></td>
                   <td className="num">{formatKES(Number(l.amount))}</td>
                   <td className="num text-success">{formatKES(Number(l.paid))}</td>
-                  <td className={cn("num", Number(l.balance) > 0 && "font-semibold text-destructive")}>{Number(l.balance) > 0 ? formatKES(Number(l.balance)) : "—"}{l.due_date && Number(l.balance) > 0 ? <span className="block text-[11px] font-normal text-muted-foreground">due {fmtDate(l.due_date)}</span> : null}</td>
-                  <td className="num">{formatKES(Number(l.commission_earned))}{Number(l.commission) > Number(l.commission_earned) ? <span className="block text-[11px] text-muted-foreground"><Clock className="mr-0.5 inline h-3 w-3" />{formatKES(Number(l.commission) - Number(l.commission_earned))} pending</span> : null}</td>
+                  <td className={cn("num", Number(l.balance) > 0 && "font-semibold text-destructive")}>{Number(l.balance) > 0 ? formatKES(Number(l.balance)) : "—"}{l.due_date && Number(l.balance) > 0 ? <span className="block text-xs font-normal text-muted-foreground">due {fmtDate(l.due_date)}</span> : null}</td>
+                  <td className="num">{formatKES(Number(l.commission_earned))}{Number(l.commission) > Number(l.commission_earned) ? <span className="block text-xs text-muted-foreground"><Clock className="mr-0.5 inline h-3 w-3" />{formatKES(Number(l.commission) - Number(l.commission_earned))} pending</span> : null}</td>
                   <td>{Number(l.balance) > 0 && l.customer_phone && <button className="icon-btn" title="Remind on WhatsApp" onClick={() => shareOnWhatsApp(l.customer_phone, `Hello ${l.customer_name}, a friendly reminder that KES ${Number(l.balance).toFixed(2)} is still owed for ${l.ref}. Thank you!`)}><MessageCircle className="h-4 w-4" /></button>}</td>
                 </tr>
               ))}</PagedRows></tbody>

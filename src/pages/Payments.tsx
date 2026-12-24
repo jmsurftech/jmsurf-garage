@@ -359,8 +359,8 @@ export default function Payments() {
                           <span className="block text-xs text-muted-foreground line-through">{formatKES(tx.total)}</span>
                           {formatKES(Number(tx.total) - Number(tx.refunded_amount))}
                         </>) : formatKES(tx.total)}
-                        {tx.refund_of && <span className="ml-1.5 rounded-full bg-destructive/10 px-1.5 py-0.5 text-[10px] font-semibold text-destructive">Refund</span>}
-                        {tx.is_exchange && <span className="ml-1.5 rounded-full bg-info/10 px-1.5 py-0.5 text-[10px] font-semibold text-info" title={`${formatKES(Number(tx.discount))} came from returned items`}>Exchange</span>}
+                        {tx.refund_of && <span className="ml-1.5 rounded-full bg-destructive/10 px-1.5 py-0.5 text-xs font-semibold text-destructive">Refund</span>}
+                        {tx.is_exchange && <span className="ml-1.5 rounded-full bg-info/10 px-1.5 py-0.5 text-xs font-semibold text-info" title={`${formatKES(Number(tx.discount))} came from returned items`}>Exchange</span>}
                       </td>
                       <td className="px-4 py-3 text-center">
                         {(() => {
@@ -427,7 +427,7 @@ function TransactionDetail({ tx, onClose, onReprint }: { tx: any; onClose: () =>
                 <Printer className="w-3.5 h-3.5" /> Reprint
               </button>
             )}
-            <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+            <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
           </div>
         </div>
         
@@ -439,19 +439,19 @@ function TransactionDetail({ tx, onClose, onReprint }: { tx: any; onClose: () =>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Method</p>
+              <p className="text-xs text-muted-foreground">Method</p>
               <p className="text-sm font-medium capitalize mt-0.5">{tx.payment_method === "mpesa" ? "M-Pesa" : tx.payment_method}</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Date & Time</p>
+              <p className="text-xs text-muted-foreground">Date & Time</p>
               <p className="text-sm font-medium mt-0.5">{formatDate(d)} {formatTime(d)}</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Customer</p>
+              <p className="text-xs text-muted-foreground">Customer</p>
               <p className="text-sm font-medium mt-0.5">{tx.customer_name || "Walk-in"}</p>
             </div>
             <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Cashier</p>
+              <p className="text-xs text-muted-foreground">Cashier</p>
               <p className="text-sm font-medium mt-0.5">{tx.cashier_name || "—"}</p>
             </div>
           </div>
@@ -487,7 +487,7 @@ function TransactionDetail({ tx, onClose, onReprint }: { tx: any; onClose: () =>
                   <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
                     Raw callback payload ({errorPayload.source || "unknown source"})
                   </summary>
-                  <pre className="mt-2 p-2 bg-background rounded-md overflow-x-auto text-[10px] leading-tight max-h-64 whitespace-pre-wrap break-all">
+                  <pre className="mt-2 p-2 bg-background rounded-md overflow-x-auto text-xs leading-tight max-h-64 whitespace-pre-wrap break-all">
 {JSON.stringify(errorPayload, null, 2)}
                   </pre>
                 </details>
@@ -497,7 +497,7 @@ function TransactionDetail({ tx, onClose, onReprint }: { tx: any; onClose: () =>
 
           {items.length > 0 && (
             <div>
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-2">Items ({items.length})</p>
+              <p className="text-xs font-medium text-muted-foreground mb-2">Items ({items.length})</p>
               <div className="bg-muted/30 rounded-xl divide-y divide-border">
                 {items.map((item: any, i: number) => (
                   <div key={i} className="flex items-center justify-between px-4 py-2.5 text-sm">

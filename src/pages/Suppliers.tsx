@@ -118,8 +118,8 @@ export default function Suppliers() {
                   </div>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-muted/50 p-3 text-center">
-                  <div><p className="text-[11px] text-muted-foreground">Bought</p><p className="text-sm font-semibold">{formatKES(money?.bought[s.id] || 0)}</p></div>
-                  <div><p className="text-[11px] text-muted-foreground">You owe</p><p className={`text-sm font-semibold ${owed > 0 ? "text-warning" : ""}`}>{formatKES(owed)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">Bought</p><p className="text-sm font-semibold">{formatKES(money?.bought[s.id] || 0)}</p></div>
+                  <div><p className="text-xs text-muted-foreground">You owe</p><p className={`text-sm font-semibold ${owed > 0 ? "text-warning" : ""}`}>{formatKES(owed)}</p></div>
                 </div>
                 <div className="mt-4 flex gap-2">
                   <Button variant="outline" size="sm" className="flex-1" onClick={() => navigate(`${base}/${s.id}/edit`)}><Edit /> Edit</Button>

@@ -84,7 +84,7 @@ export default function RiderApp({ section }: { section: RiderSection }) {
             : <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground"><Bike className="h-5 w-5" /></span>}
           <div className="min-w-0">
             <p className="truncate text-[15px] font-bold text-sidebar-primary-foreground">{tenant?.business_name || "Deliveries"}</p>
-            <p className="truncate text-[11px] text-sidebar-foreground/50">{name} · {isRider ? "rider" : String(role || "").replace("_", " ")}</p>
+            <p className="truncate text-xs text-sidebar-foreground/50">{name} · {isRider ? "rider" : String(role || "").replace("_", " ")}</p>
           </div>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
@@ -97,7 +97,7 @@ export default function RiderApp({ section }: { section: RiderSection }) {
                   on ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-md" : "text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground")}>
                 <n.icon className="h-[19px] w-[19px] shrink-0" />
                 <span className="flex-1 truncate">{n.label}</span>
-                {badge > 0 && <span className="min-w-[20px] rounded-full bg-destructive px-1.5 text-center text-[11px] font-bold leading-5 text-destructive-foreground">{badge}</span>}
+                {badge > 0 && <span className="min-w-[20px] rounded-full bg-destructive px-1.5 text-center text-xs font-bold leading-5 text-destructive-foreground">{badge}</span>}
               </Link>
             );
           })}
@@ -122,7 +122,7 @@ export default function RiderApp({ section }: { section: RiderSection }) {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary md:hidden"><Bike className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-[15px] font-semibold">{NAV.find((n) => n.key === section)?.label}</p>
-            <p className="truncate text-[11px] text-muted-foreground">
+            <p className="truncate text-xs text-muted-foreground">
               {sharing ? "Sharing your location with the shop and customers" : gpsError || (pos ? "Location on" : "Waiting for your location…")}
             </p>
           </div>

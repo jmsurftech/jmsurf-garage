@@ -92,7 +92,7 @@ export default function GarageBillPanel({ tenantId, onChoosePlan }: { tenantId: 
         <ul className="mt-4 divide-y divide-border text-sm">
           {lines.map((l) => (
             <li key={l.k} className="flex items-center justify-between gap-3 py-2">
-              <span className="min-w-0 truncate">{l.label}{l.note && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{l.note}</span>}</span>
+              <span className="min-w-0 truncate">{l.label}{l.note && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{l.note}</span>}</span>
               <b className="shrink-0 tabular-nums">{kes(l.amount)}</b>
             </li>
           ))}

@@ -97,7 +97,7 @@ export function RunDocuments({ run, slips, biz, empById }: { run: any; slips: an
                       {last.status === "failed" && last.error && <span className="w-full break-words text-destructive">{last.error}</span>}
                     </span>
                   )}
-                  {seen && <span className="mt-0.5 block text-[11px] text-info">Opened in My Space {fmtDate(seen.sent_at)}</span>}
+                  {seen && <span className="mt-0.5 block text-xs text-info">Opened in My Space {fmtDate(seen.sent_at)}</span>}
                 </td>
                 <td><span className="flex justify-end gap-1">
                   {d ? <>

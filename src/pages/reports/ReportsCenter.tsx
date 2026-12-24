@@ -128,7 +128,7 @@ function Kpi({ label, value, hint, tone, delta }: { label: string; value: string
     <div className="rounded-xl border border-border bg-card p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("mt-1 font-display text-xl font-bold tabular-nums", tone === "good" && "text-success", tone === "bad" && "text-destructive")}>{value}</p>
-      <div className="mt-0.5 flex items-center gap-1.5 text-[11px]">
+      <div className="mt-0.5 flex items-center gap-1.5 text-xs">
         {delta !== undefined && delta !== null && Number.isFinite(delta) && (
           <span className={cn("inline-flex items-center font-semibold", delta >= 0 ? "text-success" : "text-destructive")}>
             {delta >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}{Math.abs(delta).toFixed(0)}%
@@ -239,7 +239,7 @@ function SalesList({ rows, open, setOpen, money, branchName }: { rows: any[]; op
                           ))}
                         </tbody>
                       </table>
-                      <p className="mt-1 text-[11px] text-muted-foreground">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {branchName(r.t.location_id)}{realDiscount(r.t) > 0 ? ` · discount ${money(realDiscount(r.t))}` : ""}{r.t.mpesa_ref ? ` · ref ${r.t.mpesa_ref}` : ""}
                       </p>
                     </td>
@@ -575,7 +575,7 @@ export default function ReportsCenter() {
       {tab === "customers" && CustomersTab()}
       {tab === "charts" && ChartsTab()}
 
-      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Receipt className="h-3.5 w-3.5" /> Every figure follows the period and filters above. Only completed sales count; failed and cancelled payment attempts are left out. Discounts and VAT are shared across each sale's items so product figures add up to the totals.
       </p>
     </div>
@@ -726,15 +726,15 @@ export default function ReportsCenter() {
         <div className="grid gap-3 sm:grid-cols-3">
           <button onClick={() => setView("fast")} className={cn("rounded-xl border p-4 text-left", view === "fast" ? "border-primary bg-primary/5" : "border-border bg-card")}>
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Zap className="h-3.5 w-3.5 text-success" /> Fast movers</p>
-            <p className="mt-1 text-xl font-bold">{byProduct.filter((p) => p.perDay >= 1).length}</p><p className="text-[11px] text-muted-foreground">1 or more sold a day</p>
+            <p className="mt-1 text-xl font-bold">{byProduct.filter((p) => p.perDay >= 1).length}</p><p className="text-xs text-muted-foreground">1 or more sold a day</p>
           </button>
           <button onClick={() => setView("slow")} className={cn("rounded-xl border p-4 text-left", view === "slow" ? "border-primary bg-primary/5" : "border-border bg-card")}>
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Snail className="h-3.5 w-3.5 text-warning" /> Slow movers</p>
-            <p className="mt-1 text-xl font-bold">{byProduct.filter((p) => p.perDay < 1 / 7).length}</p><p className="text-[11px] text-muted-foreground">Less than 1 a week</p>
+            <p className="mt-1 text-xl font-bold">{byProduct.filter((p) => p.perDay < 1 / 7).length}</p><p className="text-xs text-muted-foreground">Less than 1 a week</p>
           </button>
           <button onClick={() => setView("dead")} className={cn("rounded-xl border p-4 text-left", view === "dead" ? "border-primary bg-primary/5" : "border-border bg-card")}>
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Ban className="h-3.5 w-3.5 text-destructive" /> Not selling</p>
-            <p className="mt-1 text-xl font-bold">{dead.length}</p><p className="text-[11px] text-muted-foreground">{money(dead.reduce((s, p) => s + p.value, 0))} of stock sitting</p>
+            <p className="mt-1 text-xl font-bold">{dead.length}</p><p className="text-xs text-muted-foreground">{money(dead.reduce((s, p) => s + p.value, 0))} of stock sitting</p>
           </button>
         </div>
         {view !== "dead" ? (
@@ -744,7 +744,7 @@ export default function ReportsCenter() {
             <Table align={["left", "left", "right", "right", "left", "right", "right", "left"]}
               head={["Product", "Category", "Units", "Per day", "Speed", "In stock", "Days left", "Last sold"]}
               rows={(view === "fast" ? fast : slow).filter((p) => matches(p.name, p.category)).map((p) => [<span key="n" className="font-medium">{p.name}</span>, p.category, p.qty, p.perDay.toFixed(2),
-                <span key="c" className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", cls(p) === "Fast" ? "bg-success/10 text-success" : cls(p) === "Steady" ? "bg-info/10 text-info" : "bg-warning/10 text-warning")}>{cls(p)}</span>,
+                <span key="c" className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", cls(p) === "Fast" ? "bg-success/10 text-success" : cls(p) === "Steady" ? "bg-info/10 text-info" : "bg-warning/10 text-warning")}>{cls(p)}</span>,
                 p.onHand, Number.isFinite(p.cover) ? <span key="d" className={cn(p.cover < 7 && "font-semibold text-destructive")}>{p.cover < 1 ? "<1" : p.cover.toFixed(0)}</span> : "—", format(new Date(p.lastSold), "d MMM")])} />
           </Panel>
         ) : (

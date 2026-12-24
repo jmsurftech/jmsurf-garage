@@ -63,7 +63,7 @@ function ChannelBox({ on, onClick, label, icon: Icon, disabled, canManage }: { o
   return (
     <button type="button" disabled={disabled || !canManage} onClick={onClick} aria-pressed={on} aria-label={label}
       className={cn("inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed",
-        on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground/50 hover:border-primary/50")}>
+        on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary/50")}>
       <Icon className="h-4 w-4" />
     </button>
   );
@@ -120,8 +120,8 @@ export function SmsUsesPanel({ canManage }: { canManage: boolean }) {
   const header = (c: MsgChannel, label: string, Icon: any, ready: boolean) => (
     <th className="w-20 text-center sm:w-24">
       <span className="inline-flex flex-col items-center gap-1"><Icon className="h-4 w-4 text-primary" />{label}
-        {!ready && <span className="text-[10px] font-normal normal-case text-warning">not set up</span>}
-        {canManage && <span className="flex gap-1 text-[10px] font-normal normal-case"><button type="button" className="hover:underline" onClick={() => column(c, true)}>all</button>·<button type="button" className="hover:underline" onClick={() => column(c, false)}>none</button></span>}
+        {!ready && <span className="text-xs font-normal normal-case text-warning">not set up</span>}
+        {canManage && <span className="flex gap-1 text-xs font-normal normal-case"><button type="button" className="hover:underline" onClick={() => column(c, true)}>all</button>·<button type="button" className="hover:underline" onClick={() => column(c, false)}>none</button></span>}
       </span>
     </th>
   );
@@ -142,7 +142,7 @@ export function SmsUsesPanel({ canManage }: { canManage: boolean }) {
             <tbody>
               {groups.map((g) => (
                 <Fragment key={g}>
-                  <tr className="bg-muted/40"><td colSpan={3} className="py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{g}</td></tr>
+                  <tr className="bg-muted/40"><td colSpan={3} className="py-1.5 text-xs font-bold text-muted-foreground">{g}</td></tr>
                   {g === "Customers" && (
                     <tr>
                       <td><span className="block text-sm font-medium">Sale receipts</span><span className="block text-xs text-muted-foreground">Automatic after each sale, when the customer has a phone number</span></td>
@@ -259,10 +259,10 @@ export function SmsUsageLog() {
               </td>
               <td className="whitespace-nowrap text-sm tabular-nums">{r.recipient}</td>
               <td className="hidden max-w-[320px] truncate text-xs text-muted-foreground md:table-cell" title={r.subject}>{r.subject}</td>
-              <td className="whitespace-nowrap text-right text-sm tabular-nums">{r.cost_kes != null ? formatKES(Number(r.cost_kes)) : "—"}{r.parts && r.parts > 1 ? <span className="block text-[10px] text-muted-foreground">{r.parts} parts</span> : null}</td>
+              <td className="whitespace-nowrap text-right text-sm tabular-nums">{r.cost_kes != null ? formatKES(Number(r.cost_kes)) : "—"}{r.parts && r.parts > 1 ? <span className="block text-xs text-muted-foreground">{r.parts} parts</span> : null}</td>
               <td>
                 <Pill tone={r.status === "sent" ? "success" : "danger"}>{r.status === "sent" ? "Sent" : "Failed"}</Pill>
-                {r.status !== "sent" && r.smtp_response && <span className="mt-0.5 block max-w-[220px] text-[11px] text-muted-foreground">{r.smtp_response}</span>}
+                {r.status !== "sent" && r.smtp_response && <span className="mt-0.5 block max-w-[220px] text-xs text-muted-foreground">{r.smtp_response}</span>}
               </td>
             </tr>
           ))}</PagedRows>

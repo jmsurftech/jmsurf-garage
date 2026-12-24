@@ -44,7 +44,7 @@ export default function TaxTab({ canManage }: { canManage: boolean }) {
       <Panel title="VAT rates" icon={Percent} description="The rates you can pick on items, invoices, bills and every other document.">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs uppercase tracking-wide text-muted-foreground"><th className="py-2 pr-3">VAT name</th><th className="py-2 pr-3">Rate (%)</th><th className="py-2 pr-3">Default</th><th className="py-2 pr-3">Active</th><th /></tr></thead>
+            <thead><tr className="text-left text-xs text-muted-foreground"><th className="py-2 pr-3">VAT name</th><th className="py-2 pr-3">Rate (%)</th><th className="py-2 pr-3">Default</th><th className="py-2 pr-3">Active</th><th /></tr></thead>
             <tbody>
               {t.rates.map((r, i) => (
                 <tr key={r.id} className="border-t border-border">

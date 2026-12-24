@@ -109,7 +109,7 @@ export default function JobQC({ data, onChange }: { data: any; onChange: () => v
         </button>
         <button type="button" disabled={busy || job.status !== "quality_check"} onClick={() => save(false)} className="h-9 rounded-xl border border-border px-3 text-sm disabled:opacity-50">Failed: back to work</button>
       </div>
-      {!["in_progress", "quality_check"].includes(job.status) && <p className="text-[11px] text-muted-foreground">The quality check is done when the job is in progress or in quality check.</p>}
+      {!["in_progress", "quality_check"].includes(job.status) && <p className="text-xs text-muted-foreground">The quality check is done when the job is in progress or in quality check.</p>}
     </div>
   );
 }

@@ -82,7 +82,7 @@ export function FieldValue({ f, r, lk, className }: { f: FieldDef; r: any; lk: L
 
 export function StagePill({ stage }: { stage: string }) {
   const tone = stage === "won" ? "bg-success/10 text-success ring-success/20" : stage === "lost" ? "bg-destructive/10 text-destructive ring-destructive/20" : "bg-primary/10 text-primary ring-primary/20";
-  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset", tone)}>{STAGES.find((s) => s.key === stage)?.label || stage}</span>;
+  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset", tone)}>{STAGES.find((s) => s.key === stage)?.label || stage}</span>;
 }
 
 /** The control that edits one field. */

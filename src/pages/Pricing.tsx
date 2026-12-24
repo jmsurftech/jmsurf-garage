@@ -60,7 +60,7 @@ export default function Pricing() {
           <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-5">
             {sizePlans.map((p) => (
               <div key={p.code} className={cn("flex flex-col rounded-3xl border bg-card p-5", p.code === "business" ? "border-primary ring-1 ring-primary/30" : "border-border")}>
-                {p.code === "business" && <span className="mb-2 self-start rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">Most garages</span>}
+                {p.code === "business" && <span className="mb-2 self-start rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-foreground">Most garages</span>}
                 <h2 className="font-display text-xl font-extrabold">{p.name}</h2>
                 <p className="mt-2 font-display text-3xl font-extrabold">{p.quoteOnly ? "Talk to us" : kes(year ? p.priceYear : p.price)}<span className="text-sm font-medium text-muted-foreground">{p.quoteOnly ? "" : ` / ${unit}`}</span></p>
                 <p className="text-xs text-muted-foreground">{p.users >= 999999 ? "Any number of users" : `Up to ${p.users} users`} · {p.branches >= 999 ? "many branches" : `${p.branches} branch${p.branches === 1 ? "" : "es"}`}</p>
@@ -122,7 +122,7 @@ export default function Pricing() {
                               <span className="block text-xs text-muted-foreground">{m.tagline}</span>
                               {inPlans.length > 0 && <span className="mt-1 block text-xs font-semibold text-primary">Included in {inPlans.join(" and ")}</span>}
                             </span>
-                            <span className="shrink-0 text-right font-display font-extrabold">{kes(price(cat.prices[m.key] ?? m.price))}<span className="block text-[10px] font-medium text-muted-foreground">/ {unit}</span></span>
+                            <span className="shrink-0 text-right font-display font-extrabold">{kes(price(cat.prices[m.key] ?? m.price))}<span className="block text-xs font-medium text-muted-foreground">/ {unit}</span></span>
                           </label>
                         );
                       })}

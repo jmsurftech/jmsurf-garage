@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { promptText } from "@/components/books/confirm";
 import { Car, Download, FileSignature, FileText, Pencil, Receipt, Send, ShieldCheck, Wrench, BellRing, Plus, List } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, PageLoader, Panel, Segmented, EmptyState, MoreMenu } from "@/components/kit";
@@ -213,7 +214,7 @@ function ClaimFileInner() {
   }, "Release note saved");
 
   const addCourtesy = () => run("courtesy", async () => {
-    const plate = window.prompt("Courtesy car number plate");
+    const plate = await promptText({ title: "Courtesy car", label: "Number plate", placeholder: "KDA 123A", confirmLabel: "Add", required: true });
     if (!plate) return;
     await insertRec("insurance", "courtesy", { title: plate.toUpperCase(), parent_id: claim.id, customer_id: claim.customer_id, starts_at: new Date().toISOString(), stage: "out" });
     await patchRec(claim.id, { data: { courtesy_car: true } });

@@ -159,15 +159,15 @@ export function LeaveCalendar() {
               const working = workdays.has(new Date(`${d}T00:00:00Z`).getUTCDay()) && !hol;
               return (
                 <div key={d} className={cn("min-h-[92px] rounded-lg border p-1.5", d === today ? "border-primary" : "border-border", !working && "bg-muted/40", hol && "bg-accent/10")}>
-                  <div className="flex items-center justify-between text-xs"><span className={cn("font-semibold", d === today && "text-primary")}>{Number(d.slice(8))}</span>{hol && <span className="truncate pl-1 text-[10px] text-muted-foreground" title={hol}>{hol}</span>}</div>
+                  <div className="flex items-center justify-between text-xs"><span className={cn("font-semibold", d === today && "text-primary")}>{Number(d.slice(8))}</span>{hol && <span className="truncate pl-1 text-xs text-muted-foreground" title={hol}>{hol}</span>}</div>
                   {working && <div className="mt-1 space-y-0.5">
                     {off.slice(0, 3).map((r) => (
                       <div key={r.id} title={`${r.employee_name}${r.leave_type ? ` · ${r.leave_type}` : ""}${r.half_day ? " · half day" : ""} · ${LEAVE_STATUS[r.status]?.label || r.status}`}
-                        className={cn("truncate rounded px-1 py-0.5 text-[11px]", r.status === "approved" ? "bg-success/15 text-success" : "border border-dashed border-warning/60 text-[hsl(32_90%_38%)]")}>
+                        className={cn("truncate rounded px-1 py-0.5 text-xs", r.status === "approved" ? "bg-success/15 text-success" : "border border-dashed border-warning/60 text-[hsl(32_90%_38%)]")}>
                         {r.employee_name}{r.half_day ? " (½)" : ""}
                       </div>
                     ))}
-                    {off.length > 3 && <div className="px-1 text-[11px] text-muted-foreground" title={off.slice(3).map((r) => r.employee_name).join(", ")}>+{off.length - 3} more</div>}
+                    {off.length > 3 && <div className="px-1 text-xs text-muted-foreground" title={off.slice(3).map((r) => r.employee_name).join(", ")}>+{off.length - 3} more</div>}
                   </div>}
                 </div>
               );

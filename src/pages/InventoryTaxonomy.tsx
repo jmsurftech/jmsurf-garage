@@ -437,7 +437,7 @@ function EditModal({ editing, categories, tenantId, onClose, onSaved }: {
           <h2 className="font-display text-lg font-semibold">
             {isEdit ? "Edit" : "Add"} {editing.type === "units" ? "unit" : editing.type.replace(/s$/, "")}
           </h2>
-          <button onClick={onClose} className="p-1 rounded-md hover:bg-muted text-muted-foreground"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="p-1 rounded-md hover:bg-muted text-muted-foreground" aria-label="Close"><X className="w-4 h-4" /></button>
         </div>
 
         {showImage && (

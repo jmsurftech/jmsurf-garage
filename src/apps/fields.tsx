@@ -169,7 +169,7 @@ export function FieldInput({ app, field, value, onChange, compact }: { app: stri
       <div className="flex h-10 items-center gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" onClick={() => onChange(value === n ? null : n)} aria-label={`${n} star`}>
-            <Star className={cn("h-5 w-5", Number(value) >= n ? "fill-amber-400 text-amber-400" : "text-muted-foreground/40")} />
+            <Star className={cn("h-5 w-5", Number(value) >= n ? "fill-amber-400 text-amber-400" : "text-muted-foreground")} />
           </button>
         ))}
       </div>
@@ -223,7 +223,7 @@ export function FieldDisplay({ field, value, labels, recordLabels }: {
     case "date": return <span>{new Date(String(value).slice(0, 10) + "T00:00:00").toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}</span>;
     case "datetime": return <span>{new Date(value).toLocaleString("en-KE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>;
     case "checkbox": return <span>{value ? "Yes" : "No"}</span>;
-    case "rating": return <span className="text-amber-500">{"★".repeat(Number(value))}<span className="text-muted-foreground/40">{"★".repeat(5 - Number(value))}</span></span>;
+    case "rating": return <span className="text-amber-500">{"★".repeat(Number(value))}<span className="text-muted-foreground">{"★".repeat(5 - Number(value))}</span></span>;
     case "color": return <span className="inline-block h-4 w-4 rounded-full border" style={{ background: value }} />;
     case "multiselect": return <span>{(value as string[]).join(", ")}</span>;
     case "customer": case "supplier": case "employee": case "product": case "user":

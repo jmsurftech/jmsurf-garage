@@ -167,7 +167,7 @@ export function EventsPage() {
           {!data.events.length && <Card className="sm:col-span-2"><p className="text-sm text-muted-foreground">No upcoming events right now.</p></Card>}
           {data.events.map((e: any) => (
             <button key={e.id} onClick={() => setOpen(e)} className="group rounded-3xl border border-border bg-card p-5 text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-primary">{e.starts_at ? new Date(e.starts_at).toLocaleDateString("en-KE", { weekday: "short", day: "numeric", month: "short" }) : "Date to be announced"}</p>
+              <p className="text-xs font-semibold text-primary">{e.starts_at ? new Date(e.starts_at).toLocaleDateString("en-KE", { weekday: "short", day: "numeric", month: "short" }) : "Date to be announced"}</p>
               <p className="mt-1 font-display text-lg font-bold">{e.title}</p>
               <p className="mt-1 text-sm text-muted-foreground">{e.venue}</p>
               <p className="mt-3 flex items-center justify-between text-sm"><b>{e.price > 0 ? kes(e.price) : "Free"}</b>{e.seats_left !== null && <span className="text-xs text-muted-foreground">{e.seats_left} seats left</span>}<ChevronRight className="h-4 w-4 text-primary" /></p>

@@ -137,7 +137,7 @@ export default function EtimsTab({ canManage }: { canManage: boolean }) {
                 <Field label="Branch" hint="00 = head office"><input className="fi" disabled={!canManage} value={f.bhf_id || ""} onChange={(x) => setF({ ...f, bhf_id: x.target.value })} /></Field>
               </div>
               <div className="rounded-2xl border border-border bg-muted/30 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Device serial number</p>
+                <p className="text-xs font-semibold text-muted-foreground">Device serial number</p>
                 {ownSerial ? (
                   <input className="fi mt-2 font-mono" disabled={!canManage} value={f.device_serial || ""} placeholder="Enter the serial you registered with KRA" onChange={(x) => setF({ ...f, device_serial: x.target.value })} />
                 ) : serial ? (
@@ -279,7 +279,7 @@ function Activity({ canManage }: { canManage: boolean }) {
             <td className="font-semibold">{d.reference}<span className="block text-xs font-normal text-muted-foreground">{d.object === "credit_note" ? "Credit note" : "Invoice"}</span></td>
             <td className="num">{d.totals ? money(d.totals.amount) : "—"}</td>
             <td className="font-mono text-xs">{d.kra?.cu_invoice_number || "—"}</td>
-            <td><Pill tone={tone(d.status)}>{d.status}</Pill>{d.error?.message && <span className="block max-w-xs truncate text-[11px] text-muted-foreground" title={d.error.message}>{d.error.message}</span>}</td>
+            <td><Pill tone={tone(d.status)}>{d.status}</Pill>{d.error?.message && <span className="block max-w-xs truncate text-xs text-muted-foreground" title={d.error.message}>{d.error.message}</span>}</td>
             <td className="text-right">{canManage && d.status !== "signed" && <button onClick={() => void retry(d.id)} className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium">Retry</button>}</td>
           </tr>
         ))}</PagedRows></tbody>

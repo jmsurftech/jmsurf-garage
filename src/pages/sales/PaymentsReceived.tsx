@@ -110,7 +110,7 @@ export default function PaymentsReceived() {
                 <Button size="sm" variant="outline" onClick={() => downloadCsv("payments-received.csv", ["Payment#", "Date", "Customer", "Mode", "Reference", "Amount", "Invoices"], (rows as any[]).filter((p) => sel.has(p.id)).map((p) => [p.payment_number, p.payment_date, p.customer_name, modeLabel(p.method), p.reference, p.amount, (p.payment_allocations || []).map((a: any) => a.invoices?.invoice_number).filter(Boolean).join(" ")]))}>Export selected</Button>
               </BulkBar>
               <table className="w-full min-w-[800px] text-sm">
-                <thead className="sticky top-0 bg-card"><tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <thead className="sticky top-0 bg-card"><tr className="border-b border-border text-xs font-semibold text-muted-foreground">
                   <th className="w-10 px-3 py-2.5 text-left"><Tick on={sel.allOn} mixed={sel.someOn} onChange={sel.toggleAll} /></th><th className="px-4 py-2.5 text-left">Date</th><th className="px-4 py-2.5 text-left">Payment#</th><th className="px-4 py-2.5 text-left">Reference Number</th>
                   <th className="px-4 py-2.5 text-left">Customer Name</th><th className="px-4 py-2.5 text-left">Invoice#</th><th className="px-4 py-2.5 text-left">Mode</th>
                   <th className="px-4 py-2.5 text-right">Amount</th><th className="px-4 py-2.5 text-right">Unused Amount</th>

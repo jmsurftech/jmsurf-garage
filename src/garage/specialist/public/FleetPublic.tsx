@@ -32,7 +32,7 @@ export function FleetPortal() {
           {tab === "vehicles" && (
             <div className="space-y-2">{d.vehicles.map((v: any) => (
               <div key={v.plate} className={card}>
-                <div className="flex items-center justify-between"><b>{v.plate}</b>{v.service_due && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive">Service due</span>}</div>
+                <div className="flex items-center justify-between"><b>{v.plate}</b>{v.service_due && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">Service due</span>}</div>
                 <p className="text-sm text-muted-foreground">{[v.driver, v.department, v.cost_centre].filter(Boolean).join(" · ") || "—"}</p>
                 <p className="text-xs text-muted-foreground">Spend this year {money(v.spend, d.company.currency)}{v.last_check ? ` · last driver check ${new Date(v.last_check).toLocaleDateString("en-KE")}` : ""}</p>
               </div>
@@ -59,7 +59,7 @@ export function FleetPortal() {
 }
 
 function Stat({ label, value }: { label: string; value: any }) {
-  return <div className={card}><p className="text-[11px] text-muted-foreground">{label}</p><p className="font-display text-lg font-bold tabular-nums">{value}</p></div>;
+  return <div className={card}><p className="text-xs text-muted-foreground">{label}</p><p className="font-display text-lg font-bold tabular-nums">{value}</p></div>;
 }
 
 function ApprovalsList({ token, rows, currency, onDone }: { token: string; rows: any[]; currency: string; onDone: () => void }) {

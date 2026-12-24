@@ -100,11 +100,11 @@ export default function WhatsAppInbox() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <b className="truncate text-sm">{c.display_name || pretty(c.phone)}</b>
-                      <span className="shrink-0 text-[11px] text-muted-foreground">{time(c.last_message_at)}</span>
+                      <span className="shrink-0 text-xs text-muted-foreground">{time(c.last_message_at)}</span>
                     </span>
                     <span className="flex items-center justify-between gap-2">
                       <span className="truncate text-xs text-muted-foreground">{c.last_preview || "…"}</span>
-                      {c.unread > 0 && <span className="rounded-full bg-success px-1.5 text-[11px] font-bold text-white">{c.unread}</span>}
+                      {c.unread > 0 && <span className="rounded-full bg-success px-1.5 text-xs font-bold text-white">{c.unread}</span>}
                     </span>
                   </span>
                 </button>
@@ -177,9 +177,9 @@ function Chat({ conv, cloud, hasTemplate, onBack, onToggleSide }: { conv: Conver
           <div key={m.id} className={cn("flex", m.direction === "out" ? "justify-end" : "justify-start")}>
             <div className={cn("max-w-[80%] rounded-2xl px-3 py-1.5 text-sm shadow-sm", m.direction === "out" ? "rounded-br-sm bg-success/15" : "rounded-bl-sm bg-card")}>
               {m.media_id && <MediaLink id={m.media_id} kind={m.kind} />}
-              {m.template_name && <span className="mb-0.5 block text-[10px] font-semibold uppercase text-muted-foreground">Template {m.template_name}</span>}
+              {m.template_name && <span className="mb-0.5 block text-xs font-semibold text-muted-foreground">Template {m.template_name}</span>}
               {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
-              <span className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-muted-foreground">
+              <span className="mt-0.5 flex items-center justify-end gap-1 text-xs text-muted-foreground">
                 {time(m.created_at)}
                 {m.direction === "out" && (m.status === "failed" ? <span className="text-destructive" title={m.error || ""}>not sent</span>
                   : m.status === "read" ? <CheckCheck className="h-3 w-3 text-info" /> : m.status === "delivered" ? <CheckCheck className="h-3 w-3" /> : <Check className="h-3 w-3" />)}

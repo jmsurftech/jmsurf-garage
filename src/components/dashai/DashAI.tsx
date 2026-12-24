@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { scrollBehavior } from "@/lib/useDialog";
 import { Link, useNavigate } from "react-router-dom";
 import { Sparkles, Send, Mic, MicOff, Volume2, VolumeX, X, Check, Loader2, Maximize2, Trash2, Paperclip, AudioLines } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -259,7 +260,7 @@ export function DashAIChat({ full, onClose }: { full?: boolean; onClose?: () => 
   const [voiceOut, setVoiceOut] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const voice = useSpeech((t) => { if (t) void send(t); });
-  useEffect(() => { try { sessionStorage.setItem(KEY(tenantId), JSON.stringify(msgs.slice(-40))); } catch { /* ignore */ } end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, tenantId]);
+  useEffect(() => { try { sessionStorage.setItem(KEY(tenantId), JSON.stringify(msgs.slice(-40))); } catch { /* ignore */ } end.current?.scrollIntoView({ behavior: scrollBehavior() }); }, [msgs, tenantId]);
 
   // Documents to send with the next question (photos or PDFs: invoices, receipts, delivery notes…).
   const [files, setFiles] = useState<File[]>([]);
@@ -339,7 +340,7 @@ export function DashAIChat({ full, onClose }: { full?: boolean; onClose?: () => 
     <div className={cn("flex h-full flex-col bg-card", !full && "rounded-3xl border border-border shadow-2xl")}>
       <div className="flex items-center gap-3 border-b border-border px-4 py-3">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#e11d2e] to-[#a8121b] text-white"><Sparkles className="h-4 w-4" /></span>
-        <div className="min-w-0 flex-1"><p className="font-display font-bold leading-tight">Garage AI</p><p className="text-[11px] text-muted-foreground">Answers from your live data · asks before acting</p></div>
+        <div className="min-w-0 flex-1"><p className="font-display font-bold leading-tight">Garage AI</p><p className="text-xs text-muted-foreground">Answers from your live data · asks before acting</p></div>
         <button onClick={() => setVoiceOut((v) => !v)} className="icon-btn" title={voiceOut ? "Stop reading answers aloud" : "Read answers aloud"}>{voiceOut ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}</button>
         {msgs.length > 0 && <button onClick={() => setMsgs([])} className="icon-btn" title="New conversation"><Trash2 className="h-4 w-4" /></button>}
         {!full && <Link to="/ai" onClick={onClose} className="icon-btn" title="Open full screen"><Maximize2 className="h-4 w-4" /></Link>}

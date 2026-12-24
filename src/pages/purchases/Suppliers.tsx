@@ -109,7 +109,7 @@ export default function Suppliers() {
             <tbody>{paged.rows.map((s: any) => (
               <tr key={s.id} className={cn("cursor-pointer", sel.has(s.id) && "bg-primary/5")} onClick={() => navigate(`/purchases/suppliers?open=${s.id}`)}>
                 <td data-label=""><Tick on={sel.has(s.id)} onChange={() => sel.toggle(s.id)} /></td>
-                <td><span className="font-semibold text-primary">{s.name}</span>{s.supplier_type === "individual" && <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">Individual</span>}{s.category && <span className="block text-xs text-muted-foreground">{s.category}</span>}</td>
+                <td><span className="font-semibold text-primary">{s.name}</span>{s.supplier_type === "individual" && <span className="ml-1.5 rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">Individual</span>}{s.category && <span className="block text-xs text-muted-foreground">{s.category}</span>}</td>
                 <td className="hidden md:table-cell">{s.contact_person || "—"}<span className="block text-xs text-muted-foreground">{s.phone || s.email || ""}</span></td>
                 <td className="hidden font-mono text-xs lg:table-cell">{s.kra_pin || "—"}</td>
                 <td><Pill tone={ONBOARD[s.onboarding_status]?.[1] || "muted"}>{ONBOARD[s.onboarding_status]?.[0] || s.onboarding_status}</Pill></td>

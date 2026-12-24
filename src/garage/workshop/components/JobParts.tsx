@@ -28,7 +28,7 @@ export function PartRequestRow({ r, line, onChange, canIssue }: { r: any; line?:
     <div className="flex flex-wrap items-center gap-2 py-2 text-sm">
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{r.description || line?.description || "Part"}</p>
-        <p className="text-[11px] text-muted-foreground">Asked {Number(r.qty)} · issued {Number(r.issued_qty)}{Number(r.returned_qty) ? ` · returned ${Number(r.returned_qty)}` : ""} · {when(r.requested_at)}</p>
+        <p className="text-xs text-muted-foreground">Asked {Number(r.qty)} · issued {Number(r.issued_qty)}{Number(r.returned_qty) ? ` · returned ${Number(r.returned_qty)}` : ""} · {when(r.requested_at)}</p>
       </div>
       <StatusPill status={r.status} />
       {canIssue && r.item_id && r.status !== "cancelled" && (
@@ -39,7 +39,7 @@ export function PartRequestRow({ r, line, onChange, canIssue }: { r: any; line?:
           {net > 0 && <button type="button" onClick={() => move(-Math.min(net, Number(qty) || net))} className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2 text-xs"><PackageMinus className="h-3.5 w-3.5" />Take back</button>}
         </div>
       )}
-      {!r.item_id && <span className="text-[11px] text-warning">Not a stock item: order it</span>}
+      {!r.item_id && <span className="text-xs text-warning">Not a stock item: order it</span>}
     </div>
   );
 }
@@ -77,7 +77,7 @@ export default function JobParts({ data, onChange }: { data: any; onChange: () =
           {parts.map((r: any) => <PartRequestRow key={r.id} r={r} line={lines.find((l: any) => l.id === r.line_id)} onChange={onChange} canIssue={canIssue} />)}
         </div>
       )}
-      <p className="text-[11px] text-muted-foreground">Issuing moves the item out of stock like any other stock movement. Taking back returns unused parts to the shelf. When the job is invoiced the invoice takes over, so nothing is counted twice.</p>
+      <p className="text-xs text-muted-foreground">Issuing moves the item out of stock like any other stock movement. Taking back returns unused parts to the shelf. When the job is invoiced the invoice takes over, so nothing is counted twice.</p>
     </div>
   );
 }

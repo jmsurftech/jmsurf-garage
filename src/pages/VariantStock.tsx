@@ -87,8 +87,8 @@ export default function VariantStock() {
                   <table className="w-full border-separate border-spacing-1 text-sm">
                     <thead>
                       <tr>
-                        <th className="w-24 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Colour</th>
-                        {sizes.map((s) => <th key={s} className="min-w-[52px] text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{s}</th>)}
+                        <th className="w-24 text-left text-xs font-semibold text-muted-foreground">Colour</th>
+                        {sizes.map((s) => <th key={s} className="min-w-[52px] text-center text-xs font-semibold text-muted-foreground">{s}</th>)}
                       </tr>
                     </thead>
                     <tbody>
@@ -97,7 +97,7 @@ export default function VariantStock() {
                           <td className="truncate pr-2 text-sm font-medium">{c}</td>
                           {sizes.map((s) => {
                             const v = cell(s, c);
-                            if (!v) return <td key={s} className="rounded-lg bg-muted/30 text-center text-muted-foreground/50">·</td>;
+                            if (!v) return <td key={s} className="rounded-lg bg-muted/30 text-center text-muted-foreground">·</td>;
                             const n = Number(v.stock || 0);
                             const isLow = n <= Number(v.reorder_level ?? 0);
                             return (

@@ -28,7 +28,7 @@ const entryActive = (e: AltEntry, p: AltNavProps) =>
   e.children ? e.children.some(p.isActive) : p.isActive(e) || (e.path === "/dashboard" && p.currentPath === "/");
 
 const Count = ({ n, className }: { n: number; className?: string }) =>
-  n ? <span className={cn("min-w-[18px] rounded-full bg-primary px-1 text-center text-[10px] font-bold leading-[18px] text-primary-foreground", className)}>{n > 99 ? "99+" : n}</span> : null;
+  n ? <span className={cn("min-w-[18px] rounded-full bg-primary px-1 text-center text-xs font-bold leading-[18px] text-primary-foreground", className)}>{n > 99 ? "99+" : n}</span> : null;
 
 const SYSTEM_PATHS = ["/settings", "/staff", "/audit-log", "/crm/config", "/hrm/config", "/settings/documents", "/modules", "/help"];
 
@@ -39,12 +39,12 @@ export function DualSidebar(p: AltNavProps) {
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => { setPicked(null); }, [p.currentPath]);
   const group = p.entries.find((e) => e.path === (picked ?? current?.path)) || null;
-  const railItem = (on: boolean) => cn("group relative flex w-full flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[10.5px] font-semibold leading-tight transition-colors",
+  const railItem = (on: boolean) => cn("group relative flex w-full flex-col items-center gap-1 rounded-2xl px-1 py-2 text-xs font-semibold leading-tight transition-colors",
     on ? "bg-sidebar-primary text-white shadow-md shadow-primary/25" : "text-sidebar-foreground/70 hover:bg-sidebar-primary/10 hover:text-sidebar-primary");
   return (
     <div className="print:hidden hidden h-full shrink-0 lg:flex">
       <div className="flex w-[84px] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
-        <button onClick={p.onFind} className="mx-2 mt-3 flex flex-col items-center gap-1 rounded-2xl py-2 text-[10.5px] text-sidebar-foreground/60 hover:bg-sidebar-accent" aria-label="Quick find"><Search className="h-5 w-5" />Find</button>
+        <button onClick={p.onFind} className="mx-2 mt-3 flex flex-col items-center gap-1 rounded-2xl py-2 text-xs text-sidebar-foreground/60 hover:bg-sidebar-accent" aria-label="Quick find"><Search className="h-5 w-5" />Find</button>
         <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-2 py-2" aria-label="Apps">
           {p.entries.map((e) => {
             const on = entryActive(e, p) || group?.path === e.path;
@@ -144,12 +144,12 @@ export function BottomDock(p: AltNavProps) {
   return (
     <nav aria-label="Dock" className="print:hidden pointer-events-none fixed inset-x-0 bottom-3 z-40 hidden justify-center px-4 lg:flex">
       <div data-strip className="pointer-events-auto relative flex max-w-full items-end gap-1 overflow-x-auto rounded-3xl border border-border bg-card/90 px-2 py-1.5 shadow-2xl backdrop-blur-xl [scrollbar-width:none]">
-        <button onClick={p.onFind} className="flex w-[64px] shrink-0 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10.5px] font-medium text-muted-foreground hover:bg-muted" aria-label="Quick find"><Search className="h-5 w-5" />Find</button>
+        <button onClick={p.onFind} className="flex w-[64px] shrink-0 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted" aria-label="Quick find"><Search className="h-5 w-5" />Find</button>
         <span className="mx-0.5 h-9 w-px self-center bg-border" />
         {p.entries.map((e) => {
           const on = entryActive(e, p);
           const n = e.children ? e.children.reduce((a, c) => a + p.badgeFor(c.path), 0) : p.badgeFor(e.path);
-          const cls = cn("relative flex w-[72px] shrink-0 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10.5px] font-semibold leading-tight transition-all hover:-translate-y-0.5", on ? "bg-primary text-primary-foreground shadow-md shadow-primary/30" : "text-foreground/75 hover:bg-primary/10 hover:text-primary", open === e.path && !on && "bg-muted");
+          const cls = cn("relative flex w-[72px] shrink-0 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-xs font-semibold leading-tight transition-all hover:-translate-y-0.5", on ? "bg-primary text-primary-foreground shadow-md shadow-primary/30" : "text-foreground/75 hover:bg-primary/10 hover:text-primary", open === e.path && !on && "bg-muted");
           const inner = <><e.icon className="h-5 w-5" /><span className="w-full truncate px-1 text-center">{e.label}</span><Count n={n} className="absolute right-1 top-0.5" /></>;
           return e.children ? (
             <button key={e.path} onClick={() => { closeAllDropdowns(); setOpen(open === e.path ? null : e.path); }} className={cls} aria-expanded={open === e.path} title={e.label}>{inner}</button>
@@ -158,7 +158,7 @@ export function BottomDock(p: AltNavProps) {
           );
         })}
         <span className="mx-0.5 h-9 w-px self-center bg-border" />
-        <Link to="/help" className="flex w-[64px] shrink-0 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10.5px] font-medium text-muted-foreground hover:bg-muted"><LifeBuoy className="h-5 w-5" />Help</Link>
+        <Link to="/help" className="flex w-[64px] shrink-0 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted"><LifeBuoy className="h-5 w-5" />Help</Link>
       </div>
       {open && (() => {
         const e = p.entries.find((x) => x.path === open);

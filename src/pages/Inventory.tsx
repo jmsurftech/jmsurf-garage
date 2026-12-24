@@ -484,9 +484,9 @@ export default function Inventory() {
                         <button type="button" onClick={() => setDetailProduct(p)} className="text-left text-primary hover:underline">
                           {p.name}
                         </button>
-                        {(p.sku || p.barcode) && <div className="text-[11px] font-normal text-muted-foreground">{p.sku || p.barcode}</div>}
+                        {(p.sku || p.barcode) && <div className="text-xs font-normal text-muted-foreground">{p.sku || p.barcode}</div>}
                         {isAllLocations && typeof p.location_count === "number" && (
-                          <span className="ml-2 text-[10px] font-normal text-muted-foreground">· {p.location_count} loc{p.location_count === 1 ? "" : "s"}</span>
+                          <span className="ml-2 text-xs font-normal text-muted-foreground">· {p.location_count} loc{p.location_count === 1 ? "" : "s"}</span>
                         )}
                       </td>
                     );
@@ -496,10 +496,10 @@ export default function Inventory() {
                     case "margin": return (
                       <td key={key} className={cn("text-right font-semibold", marginColor)}>
                         {price > 0 ? `${marginPct.toFixed(1)}%` : "—"}
-                        <div className="text-[10px] font-normal opacity-70">{formatKES(marginAmt)}</div>
+                        <div className="text-xs font-normal opacity-70">{formatKES(marginAmt)}</div>
                       </td>
                     );
-                    case "stock": return <td key={key} className="text-center font-semibold tabular-nums">{Number(p.stock).toLocaleString()}{Number(p.reorder_level) > 0 && <div className="text-[10px] font-normal text-muted-foreground">reorder at {p.reorder_level}</div>}</td>;
+                    case "stock": return <td key={key} className="text-center font-semibold tabular-nums">{Number(p.stock).toLocaleString()}{Number(p.reorder_level) > 0 && <div className="text-xs font-normal text-muted-foreground">reorder at {p.reorder_level}</div>}</td>;
                     case "stockValue": return <td key={key} className="text-right font-medium text-primary">{formatKES((cost || price) * (Number(p.stock) || 0))}</td>;
                     case "status": return (
                       <td key={key} className="text-center">

@@ -86,7 +86,7 @@ export default function RolesPage() {
             <div key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-muted"><ShieldCheck className="h-4 w-4 text-primary" /></span>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">{r.name} {r.data_scope !== "all" && <span className="ml-1 rounded bg-warning/15 px-1.5 py-0.5 text-[10px] font-semibold text-warning">{r.data_scope === "own" ? "Own records" : "Assigned customers"}</span>}</p>
+                <p className="font-semibold">{r.name} {r.data_scope !== "all" && <span className="ml-1 rounded bg-warning/15 px-1.5 py-0.5 text-xs font-semibold text-warning">{r.data_scope === "own" ? "Own records" : "Assigned customers"}</span>}</p>
                 <p className="text-xs text-muted-foreground">{r.description || "—"} · {Object.values(r.permissions || {}).filter(Boolean).length} permissions</p>
               </div>
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Users className="h-3.5 w-3.5" /> {counts[r.id] || 0}</span>
@@ -173,7 +173,7 @@ function RoleEditor({ role, onClose }: { role: any; onClose: (saved?: boolean) =
                         ))}
                         <td className="relative px-4 py-2">
                           {r.more?.length ? <>
-                            <button type="button" className="inline-flex items-center gap-1 text-sm font-semibold text-primary" onClick={() => setMore(more === r.key ? null : r.key)}>More permissions {moreOn > 0 && <span className="rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{moreOn}</span>}<ChevronDown className="h-3.5 w-3.5" /></button>
+                            <button type="button" className="inline-flex items-center gap-1 text-sm font-semibold text-primary" onClick={() => setMore(more === r.key ? null : r.key)}>More permissions {moreOn > 0 && <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">{moreOn}</span>}<ChevronDown className="h-3.5 w-3.5" /></button>
                             {more === r.key && (
                               <div className="absolute left-4 top-9 z-30 w-72 space-y-1 rounded-xl border border-border bg-card p-2 shadow-xl">
                                 {r.more.map(([m, l]) => (

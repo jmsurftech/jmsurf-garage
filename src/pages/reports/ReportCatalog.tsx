@@ -150,7 +150,7 @@ function OwnScreen({ r, onBack }: { r: Report; onBack: () => void }) {
 function ReportLink({ r, fav, onFav, onOpen }: { r: Report; fav: boolean; onFav: () => void; onOpen: () => void }) {
   return (
     <div className="group flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-muted/60">
-      <button onClick={onFav} aria-label={fav ? "Remove favourite" : "Add to favourites"} className={cn("rounded-md p-1", fav ? "text-warning" : "text-muted-foreground/40 hover:text-warning")}><Star className={cn("h-4 w-4", fav && "fill-current")} /></button>
+      <button onClick={onFav} aria-label={fav ? "Remove favourite" : "Add to favourites"} className={cn("rounded-md p-1", fav ? "text-warning" : "text-muted-foreground hover:text-warning")}><Star className={cn("h-4 w-4", fav && "fill-current")} /></button>
       <button onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-2 text-left">
         <span className="min-w-0 flex-1"><span className="block font-medium text-primary group-hover:underline">{r.label}</span><span className="block truncate text-xs text-muted-foreground">{r.hint}</span></span>
         <ChevronRight className="h-4 w-4 text-muted-foreground" />

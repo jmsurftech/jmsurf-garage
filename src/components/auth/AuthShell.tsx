@@ -67,7 +67,7 @@ export default function AuthShell({
               {logoUrl
                 ? <span className="soft-auth-logo wide"><img src={logoUrl} alt={company} className="object-contain" /></span>
                 : <span className="flex h-24 w-24 items-center justify-center rounded-[28px] bg-gradient-to-br from-primary to-primary/70 font-display text-4xl font-extrabold text-primary-foreground shadow-xl shadow-primary/30">{company.trim().charAt(0).toUpperCase()}</span>}
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">{company}</span>
+              <span className="text-xs font-bold text-muted-foreground">{company}</span>
               {badge}
             </Link>
           ) : (
@@ -77,7 +77,7 @@ export default function AuthShell({
               </Link>
               <p className="mb-2 flex items-center gap-2 font-display text-sm font-extrabold tracking-tight text-foreground">
                 JMSURF <span className="text-primary">GARAGE</span>
-                {variant === "admin" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary ring-1 ring-primary/20">Platform</span>}
+                {variant === "admin" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary ring-1 ring-primary/20">Platform</span>}
                 {badge}
               </p>
             </>

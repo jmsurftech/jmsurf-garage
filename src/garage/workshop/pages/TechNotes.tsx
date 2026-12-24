@@ -49,7 +49,7 @@ export default function TechNotes() {
           <div className="grid gap-2 md:grid-cols-2">
             {shown.map((n) => (
               <button key={n.id} type="button" onClick={() => setEdit(n)} className="rounded-2xl border border-border bg-card p-3 text-left hover:border-primary/40">
-                <p className="text-[11px] font-semibold uppercase text-muted-foreground">{CATS.find((c) => c[0] === n.category)?.[1]} · {[n.make, n.model, n.engine].filter(Boolean).join(" ") || "Any vehicle"}{n.year_from ? ` · ${n.year_from}–${n.year_to || ""}` : ""}</p>
+                <p className="text-xs font-semibold text-muted-foreground">{CATS.find((c) => c[0] === n.category)?.[1]} · {[n.make, n.model, n.engine].filter(Boolean).join(" ") || "Any vehicle"}{n.year_from ? ` · ${n.year_from}–${n.year_to || ""}` : ""}</p>
                 <p className="font-medium">{n.title}</p>
                 {n.body && <p className="mt-1 line-clamp-4 whitespace-pre-line text-sm text-muted-foreground">{n.body}</p>}
               </button>

@@ -26,7 +26,7 @@ export default function Legal() {
       </Helmet>
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 pb-20 pt-32 sm:px-6">
-        <p className="text-sm font-semibold uppercase tracking-widest text-orange-600">Legal</p>
+        <p className="text-sm font-semibold text-orange-600">Legal</p>
         <h1 className="mt-2 font-display text-4xl font-bold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-slate-500">Last updated {UPDATED}</p>
         <div className="mt-6 flex gap-2 text-sm">

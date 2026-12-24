@@ -194,11 +194,11 @@ export default function LocationsSettingsTab({ canManage }: { canManage: boolean
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="font-semibold">{l.name}</p>
                         {l.is_main ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wide font-bold px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
                             <Star className="w-3 h-3 fill-current" /> Main
                           </span>
                         ) : (
-                          <span className="text-[10px] uppercase tracking-wide font-medium px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">Branch</span>
+                          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">Branch</span>
                         )}
                         {l.code && <span className="text-xs text-muted-foreground">({l.code})</span>}
                       </div>

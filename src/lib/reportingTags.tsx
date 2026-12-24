@@ -76,7 +76,7 @@ export function TagChips({ values, className }: { values: TagValues | null | und
   if (!list.length) return null;
   return (
     <span className={cn("inline-flex flex-wrap gap-1", className)}>
-      {list.map((t) => <span key={t.id} className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{t.name}: {values![t.id]}</span>)}
+      {list.map((t) => <span key={t.id} className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{t.name}: {values![t.id]}</span>)}
     </span>
   );
 }

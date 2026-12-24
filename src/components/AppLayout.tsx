@@ -5,6 +5,7 @@ import { preloadPages, preloadRoute } from "@/lib/lazyPage";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { useDialog, useMinWidth, inertIf } from "@/lib/useDialog";
 import { closeAllDropdowns } from "@/lib/singleDropdown";
 import { useAuth } from "@/hooks/useAuth";
 import { useBusinessSettings } from "@/hooks/useData";
@@ -167,6 +168,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [findOpen, setFindOpen] = useState(false);
   const [layout] = useNavLayout();
   const [sysMenu, setSysMenu] = useState(false);
+  // Phone/tablet side menus act as dialogs while open (focus in, Tab kept inside, Escape closes) and are inert while off-screen.
+  const wideNav = useMinWidth(1024);
+  const sideRef = useDialog<HTMLElement>(mobileOpen && !wideNav, () => setMobileOpen(false));
+  const sysRef = useDialog<HTMLElement>(sysMenu && !wideNav, () => setSysMenu(false));
   // Settings open as a page of their own; Close returns to where the person was working.
   useEffect(() => {
     if (!isSystemPath(location.pathname)) { try { sessionStorage.setItem("dash-before-settings", location.pathname + location.search); } catch { /* private mode */ } }
@@ -370,7 +375,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (isSystemPath(currentPath)) return (
     <div className="ws-shell flex h-screen flex-col overflow-hidden print:block print:h-auto print:overflow-visible">
       <header className="ws-top print:hidden">
-        <button onClick={() => setSysMenu(!sysMenu)} className="ws-ib lg:hidden" aria-label="Settings menu"><Menu /></button>
+        <button onClick={() => setSysMenu(!sysMenu)} className="ws-ib lg:hidden" aria-label="Settings menu" aria-expanded={sysMenu}><Menu /></button>
         <div className="ws-crumb">
           <span className="hidden sm:inline">Settings</span><ChevronRight className="hidden sm:block" />
           <b>{businessName}</b>
@@ -385,7 +390,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </header>
       <div className="relative flex min-h-0 flex-1">
         {sysMenu && <div className="fixed inset-0 top-[60px] z-40 bg-foreground/30 lg:hidden" onClick={() => setSysMenu(false)} />}
-        <aside className={cn("ws-side print:hidden z-50 w-[min(272px,86vw)] shrink-0 overflow-y-auto overscroll-contain transition-transform duration-300",
+        <aside ref={sysRef} tabIndex={-1} {...(!wideNav && sysMenu ? { role: "dialog", "aria-modal": true, "aria-label": "Settings menu", "data-ui-dialog": "" } : {})} {...inertIf(!wideNav && !sysMenu)}
+          className={cn("ws-side print:hidden z-50 w-[min(272px,86vw)] outline-none shrink-0 overflow-y-auto overscroll-contain transition-transform duration-300",
           "fixed bottom-0 left-0 top-[60px] lg:static lg:w-[272px] lg:translate-x-0", sysMenu ? "translate-x-0 shadow-2xl" : "-translate-x-full")}>
           <SystemNav onPick={() => setSysMenu(false)} />
         </aside>
@@ -408,9 +414,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {mobileOpen && <div className="fixed inset-0 z-40 bg-foreground/30 backdrop-blur-[1px] lg:hidden" onClick={() => setMobileOpen(false)} />}
 
       {/* Side menu as in JMSURF ISP: flush full height, logo block as tall as the top bar, section labels, flat rows. */}
-      <aside
+      <aside ref={sideRef} tabIndex={-1} {...(!wideNav && mobileOpen ? { role: "dialog", "aria-modal": true, "aria-label": "Menu", "data-ui-dialog": "" } : {})} {...inertIf(!wideNav && !mobileOpen)}
         className={cn(
-          "ws-side print:hidden fixed lg:static inset-y-0 left-0 z-50 flex flex-col transition-[width,transform] duration-300",
+          "ws-side print:hidden fixed lg:static inset-y-0 left-0 z-50 flex flex-col outline-none transition-[width,transform] duration-300",
           collapsed ? "is-collapsed w-[min(272px,86vw)] lg:w-[64px]" : "w-[min(272px,86vw)] lg:w-[232px]",
           mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0",
           (sidebarHidden || layout !== "classic") && "lg:hidden",
@@ -550,7 +556,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             >
               <ChevronLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
             </button>
-            <PoweredBy className="ws-powered ml-auto whitespace-nowrap text-right text-[10px]" />
+            <PoweredBy className="ws-powered ml-auto whitespace-nowrap text-right text-xs" />
           </div>
         </div>
       </aside>
@@ -560,7 +566,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden print:block print:overflow-visible">
         {/* Top bar as in JMSURF ISP: flush, 60px, page name, search pill, quiet icon buttons, gear, name and role. */}
         <header className="ws-top print:hidden">
-          <button onClick={toggleSidebar} className={cn("ws-ib", layout !== "classic" && "lg:hidden")} aria-label="Menu" title="Menu">
+          <button onClick={toggleSidebar} className={cn("ws-ib", layout !== "classic" && "lg:hidden")} aria-label="Menu" title="Menu" aria-expanded={wideNav ? undefined : mobileOpen}>
             <Menu className="lg:hidden" />
             <PanelLeft className="hidden lg:block" />
           </button>

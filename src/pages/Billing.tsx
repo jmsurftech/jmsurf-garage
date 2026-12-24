@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { scrollBehavior } from "@/lib/useDialog";
 import { moduleName } from "@/lib/modules";
 import { useQuery as useOptionsQuery } from "@tanstack/react-query";
 import { payApi } from "@/lib/gateways";
@@ -422,7 +423,7 @@ export default function Billing() {
             <div className="relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr]">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current package</p>
+                  <p className="text-xs font-semibold text-muted-foreground">Current package</p>
                   <StatusPill status={expired ? "expired" : onTrial ? "trialing" : subscription?.status || "active"} />
                 </div>
                 <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">{planLabel}</h2>
@@ -434,7 +435,7 @@ export default function Billing() {
                   {currentPlan && (
                     <Button size="lg" onClick={() => openPay(currentPlan)}><RefreshCw /> {expired ? "Renew now" : "Renew package"}</Button>
                   )}
-                  <Button size="lg" variant="outline" onClick={() => document.getElementById("packages")?.scrollIntoView({ behavior: "smooth" })}>Change package</Button>
+                  <Button size="lg" variant="outline" onClick={() => document.getElementById("packages")?.scrollIntoView({ behavior: scrollBehavior() })}>Change package</Button>
                 </div>
               </div>
 
@@ -465,11 +466,11 @@ export default function Billing() {
                   if (!mods.length) return null;
                   return (
                     <div className="mt-4 border-t border-border pt-4">
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Modules on your bill</p>
+                      <p className="mb-2 text-xs font-semibold text-muted-foreground">Modules on your bill</p>
                       <ul className="space-y-1.5">{mods.map((m: any) => (
                         <li key={m.module_key} className="flex items-center gap-2 text-sm">
                           <span className="min-w-0 flex-1 truncate font-medium">{moduleName(m.module_key).replace(/^JMSURF /, "")}</span>
-                          <span className={m.status === "past_due" ? "rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-semibold text-destructive" : m.status === "trial" ? "rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-semibold text-warning" : "rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success"}>{m.status === "past_due" ? "Payment due" : m.status === "trial" ? "Free trial" : "Active"}</span>
+                          <span className={m.status === "past_due" ? "rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive" : m.status === "trial" ? "rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning" : "rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success"}>{m.status === "past_due" ? "Payment due" : m.status === "trial" ? "Free trial" : "Active"}</span>
                           <span className="whitespace-nowrap tabular-nums">KES {Number(m.price_monthly || 0).toLocaleString("en-KE")}/mo</span>
                         </li>
                       ))}</ul>
@@ -494,7 +495,7 @@ export default function Billing() {
           </div>
         )}
 
-        <GarageBillPanel tenantId={activeTenantId} onChoosePlan={() => document.getElementById("packages")?.scrollIntoView({ behavior: "smooth" })} />
+        <GarageBillPanel tenantId={activeTenantId} onChoosePlan={() => document.getElementById("packages")?.scrollIntoView({ behavior: scrollBehavior() })} />
 
         <section id="packages" className="space-y-4 scroll-mt-24">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -519,7 +520,7 @@ export default function Billing() {
                     isCurrent ? "border-primary ring-2 ring-primary/30" : featured ? "border-primary/40" : "border-border",
                   )}>
                     {(isCurrent || featured) && (
-                      <span className={cn("absolute -top-3 left-6 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide",
+                      <span className={cn("absolute -top-3 left-6 rounded-full px-3 py-1 text-xs font-bold",
                         isCurrent ? "bg-primary text-primary-foreground" : "bg-foreground text-background")}>
                         {isCurrent ? "Current plan" : "Popular"}
                       </span>
@@ -569,7 +570,7 @@ export default function Billing() {
                   <X className="w-4 h-4" />
                 </button>
               )}
-              <p className="text-xs font-medium uppercase tracking-wider text-primary">{outcome?.kind === "paid" ? "Payment received" : "Renew package"}</p>
+              <p className="text-xs font-medium text-primary">{outcome?.kind === "paid" ? "Payment received" : "Renew package"}</p>
               <h3 className="font-display font-bold text-xl mt-1">{chosen.name}</h3>
               <p className="text-sm text-muted-foreground">{fmt(amount)} · {cycleLabel}</p>
               {extra > 0 && <p className="mt-1 text-xs text-muted-foreground">Plan KES {base.toLocaleString()} + modules KES {extra.toLocaleString()} ({billable.filter((m) => !(chosen.included_modules || []).includes(m.module_key)).map((m) => moduleName(m.module_key)).join(", ")})</p>}
@@ -643,7 +644,7 @@ export default function Billing() {
                               <span className="font-semibold text-sm">{item.label}</span>
                               <span className={`w-4 h-4 rounded-full border-2 ${on ? "border-primary bg-primary" : "border-muted-foreground/40"}`} />
                             </span>
-                            <span className="block text-[11px] text-muted-foreground">{item.duration}</span>
+                            <span className="block text-xs text-muted-foreground">{item.duration}</span>
                             <span className="block font-bold mt-1">{fmt(price)}</span>
                           </button>
                         );
@@ -661,7 +662,7 @@ export default function Billing() {
                           </button>
                         ))}
                       </div>
-                      {other && <p className="mt-2 text-[11px] text-muted-foreground">{other.countries}</p>}
+                      {other && <p className="mt-2 text-xs text-muted-foreground">{other.countries}</p>}
                     </div>
                   )}
                   {other ? (
@@ -701,7 +702,7 @@ export default function Billing() {
                     <Smartphone className="w-4 h-4" /> Pay KES {amount.toLocaleString()}
                   </Button>
                   </>)}
-                  <p className="text-[11px] text-center text-muted-foreground flex items-center justify-center gap-1.5">
+                  <p className="text-xs text-center text-muted-foreground flex items-center justify-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5" /> Secure payment to JMSURF Technologies
                   </p>
                 </div>

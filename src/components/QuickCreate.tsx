@@ -51,13 +51,13 @@ export default function QuickCreate({ canPos }: { canPos?: boolean }) {
             <DropdownMenuSeparator />
           </>
         )}
-        <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">Sales</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs text-muted-foreground">Sales</DropdownMenuLabel>
         {SALES.map(row)}
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">Purchases</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs text-muted-foreground">Purchases</DropdownMenuLabel>
         {PURCHASES.map(row)}
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">More</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs text-muted-foreground">More</DropdownMenuLabel>
         {OTHER.map(row)}
       </DropdownMenuContent>
     </DropdownMenu>

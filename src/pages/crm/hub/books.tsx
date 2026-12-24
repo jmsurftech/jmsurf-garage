@@ -67,7 +67,7 @@ export function BooksPanel({ dealId, customerId, compact }: { dealId?: string; c
       <div className="flex gap-1 overflow-x-auto border-b border-border px-3 pt-2">
         {tabs.map(([k, l, n]) => (
           <button key={k} onClick={() => setTab(k)} className={cn("whitespace-nowrap border-b-2 px-3 pb-2 text-[13px] font-medium", tab === k ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
-            {l} <span className="ml-0.5 text-[11px] text-muted-foreground">{n}</span>
+            {l} <span className="ml-0.5 text-xs text-muted-foreground">{n}</span>
           </button>
         ))}
       </div>

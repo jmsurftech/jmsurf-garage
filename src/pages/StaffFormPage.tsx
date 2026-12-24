@@ -191,7 +191,7 @@ export default function StaffFormPage() {
               {!ROLES.some(r => r.value === form.role) && <option value={form.role}>{form.role.replace(/_/g, " ").replace(/w/g, c => c.toUpperCase())}</option>}
               {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
             </select>
-            {ROLES.find(r => r.value === form.role)?.hint && <p className="text-[11px] text-muted-foreground mt-1">{ROLES.find(r => r.value === form.role)?.hint}</p>}
+            {ROLES.find(r => r.value === form.role)?.hint && <p className="text-xs text-muted-foreground mt-1">{ROLES.find(r => r.value === form.role)?.hint}</p>}
           </div>
         </div>
 
@@ -221,7 +221,7 @@ export default function StaffFormPage() {
               <option key={l.id} value={l.id}>{l.name}{l.is_main ? " (Main)" : ""}</option>
             ))}
           </select>
-          <p className="text-[11px] text-muted-foreground mt-1">Staff will automatically log in to this location and only see its data.</p>
+          <p className="text-xs text-muted-foreground mt-1">Staff will automatically log in to this location and only see its data.</p>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">

@@ -24,7 +24,7 @@ export function NotebookLauncher() {
       <PopoverTrigger asChild>
         <button className="relative rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Notebook" title="Notebook">
           <StickyNote className="h-5 w-5" />
-          {due > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{due}</span>}
+          {due > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">{due}</span>}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-3">
@@ -39,7 +39,7 @@ export function NotebookLauncher() {
             <li key={n.id}>
               <Link to={`/notebook?note=${n.id}`} onClick={() => setOpen(false)} className={cn("block rounded-lg border px-2.5 py-1.5 text-xs hover:shadow-sm", COLORS[n.color]?.paper)}>
                 <span className="line-clamp-2 font-medium">{n.title || n.body || "Note"}</span>
-                {n.remind_at && !n.reminded_at && <span className="mt-0.5 flex items-center gap-1 text-[11px] text-foreground/70"><Bell className="h-3 w-3" /> {whenLabel(n.remind_at)}</span>}
+                {n.remind_at && !n.reminded_at && <span className="mt-0.5 flex items-center gap-1 text-xs text-foreground/70"><Bell className="h-3 w-3" /> {whenLabel(n.remind_at)}</span>}
               </Link>
             </li>
           ))}

@@ -66,7 +66,7 @@ export default function CustomerDisplay() {
             <p className="text-3xl text-muted-foreground">Welcome again soon</p>
             {state.changeGiven && state.changeGiven > 0 && (
               <div className="inline-block mt-2 px-8 py-4 rounded-2xl bg-success/10 border-2 border-success/30">
-                <div className="text-sm uppercase tracking-wider text-success">Your Change</div>
+                <div className="text-sm text-success">Your Change</div>
                 <div className="font-display text-4xl font-bold text-success">{formatKES(state.changeGiven)}</div>
               </div>
             )}
@@ -74,7 +74,7 @@ export default function CustomerDisplay() {
         ) : (
           // Idle + running both show the same minimal "TOTAL" hero — only the number changes.
           <div className="w-full max-w-3xl text-center">
-            <div className="text-base uppercase tracking-[0.3em] text-muted-foreground mb-4">Total Due</div>
+            <div className="text-base text-muted-foreground mb-4">Total Due</div>
             <div className="font-display font-bold tabular-nums leading-none text-primary"
               style={{ fontSize: "clamp(80px, 18vw, 240px)" }}
             >

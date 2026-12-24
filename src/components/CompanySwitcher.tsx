@@ -44,18 +44,18 @@ export default function CompanySwitcher({ className }: { className?: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button title={name} className={cn("hidden max-w-[220px] shrink-0 items-center gap-2 rounded-xl border border-border bg-background px-1.5 py-1.5 min-[1700px]:px-2.5 text-left text-sm transition-colors hover:border-primary/40 md:flex", className)}>
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-[11px] font-bold text-primary">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-xs font-bold text-primary">
             {tenant?.logo_url ? <img src={tenant.logo_url} alt="" className="h-full w-full object-contain" /> : initials(name)}
           </span>
           <span className="hidden min-w-0 flex-1 min-[1700px]:block">
             <span className="block truncate font-semibold leading-tight">{name}</span>
-            {companies.length + linked.length > 1 && <span className="block text-[10px] leading-tight text-muted-foreground">{companies.length + linked.length} companies</span>}
+            {companies.length + linked.length > 1 && <span className="block text-xs leading-tight text-muted-foreground">{companies.length + linked.length} companies</span>}
           </span>
           <ChevronsUpDown className="hidden h-4 w-4 shrink-0 text-muted-foreground min-[1700px]:block" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Switch company</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">Switch company</DropdownMenuLabel>
         {companies.map((c) => (
           <DropdownMenuItem key={c.tenant_id} onSelect={(e) => { e.preventDefault(); void open(c.tenant_id); }} className="gap-3 py-2">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-xs font-bold">
@@ -72,7 +72,7 @@ export default function CompanySwitcher({ className }: { className?: string }) {
         {companies.length === 0 && !linked.length && <div className="px-2 py-3 text-sm text-muted-foreground"><Building2 className="mr-2 inline h-4 w-4" />Only this company</div>}
         {linked.length > 0 && <>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your other logins</DropdownMenuLabel>
+          <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">Your other logins</DropdownMenuLabel>
           {linked.map((c) => (
             <DropdownMenuItem key={c.linked_user_id + c.tenant_id} onSelect={(e) => { e.preventDefault(); void openLinked(c); }} className="gap-3 py-2">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-xs font-bold">

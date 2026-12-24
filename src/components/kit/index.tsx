@@ -2,7 +2,7 @@
  * Shared page kit: the building blocks every screen uses so headers, filters,
  * panels, tables, forms and pop-ups look and behave the same everywhere.
  */
-import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef, type ElementRef, type ReactNode } from "react";
+import { forwardRef, useEffect, useId, useState, type ComponentPropsWithoutRef, type ElementRef, type ReactNode } from "react";
 import { closeAllDropdowns as __closeDropdowns } from "@/lib/singleDropdown";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -11,6 +11,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { tabTitle } from "@/lib/brand";
 import { Search, X, type LucideIcon, Info, MoreHorizontal, Download, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDialog } from "@/lib/useDialog";
 import { OrbLoader } from "@/components/Orb";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import "@/styles/clean.css";
@@ -83,7 +84,7 @@ function MenuItems({ items }: { items: MenuAction[] }) {
         return (
           <div key={i}>
             {(a.separator || a.group) && i > 0 && <DropdownMenuSeparator />}
-            {a.group && <DropdownMenuLabel className="px-2 pb-0.5 pt-1 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">{a.group}</DropdownMenuLabel>}
+            {a.group && <DropdownMenuLabel className="px-2 pb-0.5 pt-1 text-xs font-semibold text-muted-foreground">{a.group}</DropdownMenuLabel>}
             {a.to ? <DropdownMenuItem asChild disabled={a.disabled} className={cls}><Link to={a.to}>{inner}</Link></DropdownMenuItem>
               : a.href ? <DropdownMenuItem asChild disabled={a.disabled} className={cls}><a href={a.href} target={a.newTab ? "_blank" : undefined} rel={a.newTab ? "noopener noreferrer" : undefined}>{inner}</a></DropdownMenuItem>
                 : <DropdownMenuItem disabled={a.disabled} onSelect={() => a.onSelect?.()} className={cls}>{inner}</DropdownMenuItem>}
@@ -195,7 +196,7 @@ export function Segmented<T extends string>({
           )}>
           {o.label}
           {o.count !== undefined && (
-            <span className={cn("rounded-full px-1.5 text-[11px] tabular-nums", value === o.value ? "bg-primary/10 text-primary" : "bg-background/70")}>{o.count}</span>
+            <span className={cn("rounded-full px-1.5 text-xs tabular-nums", value === o.value ? "bg-primary/10 text-primary" : "bg-background/70")}>{o.count}</span>
           )}
         </button>
       ))}
@@ -229,7 +230,7 @@ export function Panel({
             <div className="min-w-0">
               <div className="flex items-center gap-1">
                 {title && <h2 className="truncate font-display text-sm font-bold">{title}</h2>}
-                {description && <button type="button" onClick={() => setWhy(!why)} aria-expanded={why} aria-label="About this section" title={typeof description === "string" ? description : undefined} className="shrink-0 rounded-full p-0.5 text-muted-foreground/70 hover:text-foreground"><Info className="h-3.5 w-3.5" /></button>}
+                {description && <button type="button" onClick={() => setWhy(!why)} aria-expanded={why} aria-label="About this section" title={typeof description === "string" ? description : undefined} className="shrink-0 rounded-full p-0.5 text-muted-foreground hover:text-foreground"><Info className="h-3.5 w-3.5" /></button>}
               </div>
               {description && why && <p className="truncate text-xs text-muted-foreground">{description}</p>}
             </div>
@@ -291,9 +292,9 @@ export function StatTile({
     <>
       {Icon && <span className="g-tile xs" style={{ ["--tile" as any]: TILE[tone] }}><Icon className="h-3.5 w-3.5" /></span>}
       <div className="min-w-0 flex-1">
-      <p className="truncate text-[11px] font-medium text-muted-foreground">{label}</p>
+      <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
       <p className="overflow-hidden text-ellipsis whitespace-nowrap font-display text-[15px] font-bold leading-tight tabular-nums" title={typeof value === "string" || typeof value === "number" ? String(value) : undefined}>{value}</p>
-      {hint && <p className="truncate text-[10px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
       </div>
     </>
   );
@@ -378,14 +379,15 @@ export function Modal({
   bodyClassName?: string;
 }) {
   useEffect(() => { if (open) __closeDropdowns(); }, [open]);
+  // Focus moves in, Tab stays inside, Escape closes (unless locked), focus returns to the opener.
+  const panelRef = useDialog<HTMLDivElement>(open, locked ? undefined : onClose);
+  const titleId = useId();
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !locked) onClose(); };
-    window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
-  }, [open, locked, onClose]);
+    return () => { document.body.style.overflow = prev; };
+  }, [open]);
 
   if (!open) return null;
   // Phones: a sheet from the bottom. Larger screens: a panel from the right (or a centred dialog).
@@ -393,9 +395,10 @@ export function Modal({
     <div className={cn("fixed inset-0 z-[90] flex items-end justify-center bg-black/45 backdrop-blur-[2px] animate-in fade-in-0",
       center ? "sm:items-center sm:p-4" : "sm:items-stretch sm:justify-end")}
       onMouseDown={(e) => { if (e.target === e.currentTarget && !locked) onClose(); }}>
-      <div role="dialog" aria-modal="true"
+      <div role="dialog" aria-modal="true" ref={panelRef} tabIndex={-1} data-ui-dialog=""
+        aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : "Dialog"}
         className={cn(
-          "flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-3xl border border-border bg-card text-card-foreground shadow-2xl animate-in slide-in-from-bottom-4",
+          "flex max-h-[92svh] w-full outline-none flex-col overflow-hidden rounded-t-3xl border border-border bg-card text-card-foreground shadow-2xl animate-in slide-in-from-bottom-4",
           center ? cn("sm:max-h-[88vh] sm:rounded-3xl sm:zoom-in-95 sm:slide-in-from-bottom-0", MODAL_SIZES[size])
             : cn("sm:h-full sm:max-h-none sm:max-w-none sm:rounded-none sm:rounded-l-3xl sm:border-y-0 sm:border-r-0 sm:slide-in-from-right-10 sm:slide-in-from-bottom-0 sm:duration-300", SHEET_SIZES[size]),
           className,
@@ -404,11 +407,11 @@ export function Modal({
           <div className="flex items-start gap-3 border-b border-border px-5 py-4">
             {Icon && <span className="g-tile"><Icon className="h-5 w-5" /></span>}
             <div className="min-w-0 flex-1">
-              {title && <h2 className="font-display text-lg font-bold leading-tight">{title}</h2>}
+              {title && <h2 id={titleId} className="font-display text-lg font-bold leading-tight">{title}</h2>}
               {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
             </div>
             {!locked && (
-              <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 rounded-lg p-1.5 text-muted-foreground hover:bg-muted">
+              <button type="button" onClick={onClose} aria-label="Close" className="dlg-close -mr-2 -mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted">
                 <X className="h-4 w-4" />
               </button>
             )}
@@ -439,7 +442,7 @@ const PILL_TONES = {
 
 export function Pill({ tone = "muted", children, className }: { tone?: keyof typeof PILL_TONES; children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset", PILL_TONES[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset", PILL_TONES[tone], className)}>
       {children}
     </span>
   );
@@ -482,7 +485,7 @@ export const SideDialogContent = forwardRef<
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-lg p-1 text-muted-foreground opacity-80 hover:bg-muted hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring">
+      <DialogPrimitive.Close aria-label="Close" className="dlg-close absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full text-muted-foreground opacity-80 hover:bg-muted hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
@@ -518,7 +521,7 @@ export function RecordSplit({ title, listTo, rows, currentId, hrefOf, loading, c
       <aside className="rec-rail" aria-label={`${title} list`}>
         <div className="flex items-center gap-2 border-b border-border px-3 py-2">
           <Link to={listTo} className="min-w-0 flex-1 truncate font-display text-sm font-bold hover:text-primary">{title}</Link>
-          <span className="rounded-full bg-muted px-1.5 text-[11px] tabular-nums text-muted-foreground">{rows.length}</span>
+          <span className="rounded-full bg-muted px-1.5 text-xs tabular-nums text-muted-foreground">{rows.length}</span>
           {newAction}
         </div>
         <div className="border-b border-border p-2">

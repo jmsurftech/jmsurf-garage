@@ -88,10 +88,10 @@ function TankVisual({ tank }: { tank: Tank }) {
 function Detail({ label, value, hint, tone }: { label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: "danger" | "success" | "warning" }) {
   return (
     <div className="rounded-xl border border-border bg-background/60 p-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className={cn("mt-0.5 font-display text-lg font-bold tabular-nums leading-tight",
         tone === "danger" && "text-destructive", tone === "success" && "text-success", tone === "warning" && "text-warning")}>{value}</p>
-      {hint && <p className="mt-0.5 text-[11px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

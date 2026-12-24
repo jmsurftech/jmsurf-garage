@@ -39,7 +39,7 @@ const TONES: Record<StageDef["tone"], { chip: string; bar: string }> = {
 export function StageChip({ kind, stage }: { kind: KindDef; stage: string | null }) {
   const s = kind.stages?.find((x) => x.key === stage);
   if (!s) return stage ? <Pill>{stage}</Pill> : null;
-  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold", TONES[s.tone].chip)}>{s.label}</span>;
+  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold", TONES[s.tone].chip)}>{s.label}</span>;
 }
 
 /** Studio apps live in app_definitions; built-in ones in the registry. */
@@ -299,11 +299,11 @@ function Kanban({ kind, rows, labels, onOpen, onNew }: {
                 <button key={r.id} draggable onDragStart={() => setDrag(r.id)} onDragEnd={() => setDrag(null)} onClick={() => onOpen(r)}
                   className={cn("block w-full rounded-xl border border-border bg-card p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md", drag === r.id && "opacity-50")}>
                   <p className="text-sm font-semibold leading-snug">{r.title || "Untitled"}</p>
-                  {r.number && <p className="text-[11px] text-muted-foreground">{r.number}</p>}
+                  {r.number && <p className="text-xs text-muted-foreground">{r.number}</p>}
                   <div className="mt-2 space-y-1 text-xs text-muted-foreground">
                     {cardFields.map((f) => { const v = fieldValue(r, f); return v ? <div key={f.key} className="truncate"><FieldDisplay field={f} value={v} labels={labels} /></div> : null; })}
                   </div>
-                  {r.priority && ["High", "Urgent"].includes(r.priority) && <span className="mt-2 inline-block rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-bold text-destructive">{r.priority}</span>}
+                  {r.priority && ["High", "Urgent"].includes(r.priority) && <span className="mt-2 inline-block rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-bold text-destructive">{r.priority}</span>}
                 </button>
               ))}
             </div>
@@ -332,7 +332,7 @@ function Calendar({ kind, rows, onOpen, onNew }: { kind: KindDef; rows: AppRecor
         <p className="font-display font-semibold">{month.toLocaleDateString("en-KE", { month: "long", year: "numeric" })}</p>
         <button className="icon-btn" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label="Next month"><ChevronRight className="h-4 w-4" /></button>
       </div>
-      <div className="grid grid-cols-7 border-b border-border bg-muted/40 text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="grid grid-cols-7 border-b border-border bg-muted/40 text-center text-xs font-semibold text-muted-foreground">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="py-2">{d}</div>)}
       </div>
       <div className="grid grid-cols-7">
@@ -646,7 +646,7 @@ function Timeline({ recordId }: { recordId: string }) {
           <li key={e.id} className="relative">
             <span className={cn("absolute -left-[23px] top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full border-2 border-card", e.kind === "comment" ? "bg-primary" : "bg-muted-foreground")} />
             <p className="text-sm">{e.body}</p>
-            <p className="text-[11px] text-muted-foreground">{new Date(e.created_at).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}</p>
+            <p className="text-xs text-muted-foreground">{new Date(e.created_at).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}</p>
           </li>
         ))}
         {!events.length && <li className="text-sm text-muted-foreground"><History className="mr-1 inline h-4 w-4" />No activity yet.</li>}

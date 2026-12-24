@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { X, Check, Banknote, Smartphone, CreditCard, Phone, Wallet, Gift, Pencil } from "lucide-react";
+import { DialogBox } from "@/components/DialogBox";
 import { formatKES } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -48,7 +49,7 @@ export default function PaymentConfirmModal({ paymentMethod, total, customerName
 
   return (
     <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-card rounded-2xl w-full max-w-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
+      <DialogBox onClose={onClose} label="Confirm payment" className="bg-card rounded-2xl w-full max-w-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 border-b border-border">
           <div className="flex items-center gap-2">
             <meta.Icon className="w-5 h-5 text-primary" />
@@ -94,7 +95,7 @@ export default function PaymentConfirmModal({ paymentMethod, total, customerName
             </button>
           </div>
         </div>
-      </div>
+      </DialogBox>
     </div>
   );
 }

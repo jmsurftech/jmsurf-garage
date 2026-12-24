@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { scrollBehavior } from "@/lib/useDialog";
 import { useSearchParams } from "react-router-dom";
 import { StickyNote, Plus, Pin, PinOff, Bell, BellOff, Trash2, Check, Search, Tag, Palette, Mail, MessageSquare, Smartphone, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
@@ -27,7 +28,7 @@ export default function Notebook() {
 
   useEffect(() => {
     if (!focusId) return;
-    const t = setTimeout(() => { document.getElementById(`note-${focusId}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 300);
+    const t = setTimeout(() => { document.getElementById(`note-${focusId}`)?.scrollIntoView({ behavior: scrollBehavior(), block: "center" }); }, 300);
     return () => clearTimeout(t);
   }, [focusId, data.length]);
 
@@ -137,7 +138,7 @@ function NoteCard({ n, focus, onRemind, onUnfocus }: { n: Note; focus: boolean; 
         <IconBtn label="Colour" onClick={() => setColors(!colors)}><Palette className="h-4 w-4" /></IconBtn>
         <IconBtn label="Tag" onClick={() => setTagging(!tagging)}><Tag className="h-4 w-4" /></IconBtn>
         <IconBtn label={n.remind_at ? "Change reminder" : "Remind me"} onClick={onRemind}><Bell className="h-4 w-4" /></IconBtn>
-        <span className="ml-auto text-[11px] text-foreground/50">{new Date(n.updated_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span>
+        <span className="ml-auto text-xs text-foreground/50">{new Date(n.updated_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}</span>
         <IconBtn label="Delete" onClick={async () => { if (await confirmAction({ title: "Delete this note?", danger: true, confirmLabel: "Delete" })) void act.remove(n.id).catch((e) => toast.error(friendlyError(e))); }}><Trash2 className="h-4 w-4" /></IconBtn>
       </div>
     </article>

@@ -213,7 +213,7 @@ export function ItemTable({
               <col style={{ width: 40 }} />
             </colgroup>
             <thead>
-              <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border text-xs font-semibold text-muted-foreground">
                 <th />
                 <th className="px-3 py-2 text-left">Item details</th>
                 <th className="px-3 py-2 text-right">Quantity</th>
@@ -248,7 +248,7 @@ export function ItemTable({
                       value={l.description || ""}
                       onChange={(e) => set(i, { description: e.target.value })}
                       placeholder="Add a description to your item"
-                      className="mt-1 w-full resize-none rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs text-muted-foreground placeholder:text-muted-foreground/60 hover:border-input focus:border-primary focus:outline-none"
+                      className="mt-1 w-full resize-none rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs text-muted-foreground placeholder:text-muted-foreground hover:border-input focus:border-primary focus:outline-none"
                     />
                     {tracing && l.type !== "service" && productOf(l.item_id) && (
                       <TraceLink product={productOf(l.item_id)} quantity={l.quantity} lots={l.lots} serials={l.serials} locationId={stockLocationId}
@@ -257,8 +257,8 @@ export function ItemTable({
                   </td>
                   <td className="px-2 py-2">
                     <NumField min={0} step="any" value={l.quantity} onValue={(n) => set(i, { quantity: n })} className="fi h-9 w-full min-w-0 text-right" aria-label="Quantity" />
-                    {l.unit && <p className="mt-1 text-right text-[11px] text-muted-foreground">{l.unit}</p>}
-                    {warnStock && (() => { const p = productOf(l.item_id); return p && !isServiceItem(p) && l.quantity > Number(p.stock ?? 0) ? <p className="mt-1 text-right text-[11px] font-semibold text-destructive">Only {Number(p.stock ?? 0)} in stock</p> : null; })()}
+                    {l.unit && <p className="mt-1 text-right text-xs text-muted-foreground">{l.unit}</p>}
+                    {warnStock && (() => { const p = productOf(l.item_id); return p && !isServiceItem(p) && l.quantity > Number(p.stock ?? 0) ? <p className="mt-1 text-right text-xs font-semibold text-destructive">Only {Number(p.stock ?? 0)} in stock</p> : null; })()}
                   </td>
                   <td className="px-2 py-2">
                     <NumField min={0} step="any" value={l.rate} onValue={(n) => set(i, { rate: n })} className="fi h-9 w-full min-w-0 text-right tabular-nums" aria-label="Rate" />

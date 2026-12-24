@@ -8,7 +8,7 @@ import { formatLitres } from "@/lib/businessType";
 import { LocationPicker, DeliveryMap, distanceKm, type LatLng } from "@/components/maps/Maps";
 import { portal, getToken, setToken, PortalError, refillSizes, containerItems, type PortalShop, type PortalSize, type PortalCustomer } from "@/lib/portalApi";
 import { OrbSpinner } from "@/components/orbs";
-import { confirmAction } from "@/components/books/confirm";
+import { confirmAction, showNotice } from "@/components/books/confirm";
 
 const STATUS: Record<string, { label: string; tone: string }> = {
   new: { label: "Received", tone: "bg-sky-100 text-sky-800" },
@@ -66,7 +66,7 @@ function Shell({ shop, children, staffLogin }: { shop?: PortalShop; children: Re
           {shop?.phone && <a href={`tel:${shop.phone}`} className="ml-auto rounded-xl border border-border bg-card p-2.5" aria-label="Call the shop"><Phone className="h-4 w-4" /></a>}
         </header>
         {children}
-        <p className="py-6 text-center text-[11px] text-muted-foreground">
+        <p className="py-6 text-center text-xs text-muted-foreground">
           Powered by JMSURF TECHNOLOGIES
           {staffLogin && <> · <a href={staffLogin} className="hover:underline">Staff sign in</a></>}
         </p>
@@ -216,7 +216,7 @@ function Account({ slug, shop, sizes, onSignOut }: { slug: string; shop: PortalS
             ["profile", "Account", User],
           ] as const).map(([k, label, Icon]) => (
             <button key={k} type="button" onClick={() => setTab(k)}
-              className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium ${tab === k ? "text-sky-600" : "text-muted-foreground"}`}>
+              className={`relative flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium ${tab === k ? "text-sky-600" : "text-muted-foreground"}`}>
               <Icon className="h-5 w-5" />{label}
               {k === "orders" && openCount > 0 && <span className="absolute right-[30%] top-1.5 h-2 w-2 rounded-full bg-orange-500" />}
               {k === "help" && unreadTickets > 0 && <span className="absolute right-[30%] top-1.5 h-2 w-2 rounded-full bg-orange-500" />}
@@ -370,7 +370,7 @@ function MyOrders({ slug, orders, onChange }: { slug: string; orders: any[]; onC
   const cancel = async (id: string) => {
     if (!(await confirmAction({ title: "Cancel this order?", danger: true, confirmLabel: "Cancel order" }))) return;
     setBusy(id);
-    try { await portal(slug, "cancel", { order_id: id }); onChange(); } catch (e: any) { alert(e.message); } finally { setBusy(null); }
+    try { await portal(slug, "cancel", { order_id: id }); onChange(); } catch (e: any) { void showNotice({ title: "Not cancelled", message: e.message, danger: true }); } finally { setBusy(null); }
   };
   return (
     <div className="space-y-3 px-4">
@@ -396,7 +396,7 @@ function MyOrders({ slug, orders, onChange }: { slug: string; orders: any[]; onC
             {o.rider_lat != null && o.lat != null && ["assigned", "on_the_way"].includes(o.status) && (
               <div className="mt-3 space-y-1">
                 <DeliveryMap to={{ lat: Number(o.lat), lng: Number(o.lng) }} me={{ lat: Number(o.rider_lat), lng: Number(o.rider_lng) }} label="You" className="h-52" showNavigate={false} />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Blue dot: your rider, {distanceKm({ lat: Number(o.rider_lat), lng: Number(o.rider_lng) }, { lat: Number(o.lat), lng: Number(o.lng) }).toFixed(1)} km away · updated {Math.max(0, Math.round((Date.now() - new Date(o.rider_seen_at).getTime()) / 60000))} min ago
                 </p>
               </div>
@@ -504,7 +504,7 @@ function MyTickets({ slug, shop, orders, onUnread }: { slug: string; shop: Porta
               {last && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{last.from === "customer" ? "You: " : ""}{last.body}</p>}
               <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                 {new Date(t.last_message_at).toLocaleString()}
-                {t.unread_by_requester && <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">New reply</span>}
+                {t.unread_by_requester && <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-white">New reply</span>}
               </p>
             </button>
           );
@@ -577,13 +577,13 @@ function TicketThread({ slug, shop, ticket: t, onBack, onSent }: { slug: string;
       </div>
       <div className="space-y-2">
         {t.messages.map((m: any) => m.from === "system" ? (
-          <p key={m.id} className="text-center text-[11px] text-muted-foreground">{m.body} · {new Date(m.at).toLocaleString()}</p>
+          <p key={m.id} className="text-center text-xs text-muted-foreground">{m.body} · {new Date(m.at).toLocaleString()}</p>
         ) : (
           <div key={m.id} className={`flex ${m.from === "customer" ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm ${m.from === "customer" ? "rounded-br-md bg-sky-600 text-white" : "rounded-bl-md border border-border bg-card"}`}>
-              {m.from !== "customer" && <p className="mb-0.5 text-[11px] font-semibold text-sky-700">{m.name || shop.name}</p>}
+              {m.from !== "customer" && <p className="mb-0.5 text-xs font-semibold text-sky-700">{m.name || shop.name}</p>}
               <p className="whitespace-pre-wrap break-words">{m.body}</p>
-              <p className={`mt-1 text-[10px] ${m.from === "customer" ? "text-white/70" : "text-muted-foreground"}`}>{new Date(m.at).toLocaleString()}</p>
+              <p className={`mt-1 text-xs ${m.from === "customer" ? "text-white/70" : "text-muted-foreground"}`}>{new Date(m.at).toLocaleString()}</p>
             </div>
           </div>
         ))}
@@ -599,7 +599,7 @@ function TicketThread({ slug, shop, ticket: t, onBack, onSent }: { slug: string;
 }
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-2xl border border-border bg-card p-3"><p className="text-[11px] text-muted-foreground">{label}</p><p className="truncate font-display text-base font-bold">{value}</p></div>
+  <div className="rounded-2xl border border-border bg-card p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="truncate font-display text-base font-bold">{value}</p></div>
 );
 
 function Profile({ slug, customer, onSaved, onSignOut }: { slug: string; customer: PortalCustomer; onSaved: () => void; onSignOut: () => void }) {

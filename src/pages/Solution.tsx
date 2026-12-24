@@ -58,10 +58,10 @@ export default function Solution() {
           <div className="lx-grain" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
             <div>
-              <Link to="/solutions" className="text-[11px] font-bold uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground">← All modules</Link>
+              <Link to="/solutions" className="text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground hover:text-foreground">← All modules</Link>
               <div className="mt-6 flex items-center gap-3">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg" style={{ background: m.color, boxShadow: `0 16px 30px -14px ${m.color}` }}><m.icon className="h-6 w-6" /></span>
-                <span className="text-[11px] font-bold uppercase tracking-[0.3em]" style={{ color: m.color }}>{m.category}</span>
+                <span className="text-xs font-bold uppercase tracking-[0.3em]" style={{ color: m.color }}>{m.category}</span>
               </div>
               <motion.h1 initial={{ opacity: 0, y: 20, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.8 }}
                 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[0.98] tracking-tight sm:text-7xl">
@@ -78,7 +78,7 @@ export default function Solution() {
                 )}
                 <Link to="/pricing" className="inline-flex items-center justify-center rounded-full bg-card/70 px-6 py-3.5 font-display text-[15px] font-bold ring-1 ring-border backdrop-blur hover:bg-muted">See prices</Link>
               </div>
-              <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+              <p className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
                 {["14 days free", "No card", m.included ? "In every plan" : m.category].map((t) => <span key={t} className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5" style={{ color: m.color }} />{t}</span>)}
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function Solution() {
             {[[prev, "Previous module"], [next, "Next module"]].map(([x, l]: any, i) => (
               <Link key={l} to={`/solutions/${x.key}`} className={cn("group flex items-center gap-4 px-4 py-8 transition-colors hover:bg-muted/40 sm:px-6", i === 1 && "sm:justify-end sm:text-right")}>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white" style={{ background: x.color }}><x.icon className="h-5 w-5" /></span>
-                <span className={cn(i === 1 && "sm:order-first")}><span className="block text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">{l}</span><b className="font-display text-lg">{x.name}</b></span>
+                <span className={cn(i === 1 && "sm:order-first")}><span className="block text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">{l}</span><b className="font-display text-lg">{x.name}</b></span>
               </Link>
             ))}
           </div>

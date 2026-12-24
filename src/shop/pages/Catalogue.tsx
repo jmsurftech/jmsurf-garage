@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { scrollBehavior } from "@/lib/useDialog";
 import { Link, useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, X, ChevronRight, PackageSearch } from "lucide-react";
 import ShopLayout, { PageBanner } from "../ShopLayout";
@@ -103,11 +104,11 @@ export default function Catalogue({ servicesOnly = false }: { servicesOnly?: boo
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{paged.rows.map((i) => <ProductCard key={i.id} item={i} />)}</div>
                 {paged.total > paged.pageSize && (
                   <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-                    <button disabled={paged.page <= 1} onClick={() => { paged.setPage(paged.page - 1); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-full border border-border px-4 py-2 text-sm font-semibold disabled:opacity-40">Previous</button>
+                    <button disabled={paged.page <= 1} onClick={() => { paged.setPage(paged.page - 1); window.scrollTo({ top: 0, behavior: scrollBehavior() }); }} className="rounded-full border border-border px-4 py-2 text-sm font-semibold disabled:opacity-40">Previous</button>
                     {Array.from({ length: Math.ceil(paged.total / paged.pageSize) }, (_, i) => i + 1).filter((n) => Math.abs(n - paged.page) <= 2 || n === 1 || n === Math.ceil(paged.total / paged.pageSize)).map((n) => (
-                      <button key={n} onClick={() => { paged.setPage(n); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`h-10 w-10 rounded-full text-sm font-semibold ${n === paged.page ? "bg-primary text-primary-foreground" : "border border-border hover:border-primary"}`}>{n}</button>
+                      <button key={n} onClick={() => { paged.setPage(n); window.scrollTo({ top: 0, behavior: scrollBehavior() }); }} className={`h-10 w-10 rounded-full text-sm font-semibold ${n === paged.page ? "bg-primary text-primary-foreground" : "border border-border hover:border-primary"}`}>{n}</button>
                     ))}
-                    <button disabled={paged.page * paged.pageSize >= paged.total} onClick={() => { paged.setPage(paged.page + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-full border border-border px-4 py-2 text-sm font-semibold disabled:opacity-40">Next</button>
+                    <button disabled={paged.page * paged.pageSize >= paged.total} onClick={() => { paged.setPage(paged.page + 1); window.scrollTo({ top: 0, behavior: scrollBehavior() }); }} className="rounded-full border border-border px-4 py-2 text-sm font-semibold disabled:opacity-40">Next</button>
                     <span className="w-full text-center text-xs text-muted-foreground">Showing {(paged.page - 1) * paged.pageSize + 1}–{Math.min(paged.total, paged.page * paged.pageSize)} of {paged.total}</span>
                   </div>
                 )}

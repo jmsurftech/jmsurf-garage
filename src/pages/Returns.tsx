@@ -280,7 +280,7 @@ export default function Returns() {
                     <td className="num">
                       {r.exchange_transaction_id ? (
                         <span className="font-semibold">{Number(r.balance) >= 0 ? <span className="text-success">+{formatKES(Number(r.balance))}</span> : <span className="text-destructive">−{formatKES(-Number(r.balance))}</span>}
-                          <span className="block text-[11px] font-normal text-muted-foreground">Exchange</span></span>
+                          <span className="block text-xs font-normal text-muted-foreground">Exchange</span></span>
                       ) : <span className="font-semibold text-destructive">−{formatKES(Number(r.refund_amount))}</span>}
                     </td>
                   </tr>
@@ -298,7 +298,7 @@ export default function Returns() {
         footer={sale && (
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
             <div className="mr-auto">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{!chosen ? "Pick items coming back" : customerPays ? "Customer pays" : difference === 0 ? "Even swap" : "Give back"}</p>
+              <p className="text-xs font-semibold text-muted-foreground">{!chosen ? "Pick items coming back" : customerPays ? "Customer pays" : difference === 0 ? "Even swap" : "Give back"}</p>
               <p className={cn("font-display text-3xl font-bold tabular-nums", customerPays ? "text-success" : difference < 0 ? "text-destructive" : "")}>{formatKES(Math.abs(difference))}</p>
             </div>
             <Button variant="outline" size="lg" onClick={() => setSale(null)} disabled={busy}>Cancel</Button>
@@ -322,7 +322,7 @@ export default function Returns() {
 
             <div className={cn("grid gap-5", mode === "exchange" && "lg:grid-cols-2")}>
               <section>
-                <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">Coming back</h3>
+                <h3 className="mb-2 text-sm font-bold text-muted-foreground">Coming back</h3>
                 <div className="grid gap-2">
                   {saleLines.map((l) => {
                     const k = lineKey(l);
@@ -350,7 +350,7 @@ export default function Returns() {
 
               {mode === "exchange" && (
                 <section>
-                  <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">Taking instead</h3>
+                  <h3 className="mb-2 text-sm font-bold text-muted-foreground">Taking instead</h3>
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <input className="fi h-12 pl-10 text-base" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search or scan a product" />
@@ -389,7 +389,7 @@ export default function Returns() {
 
             {chosen && difference !== 0 && (
               <section>
-                <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted-foreground">{customerPays ? "Customer pays by" : "Give back by"}</h3>
+                <h3 className="mb-2 text-sm font-bold text-muted-foreground">{customerPays ? "Customer pays by" : "Give back by"}</h3>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                   {methods.map((m) => (
                     <button key={m.value} type="button" onClick={() => setMethod(m.value)}

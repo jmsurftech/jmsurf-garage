@@ -19,8 +19,8 @@ export default function ProductCard({ item }: { item: CatalogueItem }) {
       <Link to={`/shop/p/${item.id}`} className="relative block aspect-square overflow-hidden bg-muted/50">
         {item.images[0] ? <img src={item.images[0]} alt={item.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
           : <span className="flex h-full w-full items-center justify-center text-muted-foreground/40"><BrandIcon className="h-12 w-12" /></span>}
-        {off > 0 ? <span className="absolute left-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-[10px] font-bold uppercase text-white">-{off}%</span>
-          : item.featured && <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">Featured</span>}
+        {off > 0 ? <span className="absolute left-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-white">-{off}%</span>
+          : item.featured && <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">Featured</span>}
         {out && <span className="absolute inset-x-0 bottom-0 bg-foreground/70 py-1 text-center text-xs font-semibold text-background">Out of stock</span>}
       </Link>
       <div className="flex flex-1 flex-col p-3">

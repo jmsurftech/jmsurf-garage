@@ -70,7 +70,7 @@ export default function CompanyActivity({ tenantId }: { tenantId: string }) {
           {(data?.notes || []).map((n) => (
             <li key={n.id} className="group rounded-xl border border-border p-3">
               <p className="whitespace-pre-wrap break-words text-sm">{n.body}</p>
-              <div className="mt-1.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+              <div className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
                 <span>{n.author_id ? names[n.author_id] || "Platform owner" : "Platform owner"} · {format(new Date(n.created_at), "d MMM yyyy, HH:mm")}</span>
                 <button className="ml-auto rounded p-1 opacity-60 hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100" onClick={() => void remove(n.id)} aria-label="Delete note"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
@@ -93,7 +93,7 @@ export default function CompanyActivity({ tenantId }: { tenantId: string }) {
                       <p className="text-sm font-medium">{actionLabel(a.action)}</p>
                       {detailText(a, names) && <p className="truncate text-xs text-muted-foreground" title={detailText(a, names)}>{detailText(a, names)}</p>}
                     </div>
-                    <div className="shrink-0 text-right text-[11px] text-muted-foreground">
+                    <div className="shrink-0 text-right text-xs text-muted-foreground">
                       <p>{format(new Date(a.created_at), "d MMM yyyy, HH:mm")}</p>
                       <p className="max-w-[140px] truncate">{a.admin_id ? names[a.admin_id] || "Platform owner" : "System"}</p>
                     </div>

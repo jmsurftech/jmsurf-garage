@@ -165,7 +165,7 @@ export default function CheckIn() {
                       <p className="text-xs text-muted-foreground">{when(j.created_at, false)}{j.mileage_in ? ` · ${Number(j.mileage_in).toLocaleString()} km` : ""} · {money(j.approved_total)}</p>
                     </div>
                     <JobStatusPill status={j.status} />
-                    {j.status === "collected" && <button type="button" className="text-[11px] font-medium text-primary" onClick={() => { set("comeback_of", j.id); set("job_type", "warranty"); }}>Comeback</button>}
+                    {j.status === "collected" && <button type="button" className="text-xs font-medium text-primary" onClick={() => { set("comeback_of", j.id); set("job_type", "warranty"); }}>Comeback</button>}
                   </div>
                 ))}
               </div>
@@ -218,14 +218,14 @@ export default function CheckIn() {
                 <button key={side} type="button" onClick={() => { photoLabel.current = side; photoInput.current?.click(); }}
                   className={cn("relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden rounded-xl border text-xs", p ? "border-success" : "border-dashed border-border text-muted-foreground")}>
                   {p ? <img src={URL.createObjectURL(p.file)} alt={side} className="absolute inset-0 h-full w-full object-cover" /> : <Camera className="mb-1 h-5 w-5" />}
-                  <span className="relative z-10 rounded bg-black/50 px-1 text-[10px] text-white">{side}</span>
+                  <span className="relative z-10 rounded bg-black/50 px-1 text-xs text-white">{side}</span>
                 </button>
               );
             })}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <button type="button" className="text-xs font-medium text-primary" onClick={() => { photoLabel.current = "Extra"; photoInput.current?.click(); }}>+ Another photo</button>
-            {photos.filter((p) => !PHOTO_SIDES.includes(p.label)).map((p, i) => <span key={i} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 text-[11px]">Extra {i + 1}<button type="button" onClick={() => setPhotos((x) => x.filter((y) => y !== p))}><X className="h-3 w-3" /></button></span>)}
+            {photos.filter((p) => !PHOTO_SIDES.includes(p.label)).map((p, i) => <span key={i} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 text-xs">Extra {i + 1}<button type="button" onClick={() => setPhotos((x) => x.filter((y) => y !== p))} aria-label="Remove photo"><X className="h-3 w-3" /></button></span>)}
           </div>
         </Panel>
 

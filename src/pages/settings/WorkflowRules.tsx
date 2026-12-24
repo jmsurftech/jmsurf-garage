@@ -172,7 +172,7 @@ export default function WorkflowRules({ canManage }: { canManage: boolean }) {
                   <p className="text-xs text-muted-foreground">{summary(r)}{r.conditions?.length ? ` · ${r.conditions.length} condition${r.conditions.length === 1 ? "" : "s"}` : ""}</p>
                   <div className="mt-1 flex flex-wrap gap-1">
                     {(r.actions || []).map((a, i) => <Pill key={i} tone="info">{ACTION_LABEL[a.type]?.[0] || a.type}</Pill>)}
-                    {r.last_run_at && <span className="text-[11px] text-muted-foreground">Ran {r.run_count} time{r.run_count === 1 ? "" : "s"}, last {when(r.last_run_at)}</span>}
+                    {r.last_run_at && <span className="text-xs text-muted-foreground">Ran {r.run_count} time{r.run_count === 1 ? "" : "s"}, last {when(r.last_run_at)}</span>}
                     {r.last_status && r.last_status !== "ok" && <Pill tone={r.last_status === "failed" ? "danger" : "warning"}>{r.last_status}</Pill>}
                   </div>
                 </div>
@@ -379,7 +379,7 @@ function RuleEditor({ rule, tenantId, onClose, onSaved }: { rule: Rule; tenantId
           })}
           <div className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
             <p className="mb-1.5 font-medium text-foreground">Placeholders</p>
-            <div className="flex flex-wrap gap-1">{placeholders.map((p) => <button key={p} type="button" className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] hover:bg-primary/10" onClick={() => { void navigator.clipboard?.writeText(`{{${p}}}`); toast.success(`Copied {{${p}}}`); }}>{`{{${p}}}`}</button>)}</div>
+            <div className="flex flex-wrap gap-1">{placeholders.map((p) => <button key={p} type="button" className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs hover:bg-primary/10" onClick={() => { void navigator.clipboard?.writeText(`{{${p}}}`); toast.success(`Copied {{${p}}}`); }}>{`{{${p}}}`}</button>)}</div>
             <p className="mt-1.5">Any field of the record also works, e.g. {"{{reference}}"}. The demo company never sends email, SMS or webhooks.</p>
           </div>
         </section>

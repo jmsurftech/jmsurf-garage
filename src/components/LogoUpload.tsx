@@ -139,7 +139,7 @@ export default function LogoUpload() {
           <p className="text-sm text-muted-foreground">
             {uploading ? "Uploading..." : "Drag & drop or click to upload"}
           </p>
-          <p className="text-xs text-muted-foreground/60">PNG, JPG up to 2MB</p>
+          <p className="text-xs text-muted-foreground">PNG, JPG up to 2MB</p>
         </div>
       )}
 

@@ -140,7 +140,7 @@ export function LineEditor({ run, slip, emp, onClose, onSaved }: { run: any; sli
             </div>
           </div>
           <div className="h-fit rounded-2xl border border-border bg-muted/30 p-3 lg:sticky lg:top-0">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">This month</p>
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">This month</p>
             <table className="w-full text-sm"><tbody>{preview.filter(([, v, strong]) => strong || v !== 0).map(([l, v, strong]) => (
               <tr key={l} className={cn(strong && "font-bold")}><td className="py-0.5">{l}</td><td className="py-0.5 text-right tabular-nums">{money(v)}</td></tr>
             ))}</tbody></table>

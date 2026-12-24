@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { formatKES } from "@/lib/format";
+import { DialogBox } from "@/components/DialogBox";
 import { cn } from "@/lib/utils";
 import { X, Smartphone, Banknote, CreditCard, Wallet, Check, Phone } from "lucide-react";
 
@@ -51,10 +52,10 @@ export default function SplitPaymentModal({ total, onConfirm, onClose }: SplitPa
 
   return (
     <div className="fixed inset-0 z-50 bg-foreground/40 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-card rounded-2xl w-full max-w-md max-h-[85vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
+      <DialogBox onClose={onClose} label="Split payment" className="bg-card rounded-2xl w-full max-w-md max-h-[85vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-display font-bold text-lg">Split Payment</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -76,7 +77,7 @@ export default function SplitPaymentModal({ total, onConfirm, onClose }: SplitPa
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold">{formatKES(p.amount)}</span>
-                      <button onClick={() => removePayment(i)} className="text-destructive hover:bg-destructive/10 rounded p-1">
+                      <button onClick={() => removePayment(i)} className="text-destructive hover:bg-destructive/10 rounded p-1" aria-label="Close">
                         <X className="w-3 h-3" />
                       </button>
                     </div>
@@ -128,7 +129,7 @@ export default function SplitPaymentModal({ total, onConfirm, onClose }: SplitPa
             <Check className="w-4 h-4" /> {canConfirm ? "Confirm Split Payment" : `Allocate remaining ${formatKES(remaining)}`}
           </button>
         </div>
-      </div>
+      </DialogBox>
     </div>
   );
 }

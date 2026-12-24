@@ -88,7 +88,7 @@ export default function ShopLanding({ shop, sizes: catalogue, site, orderHref, s
         <FloatOrb state="listening" scale={2.6} className="-right-10 bottom-10 opacity-50" delay={2.2} />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-28 sm:px-6 lg:grid-cols-2 lg:pb-16 lg:pt-32">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur">
               <Droplets className="h-3.5 w-3.5" /> {site.tagline}
             </span>
             <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{site.headline}</h1>
@@ -123,7 +123,7 @@ export default function ShopLanding({ shop, sizes: catalogue, site, orderHref, s
             )}
             {site.show_prices && sizes.length > 0 && (
               <div className="absolute -bottom-4 left-1/2 w-[88%] -translate-x-1/2 rounded-2xl bg-white p-3 text-slate-800 shadow-2xl sm:-left-6 sm:w-auto sm:translate-x-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">20 litres from</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">20 litres from</p>
                 <p className="font-display text-2xl font-extrabold" style={{ color: a.solid }}>
                   {formatKES(sizes.reduce((m, s) => (s.litres === 20 ? s.price : m), sizes[sizes.length - 1].price))}
                 </p>
@@ -140,7 +140,7 @@ export default function ShopLanding({ shop, sizes: catalogue, site, orderHref, s
           <FloatOrb state="solving" scale={1.6} color={a.solid} className="right-2 top-6 hidden opacity-50 sm:block" />
           <FloatOrb state="composing" scale={1.2} color={a.to} className="left-2 top-16 hidden opacity-45 md:block" delay={2} />
           <div className="relative text-center">
-            <p className="text-sm font-semibold uppercase tracking-wider" style={{ color: a.solid }}>Refill prices</p>
+            <p className="text-sm font-semibold" style={{ color: a.solid }}>Refill prices</p>
             <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Pick your size</h2>
           </div>
           <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -169,7 +169,7 @@ export default function ShopLanding({ shop, sizes: catalogue, site, orderHref, s
         <Wave fill="#ffffff" flip />
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <div className="text-center">
-            <p className="text-sm font-semibold uppercase tracking-wider" style={{ color: a.text }}>How it works</p>
+            <p className="text-sm font-semibold" style={{ color: a.text }}>How it works</p>
             <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Water at your door in 3 steps</h2>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -196,7 +196,7 @@ export default function ShopLanding({ shop, sizes: catalogue, site, orderHref, s
         <section className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <FloatOrb state="searching" scale={1.4} color={a.solid} className="left-4 top-8 hidden opacity-50 sm:block" delay={0.8} />
           <div className="relative text-center">
-            <p className="text-sm font-semibold uppercase tracking-wider" style={{ color: a.solid }}>Why {shop.name}</p>
+            <p className="text-sm font-semibold" style={{ color: a.solid }}>Why {shop.name}</p>
             <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Water you can trust</h2>
           </div>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

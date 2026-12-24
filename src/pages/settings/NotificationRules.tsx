@@ -95,7 +95,7 @@ export default function NotificationRules({ canManage }: { canManage: boolean })
                 {CHANNELS.map((c) => (
                   <th key={c.key} className="w-24 text-center">
                     <span className="inline-flex flex-col items-center gap-1"><c.icon className="h-4 w-4 text-primary" />{c.label}
-                      {canManage && <span className="flex gap-1 text-[10px] font-normal normal-case"><button type="button" className="underline-offset-2 hover:underline" onClick={() => column(c.key, true)}>all</button>·<button type="button" className="underline-offset-2 hover:underline" onClick={() => column(c.key, false)}>none</button></span>}
+                      {canManage && <span className="flex gap-1 text-xs font-normal normal-case"><button type="button" className="underline-offset-2 hover:underline" onClick={() => column(c.key, true)}>all</button>·<button type="button" className="underline-offset-2 hover:underline" onClick={() => column(c.key, false)}>none</button></span>}
                     </span>
                   </th>
                 ))}
@@ -104,7 +104,7 @@ export default function NotificationRules({ canManage }: { canManage: boolean })
             <tbody>
               <PagedRows rows={groups} colSpan={CHANNELS.length + 1}>{(pageRows) => pageRows.map((g) => (
                 <Fragment key={g}>
-                  <tr className="bg-muted/40"><td colSpan={5} className="py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{g}</td></tr>
+                  <tr className="bg-muted/40"><td colSpan={5} className="py-1.5 text-xs font-bold text-muted-foreground">{g}</td></tr>
                   {EVENTS.filter((e) => e.group === g).map((e) => (
                     <tr key={e.key}>
                       <td className="text-sm">{e.label}</td>
@@ -113,7 +113,7 @@ export default function NotificationRules({ canManage }: { canManage: boolean })
                         return (
                           <td key={c.key} className="text-center">
                             <button type="button" disabled={!canManage} onClick={() => flip(e.key, c.key)} aria-pressed={on} aria-label={`${c.label}: ${e.label}`}
-                              className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-colors", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground/50 hover:border-primary/50")}>
+                              className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg border transition-colors", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary/50")}>
                               <c.icon className="h-3.5 w-3.5" />
                             </button>
                           </td>

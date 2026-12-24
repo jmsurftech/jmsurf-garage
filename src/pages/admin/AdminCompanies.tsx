@@ -154,7 +154,7 @@ function AddCompanyModal({ open, onClose, plans, onDone }: { open: boolean; onCl
       </>}>
       <div className="space-y-5">
         <section className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Owner login</p>
+          <p className="text-xs font-semibold text-primary">Owner login</p>
           <Segmented value={mode} onChange={(v) => setMode(v as "new" | "existing")} options={[{ value: "new", label: "New owner" }, { value: "existing", label: "Existing login" }]} />
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Email" required><input className="fi" type="email" placeholder="Enter email" value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
@@ -162,7 +162,7 @@ function AddCompanyModal({ open, onClose, plans, onDone }: { open: boolean; onCl
           </div>
         </section>
         <section className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Business</p>
+          <p className="text-xs font-semibold text-primary">Business</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Business name" required className="sm:col-span-2"><input className="fi" placeholder="Enter business name" value={f.business_name} onChange={(e) => set("business_name", e.target.value)} /></Field>
             <Field label="Contact person"><input className="fi" placeholder="Enter name" value={f.contact_name} onChange={(e) => set("contact_name", e.target.value)} /></Field>
@@ -173,7 +173,7 @@ function AddCompanyModal({ open, onClose, plans, onDone }: { open: boolean; onCl
           </div>
         </section>
         <section className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Plan</p>
+          <p className="text-xs font-semibold text-primary">Plan</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Plan"><select className="fi" value={plan} onChange={(e) => set("plan_id", e.target.value)}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name} — KSh {Number(p.price_monthly).toLocaleString()}/mo</option>)}</select></Field>
             <Field label="Billing cycle"><select className="fi" value={f.billing_cycle} onChange={(e) => set("billing_cycle", e.target.value)}><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annually">Annually</option></select></Field>

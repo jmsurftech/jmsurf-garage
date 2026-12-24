@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { confirmAction } from "@/components/books/confirm";
 import { MessageSquare, MessageCircle, Send, Save, Wallet, ExternalLink, CheckCircle2, QrCode, Inbox, Unlink, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -48,7 +49,7 @@ export default function MessagingSettingsTab({ canManage, hideSms }: { canManage
   }, [chatMode]);
 
   const chatAction = async (action: "link" | "inbox" | "unlink") => {
-    if (action === "unlink" && !window.confirm("Unlink this WhatsApp number? Documents stop going out on WhatsApp.")) return;
+    if (action === "unlink" && !(await confirmAction({ title: "Unlink this WhatsApp number?", message: "Documents stop going out on WhatsApp.", confirmLabel: "Unlink", danger: true }))) return;
     setChatBusy(action);
     const u = new URL(window.location.href); u.searchParams.set("tab", "sms"); u.searchParams.set("chat", "back");
     const tab = action === "inbox" ? window.open("about:blank", "_blank") : null;

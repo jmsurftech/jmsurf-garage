@@ -118,7 +118,7 @@ export default function AdminRemindersPanel() {
                 </button>
               ))}
             </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">Uses the SMS & WhatsApp keys. SMS: Kenyan numbers only.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Uses the SMS & WhatsApp keys. SMS: Kenyan numbers only.</p>
           </div>
           <div>
             <p className="mb-2 text-sm font-medium">When</p>
@@ -137,7 +137,7 @@ export default function AdminRemindersPanel() {
         </Panel>
 
         <Panel title="Message wording" icon={MessageSquare} bodyClassName="space-y-3">
-          <p className="break-words text-[11px] text-muted-foreground">Placeholders: {"{name} {company} {kind} {plan} {days} {dayword} {date} {link} {support}"}</p>
+          <p className="break-words text-xs text-muted-foreground">Placeholders: {"{name} {company} {kind} {plan} {days} {dayword} {date} {link} {support}"}</p>
           <Field label="Before it ends"><textarea className="fi" rows={3} value={cfg.templates.before} onChange={(e) => setTpl("before", e.target.value)} /></Field>
           <Field label="On the day it expires"><textarea className="fi" rows={2} value={cfg.templates.today} onChange={(e) => setTpl("today", e.target.value)} /></Field>
           <Field label="After it expired"><textarea className="fi" rows={3} value={cfg.templates.after} onChange={(e) => setTpl("after", e.target.value)} /></Field>
@@ -154,7 +154,7 @@ export default function AdminRemindersPanel() {
               <tbody>
                 <PagedRows rows={(due.data || [])} colSpan={5}>{(pageRows) => pageRows.map((r: any) => (
                   <tr key={r.tenant_id}>
-                    <td><p className="font-medium">{r.shop}</p><p className="font-mono text-[11px] text-muted-foreground">{r.slug}</p></td>
+                    <td><p className="font-medium">{r.shop}</p><p className="font-mono text-xs text-muted-foreground">{r.slug}</p></td>
                     <td><span className="text-sm">{r.plan || "—"}</span> <StatusPill status={r.status} /></td>
                     <td className={cn("whitespace-nowrap text-sm", r.days < 0 ? "text-destructive" : r.days <= 3 ? "text-warning" : "")}>
                       {r.days === 0 ? "Today" : r.days > 0 ? `in ${r.days} day${r.days === 1 ? "" : "s"}` : `${-r.days} day${r.days === -1 ? "" : "s"} ago`}

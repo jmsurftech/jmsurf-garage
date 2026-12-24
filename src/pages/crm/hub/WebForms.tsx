@@ -113,7 +113,7 @@ export default function WebForms() {
 
       <Modal open={!!code} onClose={() => setCode(null)} size="lg" icon={Code2} title="Put this form on your website" description="Paste this into the page's HTML. Style it with your site's own CSS (class dash-lead-form)."
         footer={<Button onClick={() => { void navigator.clipboard?.writeText(embedCode(code)); toast.success("Code copied"); }}><Copy /> Copy code</Button>}>
-        {code && <pre className="max-h-[60vh] overflow-auto rounded-xl bg-muted p-3 text-[11px] leading-relaxed">{embedCode(code)}</pre>}
+        {code && <pre className="max-h-[60vh] overflow-auto rounded-xl bg-muted p-3 text-xs leading-relaxed">{embedCode(code)}</pre>}
       </Modal>
     </div>
   );

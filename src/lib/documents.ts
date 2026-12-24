@@ -7,6 +7,7 @@
 //   downloadDocument(spec)  -> saves a PDF file with the same layout
 // ---------------------------------------------------------------------------
 import { formatKES, currencyCode } from "@/lib/format";
+import { showNotice } from "@/components/books/confirm";
 
 export type DocBusiness = {
   name: string;
@@ -192,7 +193,7 @@ ${opts.toolbar ? `<div class="bar"><button class="main" onclick="window.print()"
 /** Opens the document on screen (new tab) with Print and Save as PDF buttons. */
 export function openDocument(spec: DocSpec) {
   const w = window.open("", "_blank");
-  if (!w) { alert("Allow pop-ups for this site to view documents."); return; }
+  if (!w) { void showNotice({ title: "Allow pop-ups to view documents", message: "Your browser blocked the new tab. Allow pop-ups for this site, then try again." }); return; }
   w.document.open();
   w.document.write(documentHtml(spec, { toolbar: true }));
   w.document.close();

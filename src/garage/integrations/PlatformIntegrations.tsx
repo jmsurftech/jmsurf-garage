@@ -89,7 +89,7 @@ export default function PlatformIntegrations() {
                     value={values[n] ?? (c.secret ? "" : c.value || "")}
                     onChange={(e) => setValues((v) => ({ ...v, [n]: e.target.value }))}
                     placeholder={env ? "Set in the server environment" : c.source === "saved" && c.secret ? "Saved (type to replace, clear the field and save to remove)" : `Enter the ${c.label.toLowerCase()}`} />
-                  <span className="block text-[11px] text-muted-foreground">Issued by {c.issuer} · env {n}</span>
+                  <span className="block text-xs text-muted-foreground">Issued by {c.issuer} · env {n}</span>
                 </label>
               );
             })}

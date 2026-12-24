@@ -109,7 +109,7 @@ export default function Employees() {
                 <td data-label="Department">{deptName.get(e.department_id || "") || "—"}</td>
                 <td data-label="Phone">{e.phone || "—"}</td>
                 <td data-label="Type" className="capitalize">{String(e.employment_type || "").replace("_", " ")}</td>
-                <td data-label="Status"><span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", EMP_STATUS[e.status])}>{e.status.replace("_", " ")}</span></td>
+                <td data-label="Status"><span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold capitalize", EMP_STATUS[e.status])}>{e.status.replace("_", " ")}</span></td>
                 <td data-label="Basic pay" className="num">{pay(Number(e.basic_salary))}</td>
               </tr>
             ))}</tbody>
@@ -127,7 +127,7 @@ export default function Employees() {
                   <li key={e.id}><button onClick={() => navigate(`/hrm/employees/${e.id}`)} className="flex w-full items-center gap-3 py-2.5 text-left hover:text-primary">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xs font-bold text-primary">{e.first_name.charAt(0)}{e.last_name.charAt(0)}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate font-medium">{fullName(e)}</span><span className="block truncate text-xs text-muted-foreground">{desName.get(e.designation_id || "") || "No job title"}</span></span>
-                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", EMP_STATUS[e.status])}>{e.status.replace("_", " ")}</span>
+                    <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold capitalize", EMP_STATUS[e.status])}>{e.status.replace("_", " ")}</span>
                   </button></li>
                 ))}</ul>
               </Panel>
@@ -144,8 +144,8 @@ export default function Employees() {
                 <span className="block truncate font-semibold">{fullName(e)}</span>
                 <span className="block truncate text-xs text-muted-foreground">{desName.get(e.designation_id || "") || "No job title"} · {deptName.get(e.department_id || "") || "No department"}</span>
                 <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize", EMP_STATUS[e.status])}>{e.status.replace("_", " ")}</span>
-                  {e.employee_no && <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold">{e.employee_no}</span>}
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold capitalize", EMP_STATUS[e.status])}>{e.status.replace("_", " ")}</span>
+                  {e.employee_no && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{e.employee_no}</span>}
                 </span>
               </span>
               <span className="text-right text-sm font-semibold tabular-nums">{pay(Number(e.basic_salary))}</span>
@@ -339,7 +339,7 @@ function PayItems({ emp }: { emp: Employee }) {
         {(data?.items || []).length === 0 && <li className="p-3 text-sm text-muted-foreground">No allowances or deductions yet.</li>}
         {(data?.items || []).map((it) => (
           <li key={it.id} className={cn("flex items-center gap-3 p-3 text-sm", !it.active && "opacity-50")}>
-            <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase", it.kind === "deduction" ? "bg-destructive/10 text-destructive" : "bg-success/10 text-success")}>{it.kind}</span>
+            <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", it.kind === "deduction" ? "bg-destructive/10 text-destructive" : "bg-success/10 text-success")}>{it.kind}</span>
             <span className="flex-1">{it.name}{it.kind !== "deduction" && !it.taxable ? " (not taxed)" : ""}</span>
             <b className="tabular-nums">{formatKES(Number(it.amount))}</b>
             <Button size="sm" variant="ghost" onClick={() => toggle(it)}>{it.active ? "Pause" : "Resume"}</Button>

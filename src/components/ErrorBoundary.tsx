@@ -110,7 +110,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               We hit an unexpected hiccup. You can try again, or head back home.
             </p>
             {this.state.error?.message && (
-              <p className="text-xs text-muted-foreground/70 font-mono break-words">
+              <p className="text-xs text-muted-foreground font-mono break-words">
                 {this.state.error.message}
               </p>
             )}

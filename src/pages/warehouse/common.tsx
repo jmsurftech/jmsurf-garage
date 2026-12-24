@@ -52,7 +52,7 @@ export function LinesEditor({ lines, onChange, products, bins, showLots = true, 
   const set = (i: number, patch: Partial<Line>) => onChange(lines.map((l, j) => (j === i ? { ...l, ...patch } : l)));
   return (
     <div className="space-y-2">
-      <div className="hidden gap-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground md:grid" style={{ gridTemplateColumns: `2fr 90px ${showLots ? "1fr 140px" : ""} ${bins?.length ? "120px" : ""} ${showCost ? "110px" : ""} 36px` }}>
+      <div className="hidden gap-2 px-1 text-xs font-semibold text-muted-foreground md:grid" style={{ gridTemplateColumns: `2fr 90px ${showLots ? "1fr 140px" : ""} ${bins?.length ? "120px" : ""} ${showCost ? "110px" : ""} 36px` }}>
         <span>Item</span><span className="text-right">Quantity</span>{showLots && <><span>Batch</span><span>Expiry</span></>}{!!bins?.length && <span>Bin</span>}{showCost && <span className="text-right">Unit cost</span>}<span />
       </div>
       {lines.map((l, i) => (

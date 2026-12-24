@@ -202,7 +202,7 @@ export default function BackupTab() {
                     {b.status === "ok" ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{when(b.created_at)} <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{b.kind === "auto" ? "Automatic" : "Manual"}</span></p>
+                    <p className="font-medium">{when(b.created_at)} <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{b.kind === "auto" ? "Automatic" : "Manual"}</span></p>
                     <p className="text-xs text-muted-foreground">{b.status === "ok" ? `${total.toLocaleString()} records · ${size(b.size_bytes)}` : b.error}{typeof b.tables?._remote === "string" && <span className={cn("ml-2", String(b.tables._remote).startsWith("copied") ? "text-success" : "text-destructive")}>· {String(b.tables._remote).startsWith("copied") ? "copied to your storage" : `your storage: ${String(b.tables._remote).replace(/^failed: /, "")}`}</span>}</p>
                   </div>
                   {b.status === "ok" && <div className="flex gap-2">

@@ -18,11 +18,11 @@ function JobTile({ j, tv, nameOf, onOpen, now }: { j: any; tv?: boolean; nameOf:
       className={cn("cursor-pointer select-none rounded-xl border bg-card p-2 shadow-sm transition hover:shadow-md", late ? "border-destructive/60" : "border-border", tv && "p-3")}>
       <div className="flex items-center justify-between gap-2">
         <PlateTag plate={j.vehicle?.plate} big={tv} />
-        <span className={cn("inline-flex items-center gap-0.5 tabular-nums", tv ? "text-base" : "text-[11px]", slow ? "font-semibold text-destructive" : "text-muted-foreground")}><Clock className="h-3 w-3" />{humanMinutes(mins)}</span>
+        <span className={cn("inline-flex items-center gap-0.5 tabular-nums", tv ? "text-base" : "text-xs", slow ? "font-semibold text-destructive" : "text-muted-foreground")}><Clock className="h-3 w-3" />{humanMinutes(mins)}</span>
       </div>
       <p className={cn("mt-1 truncate font-medium", tv ? "text-base" : "text-xs")}>{vehicleLabel(j.vehicle) || j.job_no}</p>
-      <p className={cn("truncate text-muted-foreground", tv ? "text-sm" : "text-[11px]")}>{j.complaint || ""}</p>
-      <div className={cn("mt-1 flex flex-wrap items-center gap-x-2 text-muted-foreground", tv ? "text-sm" : "text-[11px]")}>
+      <p className={cn("truncate text-muted-foreground", tv ? "text-sm" : "text-xs")}>{j.complaint || ""}</p>
+      <div className={cn("mt-1 flex flex-wrap items-center gap-x-2 text-muted-foreground", tv ? "text-sm" : "text-xs")}>
         {(j.mechanic_ids || []).length > 0 && <span className="inline-flex items-center gap-0.5"><User className="h-3 w-3" />{(j.mechanic_ids || []).map(nameOf).filter(Boolean).map((n: string) => n.split(" ")[0]).join(", ")}</span>}
         {j.bay && <span>{j.bay}</span>}
         {late && <span className="inline-flex items-center gap-0.5 font-semibold text-destructive"><AlertTriangle className="h-3 w-3" />Late</span>}
@@ -77,11 +77,11 @@ export default function Board({ jobs, mode, tv, onOpen, onChanged }: { jobs: any
           className={cn("flex w-[78vw] max-w-[260px] shrink-0 flex-col rounded-2xl border bg-muted/30 sm:w-56", over === c.key ? "border-primary bg-primary/5" : "border-border", tv && "w-72 max-w-none sm:w-72")}>
           <div className="flex items-center justify-between px-2.5 py-1.5">
             <span className={cn("font-semibold", tv ? "text-lg" : "text-xs")}>{c.label}</span>
-            <span className={cn("rounded-full bg-background px-1.5 tabular-nums", tv ? "text-base" : "text-[11px]")}>{c.jobs.length}</span>
+            <span className={cn("rounded-full bg-background px-1.5 tabular-nums", tv ? "text-base" : "text-xs")}>{c.jobs.length}</span>
           </div>
           <div className="flex-1 space-y-1.5 px-1.5 pb-1.5">
             {c.jobs.map((j) => <JobTile key={j.id} j={j} tv={tv} nameOf={mech.nameOf} onOpen={onOpen} now={now} />)}
-            {!c.jobs.length && <p className={cn("px-1 py-3 text-center text-muted-foreground", tv ? "text-sm" : "text-[11px]")}>—</p>}
+            {!c.jobs.length && <p className={cn("px-1 py-3 text-center text-muted-foreground", tv ? "text-sm" : "text-xs")}>—</p>}
           </div>
         </div>
       ))}

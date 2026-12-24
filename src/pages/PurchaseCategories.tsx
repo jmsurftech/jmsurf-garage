@@ -222,7 +222,7 @@ function EditModal({
       <div className="bg-card border border-border rounded-2xl w-full max-w-md shadow-2xl">
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-semibold">{isEdit ? "Edit" : "Add"} category</h2>
-          <button onClick={onClose} className="p-1.5 rounded-md hover:bg-muted text-muted-foreground">
+          <button onClick={onClose} className="p-1.5 rounded-md hover:bg-muted text-muted-foreground" aria-label="Close">
             <X className="w-4 h-4" />
           </button>
         </div>

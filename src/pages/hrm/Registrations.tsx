@@ -94,7 +94,7 @@ export default function Registrations() {
             <TableWrap><table className="dt"><thead><tr><th>Link</th><th className="hidden sm:table-cell">Department</th><th>Expires</th><th className="num">Used</th><th>State</th><th /></tr></thead>
               <tbody><PagedRows rows={links} colSpan={6}>{(page) => page.map((l) => { const [state, tone] = linkState(l); return (
                 <tr key={l.id}>
-                  <td className="font-medium">{l.label || "Invite link"}<span className="block font-mono text-[11px] font-normal text-muted-foreground">/join/{l.token.slice(0, 8)}…</span></td>
+                  <td className="font-medium">{l.label || "Invite link"}<span className="block font-mono text-xs font-normal text-muted-foreground">/join/{l.token.slice(0, 8)}…</span></td>
                   <td className="hidden sm:table-cell">{dept.get(l.department_id || "") || "Any"}</td>
                   <td className="whitespace-nowrap">{l.expires_at ? fmtDate(l.expires_at) : "Never"}</td>
                   <td className="num">{l.uses}/{l.max_uses}</td>

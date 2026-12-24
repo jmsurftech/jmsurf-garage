@@ -47,9 +47,9 @@ export default function CompanySms({ tenantId, archived }: { tenantId: string; a
     <div className="grid gap-3 lg:grid-cols-5">
       <Panel className="lg:col-span-2" title="Change the balance" icon={MessageSquare}>
         <dl className="mb-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-muted/50 p-2"><dt className="text-[11px] text-muted-foreground">Balance</dt><dd className="font-display text-lg font-bold tabular-nums">{(s?.balance_units ?? 0).toLocaleString()}</dd></div>
-          <div className="rounded-xl bg-muted/50 p-2"><dt className="text-[11px] text-muted-foreground">Sent</dt><dd className="font-display text-lg font-bold tabular-nums">{(s?.total_sent ?? 0).toLocaleString()}</dd></div>
-          <div className="rounded-xl bg-muted/50 p-2"><dt className="text-[11px] text-muted-foreground">Price</dt><dd className="font-display text-lg font-bold tabular-nums">{s?.price_per_sms != null ? Number(s.price_per_sms).toFixed(2) : "—"}</dd></div>
+          <div className="rounded-xl bg-muted/50 p-2"><dt className="text-xs text-muted-foreground">Balance</dt><dd className="font-display text-lg font-bold tabular-nums">{(s?.balance_units ?? 0).toLocaleString()}</dd></div>
+          <div className="rounded-xl bg-muted/50 p-2"><dt className="text-xs text-muted-foreground">Sent</dt><dd className="font-display text-lg font-bold tabular-nums">{(s?.total_sent ?? 0).toLocaleString()}</dd></div>
+          <div className="rounded-xl bg-muted/50 p-2"><dt className="text-xs text-muted-foreground">Price</dt><dd className="font-display text-lg font-bold tabular-nums">{s?.price_per_sms != null ? Number(s.price_per_sms).toFixed(2) : "—"}</dd></div>
         </dl>
         {archived ? <p className="text-sm text-muted-foreground">Restore the company to change its SMS.</p> : (
           <div className="space-y-3">

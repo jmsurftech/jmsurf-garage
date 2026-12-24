@@ -37,13 +37,13 @@ export default function WhatsNew() {
       <Segmented value={tag} onChange={(v) => setTag(v as typeof tag)} options={[{ value: "all", label: "All" }, { value: "new", label: "New" }, { value: "improved", label: "Improved" }, { value: "fixed", label: "Fixed" }]} />
       {groups.map(([m, list]) => (
         <section key={m} className="space-y-3">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{m}</h2>
+          <h2 className="text-xs font-bold text-muted-foreground">{m}</h2>
           {list.map((e) => (
             <Panel key={e.slug}>
               <div className="flex flex-wrap items-center gap-2">
                 <Pill tone={TAG[e.tag].tone}>{TAG[e.tag].label}</Pill>
                 <span className="text-xs text-muted-foreground">{day(e.date)}</span>
-                {(!seenBefore || e.date > seenBefore) && <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">Unread</span>}
+                {(!seenBefore || e.date > seenBefore) && <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">Unread</span>}
               </div>
               <h3 className="mt-2 font-display text-base font-semibold">{e.title}</h3>
               <div className="mt-1.5"><Body text={e.body} /></div>

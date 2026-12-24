@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { promptText } from "@/components/books/confirm";
 import { useQuery } from "@tanstack/react-query";
 import { BadgeDollarSign, Car, ClipboardCheck, Download, ExternalLink, FileSignature, FileText, Handshake, Landmark, MessageSquare, Pencil, Plus, Receipt, Repeat, ShieldCheck, Wrench, Warehouse, List } from "lucide-react";
 import { EmptyState, PageHeader, PageLoader, Panel, MoreMenu } from "@/components/kit";
@@ -66,7 +67,7 @@ export function YardHome() {
               <div className="flex items-start justify-between gap-2"><p className="truncate text-sm font-semibold">{c.title}</p><StageChip stages={CAR_STAGES} stage={c.stage} /></div>
               <p className="text-xs text-muted-foreground">{[c.data?.mileage ? `${num(c.data.mileage).toLocaleString()} km` : null, c.data?.transmission, c.data?.location].filter(Boolean).join(" · ")}</p>
               <p className="font-display font-bold tabular-nums">{c.amount ? fmtMoney(num(c.amount)) : "Price not set"}</p>
-              {OPEN.includes(String(c.stage)) && <p className="text-[11px] text-muted-foreground">{daysBetween(c.created_at)} days in stock</p>}
+              {OPEN.includes(String(c.stage)) && <p className="text-xs text-muted-foreground">{daysBetween(c.created_at)} days in stock</p>}
             </div>
           </Link>
         ))}
@@ -163,7 +164,7 @@ function CarPage() {
     const plate = normalisePlate(car.data?.plate) || normalisePlate(car.data?.chassis);
     if (!plate) throw new Error("Enter the plate or chassis number first (Edit details)");
     const vehicleId = car.data?.vehicle_id || await ensureVehicle(tenantId!, { plate, make: car.data?.make, model: car.data?.model, year: num(car.data?.year) || null, vin: car.data?.chassis || null, mileage: num(car.data?.mileage) || null });
-    const what = window.prompt("What needs doing? (service, repairs, detailing…)", "Pre-sale preparation") || "Pre-sale preparation";
+    const what = (await promptText({ title: "What needs doing?", message: "Service, repairs, detailing…", label: "Work", defaultValue: "Pre-sale preparation", confirmLabel: "Send to workshop" })) || "Pre-sale preparation";
     const job = await sendToWorkshop(tenantId!, { vehicle_id: vehicleId, customer_id: null, job_type: "prep", complaint: `${car.number || ""} ${car.title}: ${what}`, source: { module: "vehicle_yard", car_id: car.id } });
     await patchRec(car.id, { data: { vehicle_id: vehicleId } });
     if (["at_port", "in_yard", "at_sea"].includes(String(car.stage))) await moveStage(car, "prep", "In prep");

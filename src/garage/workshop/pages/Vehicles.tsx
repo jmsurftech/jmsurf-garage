@@ -18,7 +18,7 @@ const past = (d?: string | null) => d && Date.parse(d) < Date.now();
 
 function DateChip({ label, value }: { label: string; value?: string | null }) {
   if (!value) return null;
-  return <span className={cn("rounded-full px-2 py-0.5 text-[11px]", past(value) ? "bg-destructive/10 text-destructive" : soon(value) ? "bg-warning/15 text-[hsl(32_90%_38%)]" : "bg-muted text-muted-foreground")}>{label} {when(value, false)}</span>;
+  return <span className={cn("rounded-full px-2 py-0.5 text-xs", past(value) ? "bg-destructive/10 text-destructive" : soon(value) ? "bg-warning/15 text-[hsl(32_90%_38%)]" : "bg-muted text-muted-foreground")}>{label} {when(value, false)}</span>;
 }
 
 export function VehicleList() {
@@ -146,7 +146,7 @@ export function VehicleDetail() {
         <Panel title="Owner" icon={Users} actions={<button type="button" onClick={() => setOwner(!owner)} className="text-xs font-medium text-primary">Change owner</button>}>
           {v.customer ? <a href={href(`/customers/${v.customer.id}`)} className="text-sm font-medium hover:underline">{v.customer.name}</a> : <p className="text-sm text-muted-foreground">No owner saved</p>}
           <p className="text-xs text-muted-foreground">{v.customer?.phone || ""}</p>
-          {v.customer && <p className="mt-1 text-[11px] text-muted-foreground">Reminders {v.customer.garage_reminders_ok === false ? "off" : "on"} · offers {v.customer.garage_offers_ok ? "on" : "off"}</p>}
+          {v.customer && <p className="mt-1 text-xs text-muted-foreground">Reminders {v.customer.garage_reminders_ok === false ? "off" : "on"} · offers {v.customer.garage_offers_ok ? "on" : "off"}</p>}
           {owner && <div className="mt-2 space-y-2"><CustomerPicker value={newOwner} onChange={setNewOwner} /><button type="button" onClick={changeOwner} className="h-8 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground">Save new owner</button></div>}
           {owners.length > 1 && (<><Sub>Earlier owners</Sub><ul className="text-xs">{owners.slice(1).map((o: any) => <li key={o.id}>{o.customer?.name || "—"} · {when(o.from_date, false)} – {when(o.to_date, false)}</li>)}</ul></>)}
         </Panel>
@@ -167,7 +167,7 @@ export function VehicleDetail() {
                 <a key={j.id} href={href(`/garage/jobs/${j.id}`)} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm hover:bg-muted/40">
                   <span className="w-24 whitespace-nowrap text-xs text-muted-foreground">{when(j.created_at, false)}</span><b className="whitespace-nowrap">{j.job_no}</b>
                   <span className="flex-1 truncate">{j.complaint}</span>
-                  {j.comeback_of && <span className="text-[10px] font-semibold text-warning">Comeback</span>}
+                  {j.comeback_of && <span className="text-xs font-semibold text-warning">Comeback</span>}
                   {j.mileage_in && <span className="text-xs text-muted-foreground">{Number(j.mileage_in).toLocaleString()} km</span>}
                   <JobStatusPill status={j.status} /><span className="w-20 whitespace-nowrap text-right tabular-nums">{money(j.approved_total)}</span>
                 </a>

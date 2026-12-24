@@ -42,7 +42,7 @@ export function JmsurfSmsWallet({ className, compact, lowAt }: { className?: str
       <div className="flex flex-wrap items-center gap-3">
         <span className={cn("flex h-10 w-10 items-center justify-center rounded-full", low ? "bg-warning/15 text-warning" : "bg-primary/10 text-primary")}><Wallet className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">SMS balance</p>
+          <p className="text-xs font-medium text-muted-foreground">SMS balance</p>
           {data?.ok ? (
             <p className="font-display text-xl font-bold">
               {data.billing === "internal" ? "No limit" : `${Number(data.sms_remaining ?? 0).toLocaleString()} SMS`}{" "}

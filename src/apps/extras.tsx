@@ -39,7 +39,7 @@ function Thread({ recordId, mine }: { recordId: string; mine: (m: any) => boolea
         <div key={m.id} className={cn("flex", mine(m) ? "justify-end" : "justify-start")}>
           <div className={cn("max-w-[80%] whitespace-pre-wrap rounded-2xl px-3.5 py-2 text-sm", mine(m) ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border border-border bg-card")}>
             {m.body}
-            <p className={cn("mt-1 text-[10px]", mine(m) ? "text-primary-foreground/70" : "text-muted-foreground")}>{m.data?.name || m.data?.email || (mine(m) ? "You" : "Customer")} · {new Date(m.created_at).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}</p>
+            <p className={cn("mt-1 text-xs", mine(m) ? "text-primary-foreground/70" : "text-muted-foreground")}>{m.data?.name || m.data?.email || (mine(m) ? "You" : "Customer")} · {new Date(m.created_at).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}</p>
           </div>
         </div>
       ))}
@@ -97,7 +97,7 @@ function CampaignBox({ rec, onChange }: { rec: AppRecord; onChange: () => void }
       {stats && stats.total > 0 && (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[["Recipients", stats.total], ["Sent", stats.sent], ["Opened", `${stats.opened}${stats.sent ? ` (${Math.round((stats.opened / stats.sent) * 100)}%)` : ""}`], ["Failed", stats.failed]].map(([l, v]) => (
-            <div key={String(l)} className="rounded-xl bg-muted/50 p-2.5"><p className="text-[11px] text-muted-foreground">{l}</p><p className="font-display text-lg font-bold tabular-nums">{v}</p></div>
+            <div key={String(l)} className="rounded-xl bg-muted/50 p-2.5"><p className="text-xs text-muted-foreground">{l}</p><p className="font-display text-lg font-bold tabular-nums">{v}</p></div>
           ))}
         </div>
       )}
@@ -204,7 +204,7 @@ function JourneyStats({ rec }: { rec: AppRecord }) {
       <p className="text-xs text-muted-foreground">Set the stage to Running to start. Each step waits its days, then sends its message by SMS, Email or WhatsApp (write the channel name). Use {"{name}"}, {"{company}"}, {"{invoice}"} and {"{amount}"} in messages.</p>
       <div className="grid grid-cols-3 gap-2">
         {[["Enrolled", data.length], ["In progress", data.filter((d) => !d.done).length], ["Finished", data.filter((d) => d.done).length]].map(([l, v]) => (
-          <div key={String(l)} className="rounded-xl bg-muted/50 p-2.5"><p className="text-[11px] text-muted-foreground">{l}</p><p className="font-display text-lg font-bold tabular-nums">{v}</p></div>
+          <div key={String(l)} className="rounded-xl bg-muted/50 p-2.5"><p className="text-xs text-muted-foreground">{l}</p><p className="font-display text-lg font-bold tabular-nums">{v}</p></div>
         ))}
       </div>
     </Box>

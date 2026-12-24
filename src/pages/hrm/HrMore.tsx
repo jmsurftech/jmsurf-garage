@@ -262,7 +262,7 @@ export function Onboarding() {
                   <li key={t.id}><label className="flex cursor-pointer items-center gap-2 rounded-lg px-1 py-1 text-sm hover:bg-muted/50">
                     <input type="checkbox" className="h-4 w-4 accent-primary" checked={!!t.done_at} onChange={() => toggle(t)} />
                     <span className={cn("flex-1", t.done_at && "text-muted-foreground line-through")}>{t.title}</span>
-                    {t.done_at && <span className="text-[11px] text-muted-foreground">{fmtDate(t.done_at)}</span>}
+                    {t.done_at && <span className="text-xs text-muted-foreground">{fmtDate(t.done_at)}</span>}
                   </label></li>))}</ul>
                 <div className="mt-2 flex gap-2"><input className="fi h-8" placeholder="Add a step…" value={extra[pid] || ""} onChange={(e) => setExtra({ ...extra, [pid]: e.target.value })} onKeyDown={(e) => e.key === "Enter" && add(pid)} /><Button size="sm" variant="outline" onClick={() => add(pid)}><Plus /></Button></div>
               </Panel>

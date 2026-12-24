@@ -265,8 +265,8 @@ export default function Staff() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate font-semibold">{s.display_name}</h3>
-                        <span className={cn("mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold", r.color)}>{r.label}</span>
-                        {repIds.has(s.user_id) && <span className="ml-1 mt-1 inline-block rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">Sales rep</span>}
+                        <span className={cn("mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold", r.color)}>{r.label}</span>
+                        {repIds.has(s.user_id) && <span className="ml-1 mt-1 inline-block rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success">Sales rep</span>}
                       </div>
                     </div>
                     <div className="mt-4 space-y-1.5 text-xs text-muted-foreground">

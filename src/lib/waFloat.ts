@@ -8,7 +8,7 @@ export function waFloatHref(text: string, number = WA_FLOAT_NUMBER): string {
   return `https://wa.me/${String(number).replace(/\D/g, "") || WA_FLOAT_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
-/** Plain HTML copy of the floating actions (back to top + WhatsApp) for the static pages, with the snippet's tiny script. */
+/** Plain HTML copy of the floating actions (back to top + WhatsApp) for the static pages, with the snippet's tiny script (public/jm-fab.js: a file, not inline, so the Content-Security-Policy allows it). */
 export function waFloatHtml(text: string): string {
   const href = waFloatHref(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   return `<div class="jm-fab"><button type="button" class="jm-top" aria-label="Back to top">`
@@ -17,7 +17,6 @@ export function waFloatHtml(text: string): string {
     + `<a class="jm-wa" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">`
     + `<span class="jm-wa__btn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${WA_GLYPH_PATH}"/></svg></span>`
     + `<span class="jm-wa__label">Chat with us</span></a></div>`
-    + `<script>${FAB_SCRIPT}</script>`;
+    + `<script src="/jm-fab.js" defer></script>`;
 }
 
-const FAB_SCRIPT = "(function(){var b=document.querySelector('.jm-top');if(!b||b.dataset.jmBound)return;b.dataset.jmBound='1';function u(){b.classList.toggle('jm-top--show',(window.scrollY||document.documentElement.scrollTop)>400)}window.addEventListener('scroll',u,{passive:true});u();b.addEventListener('click',function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:r?'auto':'smooth'});var t=document.querySelector('main h1')||document.querySelector('h1')||document.querySelector('main')||document.body;if(t!==document.body&&!t.hasAttribute('tabindex'))t.setAttribute('tabindex','-1');try{t.focus({preventScroll:true})}catch(e){t.focus()}});})();";

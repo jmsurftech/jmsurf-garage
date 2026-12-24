@@ -1891,10 +1891,10 @@ export default function PointOfSale() {
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-success text-success-foreground px-6 py-3 rounded-xl shadow-2xl border-2 border-success-foreground/20 flex items-center gap-3 animate-in slide-in-from-top-4 fade-in">
           <Banknote className="w-6 h-6" />
           <div>
-            <div className="text-xs uppercase tracking-wider opacity-80">Change Due</div>
+            <div className="text-xs opacity-80">Change Due</div>
             <div className="font-display font-bold text-2xl leading-tight">{formatKES(changeBanner)}</div>
           </div>
-          <button onClick={() => setChangeBanner(null)} className="ml-2 p-1 rounded hover:bg-white/20"><X className="w-4 h-4" /></button>
+          <button onClick={() => setChangeBanner(null)} className="ml-2 p-1 rounded hover:bg-white/20" aria-label="Close"><X className="w-4 h-4" /></button>
         </div>
       )}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -2054,13 +2054,13 @@ export default function PointOfSale() {
                       </span>
                     )}
                     {!product.is_service && (
-                      <span className={cn("absolute top-2 right-2 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-background/90 shadow-sm backdrop-blur-sm", stockTone)}>
+                      <span className={cn("absolute top-2 right-2 inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-background/90 shadow-sm backdrop-blur-sm", stockTone)}>
                         <span className={cn("w-1.5 h-1.5 rounded-full", outOfStock ? "bg-destructive" : lowStock ? "bg-warning" : "bg-success")} />
                         {stockLabel}
                       </span>
                     )}
                     {product.is_service && (
-                      <span className="absolute top-1.5 left-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">
+                      <span className="absolute top-1.5 left-1.5 text-xs font-semibold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">
                         Service
                       </span>
                     )}
@@ -2078,7 +2078,7 @@ export default function PointOfSale() {
                     <div className="mt-auto min-w-0">
                       <span className={cn("block whitespace-nowrap overflow-hidden text-ellipsis font-display font-bold leading-none tracking-tight text-primary", productPriceClass)}>
                         {Number.isInteger(Number(product.price)) ? formatKESWhole(Number(product.price)) : formatKES(Number(product.price))}
-                        {!product.is_service && product.unit && <span className="ml-0.5 text-[10px] font-medium text-muted-foreground">/{product.unit}</span>}
+                        {!product.is_service && product.unit && <span className="ml-0.5 text-xs font-medium text-muted-foreground">/{product.unit}</span>}
                       </span>
                     </div>
                   </div>
@@ -2112,20 +2112,20 @@ export default function PointOfSale() {
         {/* Mobile drawer header */}
         <div className="md:hidden flex items-center justify-between px-3 py-2 border-b border-border bg-muted/40">
           <span className="text-sm font-display font-semibold flex items-center gap-2"><ShoppingCart className="w-4 h-4" /> Cart ({cart.reduce((s, i) => s + i.quantity, 0)})</span>
-          <button onClick={() => setMobileCartOpen(false)} className="p-1 rounded hover:bg-muted"><X className="w-4 h-4" /></button>
+          <button onClick={() => setMobileCartOpen(false)} className="p-1 rounded hover:bg-muted" aria-label="Close"><X className="w-4 h-4" /></button>
         </div>
         <div className="flex items-center justify-between px-3 py-2.5 border-b border-border gap-1 shrink-0">
           <h2 className="font-display font-semibold text-sm flex items-center gap-2">
             Current sale
-            {cartItemCount > 0 && <span className="px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">{cartItemCount}</span>}
+            {cartItemCount > 0 && <span className="px-1.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold">{cartItemCount}</span>}
           </h2>
           <div className="flex items-center gap-1">
             <Link to={tenantPath((tenant as any)?.slug, "/sales/returns")} title="Returns & exchanges"
-              className="flex items-center gap-1 text-[11px] font-medium px-2 py-1.5 rounded-lg border border-input bg-card text-muted-foreground hover:bg-muted hover:text-foreground">
+              className="flex items-center gap-1 text-xs font-medium px-2 py-1.5 rounded-lg border border-input bg-card text-muted-foreground hover:bg-muted hover:text-foreground">
               <Undo2 className="w-3.5 h-3.5" /> Returns
             </Link>
             {heldSales.length > 0 && (
-              <button onClick={() => setShowHeldSales(true)} className="flex items-center gap-1 text-[10px] font-medium px-2 py-1 rounded-lg bg-warning/10 text-warning border border-warning/20 hover:bg-warning/20">
+              <button onClick={() => setShowHeldSales(true)} className="flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-lg bg-warning/10 text-warning border border-warning/20 hover:bg-warning/20">
                 <Pause className="w-3 h-3" /> {heldSales.length}
               </button>
             )}
@@ -2159,7 +2159,7 @@ export default function PointOfSale() {
 
         <div className="grid shrink-0 grid-cols-2 gap-2 border-b border-border bg-muted/30 px-3 py-2.5">
           <label className="min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Sales rep</span>
+            <span className="mb-1 block text-xs font-semibold text-muted-foreground">Sales rep</span>
             <select
               value={salesRep?.id || ""}
               onChange={(e) => { const r = repChoices.find((x) => x.id === e.target.value); setSalesRep(r ? { id: r.id, name: r.name } : null); }}
@@ -2172,7 +2172,7 @@ export default function PointOfSale() {
             </select>
           </label>
           <div className="min-w-0">
-            <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Customer</span>
+            <span className="mb-1 block text-xs font-semibold text-muted-foreground">Customer</span>
             {customersOn ? (
               <button onClick={() => !pendingMpesa && setShowCustomerPicker(true)} disabled={!!pendingMpesa}
                 className={cn("flex h-10 w-full items-center gap-2 rounded-xl border px-2.5 text-left text-sm font-semibold transition-colors disabled:opacity-50",
@@ -2190,7 +2190,7 @@ export default function PointOfSale() {
             <span className="font-semibold truncate">Tab: {activeBill.label}</span>
             <button
               onClick={() => { setActiveBill(null); setCart([]); }}
-              className="px-2 py-1 rounded bg-secondary text-secondary-foreground text-[10px] font-medium"
+              className="px-2 py-1 rounded bg-secondary text-secondary-foreground text-xs font-medium"
             >
               Close without paying
             </button>
@@ -2203,7 +2203,7 @@ export default function PointOfSale() {
               <Orb state="listening" size={20} label="Waiting for M-Pesa" />
               <span>Waiting for M-Pesa confirmation...</span>
             </div>
-            <button onClick={cancelPendingMpesa} className="px-2 py-1 rounded bg-destructive text-destructive-foreground text-[10px] font-medium hover:opacity-90">
+            <button onClick={cancelPendingMpesa} className="px-2 py-1 rounded bg-destructive text-destructive-foreground text-xs font-medium hover:opacity-90">
               Cancel
             </button>
           </div>
@@ -2224,7 +2224,7 @@ export default function PointOfSale() {
                   <div className="flex items-center gap-1.5">
                     <p className="text-sm font-semibold truncate">{item.name}</p>
                     {item.price_mode === "wholesale" && (
-                      <span className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-primary/15 text-primary font-semibold shrink-0">Wholesale</span>
+                      <span className="text-xs px-1.5 py-0.5 rounded bg-primary/15 text-primary font-semibold shrink-0">Wholesale</span>
                     )}
                   </div>
                 </div>
@@ -2323,11 +2323,11 @@ export default function PointOfSale() {
             setLoyaltyRedeemPoints(0);
             toast({ title: "Sale held", description: `Parked as "${held.label}"` });
           }}
-            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-warning/10 text-warning border border-warning/20 text-[10px] font-medium hover:bg-warning/20 disabled:opacity-40">
+            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-warning/10 text-warning border border-warning/20 text-xs font-medium hover:bg-warning/20 disabled:opacity-40">
             <Pause className="w-3 h-3" /> Hold
           </button>
           <button disabled={cart.length === 0 || !!pendingMpesa} onClick={() => { setCart([]); setSelectedCustomer(null); setLoyaltyRedeemPoints(0); setCartDiscount(0); setCartDiscountType("amount"); toast({ title: "Sale cancelled" }); }}
-            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 text-[10px] font-medium hover:bg-destructive/20 disabled:opacity-40">
+            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 text-xs font-medium hover:bg-destructive/20 disabled:opacity-40">
             <X className="w-3 h-3" /> Cancel
           </button>
         </div>
@@ -2447,7 +2447,7 @@ export default function PointOfSale() {
           <div className="bg-card rounded-2xl w-full max-w-md p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-lg font-bold">Customer</h2>
-              <button onClick={() => setShowCustomerPicker(false)} className="p-1 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowCustomerPicker(false)} className="p-1 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
             </div>
             <input value={custSearch} onChange={(e) => setCustSearch(e.target.value)} placeholder="Search name or phone…" className="fi mb-3" autoFocus />
             <button onClick={() => { setSelectedCustomer(null); setLoyaltyRedeemPoints(0); setShowCustomerPicker(false); }}
@@ -2490,7 +2490,7 @@ export default function PointOfSale() {
                     <p className="text-xs text-muted-foreground">{c.phone}</p>
                   </div>
                   {c.credit_limit > 0 && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-accent/20 text-accent-foreground">Credit: {formatKES(c.credit_limit - c.balance)}</span>
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-accent/20 text-accent-foreground">Credit: {formatKES(c.credit_limit - c.balance)}</span>
                   )}
                 </button>
               ))}
@@ -2504,7 +2504,7 @@ export default function PointOfSale() {
           <div className="bg-card rounded-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-lg font-bold">M-Pesa Payment</h2>
-              <button onClick={() => setShowMpesaInput(false)} className="p-1 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowMpesaInput(false)} className="p-1 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
             </div>
             <p className="text-sm text-muted-foreground mb-3">Enter customer's M-Pesa phone number</p>
             <input
@@ -2630,7 +2630,7 @@ export default function PointOfSale() {
                 <h2 className="font-display text-lg font-bold flex items-center gap-2"><Users className="w-5 h-5 text-primary" /> Staff at Location</h2>
                 <p className="text-xs text-muted-foreground mt-0.5">{locations.find(l => l.id === locationId)?.name || "All"}</p>
               </div>
-              <button onClick={() => setShowStaff(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowStaff(false)} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               {(() => {
@@ -2650,7 +2650,7 @@ export default function PointOfSale() {
                         <p className="text-sm font-medium truncate">{s.display_name}{isCurrentUser && <span className="text-xs text-primary ml-1">(You)</span>}</p>
                         <p className="text-xs text-muted-foreground truncate">{s.phone || "No phone"}</p>
                       </div>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground capitalize">{s.role || "staff"}</span>
+                      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-muted text-muted-foreground capitalize">{s.role || "staff"}</span>
                     </div>
                   );
                 });
@@ -2666,7 +2666,7 @@ export default function PointOfSale() {
           <div className="bg-card rounded-2xl w-full max-w-md max-h-[80vh] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-5 border-b border-border">
               <h2 className="font-display text-lg font-bold flex items-center gap-2"><Pause className="w-5 h-5 text-warning" /> Held Sales ({heldSales.length})</h2>
-              <button onClick={() => setShowHeldSales(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+              <button onClick={() => setShowHeldSales(false)} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               {heldSales.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No held sales</p>}
@@ -3078,7 +3078,7 @@ function CreditNoteModal({ customers, locationId, user, profile, onClose }: {
       <div className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-display font-bold text-lg flex items-center gap-2"><RotateCcw className="w-5 h-5 text-info" /> Issue Credit Note</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {!selectedTx ? (
@@ -3204,7 +3204,7 @@ function EndOfDayModal({ locationId, onClose }: { locationId: string; onClose: (
       <div className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-border">
           <h2 className="font-display font-bold text-lg flex items-center gap-2"><ClipboardList className="w-5 h-5 text-primary" /> End of Day Summary</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {loading ? (

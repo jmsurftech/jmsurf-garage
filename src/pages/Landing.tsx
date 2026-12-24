@@ -4,6 +4,7 @@
  * (the build-time snapshot in src/seo/pages.ts uses the same text).
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { scrollBehavior } from "@/lib/useDialog";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { motion, useInView } from "framer-motion";
@@ -114,7 +115,7 @@ export function Nav() {
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 xl:gap-6">
         <Link to="/" aria-label="JMSURF Garage home"><DashLogo tone={darkMode ? "light" : "dark"} /></Link>
         <nav className="hidden flex-1 items-center justify-center gap-0 lg:flex xl:gap-1">
-          {links.map(([h, l]) => <a key={h} href={h} className="group relative whitespace-nowrap px-2 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground xl:px-3 xl:tracking-[0.2em]">{l}<span className="absolute inset-x-3 -bottom-0.5 h-px origin-left scale-x-0 bg-primary transition-transform group-hover:scale-x-100" /></a>)}
+          {links.map(([h, l]) => <a key={h} href={h} className="group relative whitespace-nowrap px-2 py-2 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground xl:px-3 xl:tracking-[0.2em]">{l}<span className="absolute inset-x-3 -bottom-0.5 h-px origin-left scale-x-0 bg-primary transition-transform group-hover:scale-x-100" /></a>)}
         </nav>
         <div className="hidden shrink-0 items-center gap-1 whitespace-nowrap lg:flex xl:gap-2">
           <ThemeToggle />
@@ -157,7 +158,7 @@ function Hero() {
             className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">{HOME.lead}</motion.p>
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3 }} className="mt-8 flex flex-col gap-3 sm:flex-row">
             <CTA />
-            <Link to="/pricing" className="inline-flex items-center justify-center rounded-full bg-card/70 px-6 py-3.5 font-display text-[15px] font-bold ring-1 ring-border backdrop-blur hover:bg-muted">See prices</Link>
+            <Link to="/pricing" className="inline-flex items-center justify-center rounded-full bg-card/70 px-6 py-3.5 font-display text-[15px] font-bold ring-1 ring-border backdrop-blur hover:bg-muted">See plans</Link>
           </motion.div>
           <ul className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
             {HOME.stats.map((s) => (
@@ -264,7 +265,7 @@ function Flow() {
                 <li className="relative flex gap-4 rounded-3xl border border-border bg-card p-5">
                   <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25"><Icon className="h-5 w-5" /></span>
                   <span className="min-w-0">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Step {i + 1}</span>
+                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Step {i + 1}</span>
                     <h3 className="font-display text-lg font-bold">{s.t}</h3>
                     <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">{s.d}</p>
                   </span>
@@ -292,7 +293,7 @@ function Kenya() {
           <GaragePhoto photo={PHOTOS.fundi} sizes="(min-width: 1280px) 1216px, 100vw" className="aspect-[4/3] sm:aspect-[21/8]" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent sm:bg-gradient-to-r sm:from-black/75 sm:via-black/35" />
           <div className="absolute inset-y-0 left-0 flex max-w-lg flex-col justify-end p-6 text-white sm:justify-center sm:p-10">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-white/75">Made in Nairobi</p>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/75">Made in Nairobi</p>
             <p className="mt-2 font-display text-2xl font-extrabold leading-tight sm:text-4xl">Built for how Kenyan garages really work.</p>
             <p className="mt-2 hidden text-white/80 sm:block">From the fundi at the roadside to the dealer with branches: M-Pesa, eTIMS and SMS on any phone.</p>
           </div>
@@ -336,7 +337,7 @@ function Modules() {
               className="group flex h-full flex-col rounded-3xl border border-border bg-card p-5 transition-all hover:-translate-y-1 hover:shadow-xl">
               <div className="flex items-start justify-between gap-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl text-white" style={{ background: m.color }}><m.icon className="h-5 w-5" /></span>
-                <span className="rounded-full border border-border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{m.included ? "In every plan" : m.category}</span>
+                <span className="rounded-full border border-border px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{m.included ? "In every plan" : m.category}</span>
               </div>
               <h3 className="mt-4 font-display text-lg font-extrabold">{m.name}</h3>
               <p className="mt-1.5 flex-1 text-[15px] leading-relaxed text-muted-foreground">{m.tagline}</p>
@@ -363,8 +364,7 @@ function Plans() {
           {plans.map((p) => (
             <div key={p.code} className={cn("flex flex-col rounded-3xl border bg-card p-5", p.code === "business" ? "border-primary ring-1 ring-primary/30" : "border-border")}>
               <p className="font-display text-lg font-extrabold">{p.name}</p>
-              <p className="mt-2 font-display text-2xl font-extrabold">{p.quoteOnly ? "Talk to us" : kes(p.price)}<span className="text-sm font-medium text-muted-foreground">{p.quoteOnly ? "" : " / month"}</span></p>
-              <p className="text-xs text-muted-foreground">{p.users >= 999999 ? "Any number of users" : `${p.users} users`} · {p.branches >= 999 ? "many branches" : `${p.branches} branch${p.branches === 1 ? "" : "es"}`}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{p.users >= 999999 ? "Any number of users" : `${p.users} users`} · {p.branches >= 999 ? "many branches" : `${p.branches} branch${p.branches === 1 ? "" : "es"}`}</p>
               <p className="mt-3 flex-1 text-sm text-muted-foreground">{p.blurb}</p>
               <ul className="mt-3 space-y-1 text-sm">
                 <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />Garage Core</li>
@@ -375,10 +375,10 @@ function Plans() {
         </div>
         {bundle && (
           <p className="mx-auto mt-6 max-w-3xl rounded-2xl bg-primary/10 px-4 py-3 text-center text-sm font-medium text-foreground">
-            <b>{bundle.name}:</b> Pro plus every garage module for {kes(bundle.price)} a month. Extra branches {kes(2000)} a month each.
+            <b>{bundle.name}:</b> Pro plus every garage module in one plan. Extra branches can be added to any plan.
           </p>
         )}
-        <div className="mt-8 flex justify-center"><Link to="/pricing" className="inline-flex items-center gap-2 rounded-full bg-card px-6 py-3 font-display font-bold ring-1 ring-border hover:bg-muted">Module prices and calculator <ArrowRight className="h-4 w-4" /></Link></div>
+        <div className="mt-8 flex justify-center"><Link to="/pricing" className="inline-flex items-center gap-2 rounded-full bg-card px-6 py-3 font-display font-bold ring-1 ring-border hover:bg-muted">See plans and prices <ArrowRight className="h-4 w-4" /></Link></div>
       </div>
     </section>
   );
@@ -505,7 +505,7 @@ export default function Landing() {
   const contact = useSiteContact();
   useEffect(() => {
     // /features lands on the modules section.
-    if (window.location.pathname.replace(/^\//, "") === "features") setTimeout(() => document.getElementById("modules")?.scrollIntoView({ behavior: "smooth" }), 400);
+    if (window.location.pathname.replace(/^\//, "") === "features") setTimeout(() => document.getElementById("modules")?.scrollIntoView({ behavior: scrollBehavior() }), 400);
   }, []);
 
   return (

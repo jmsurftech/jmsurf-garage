@@ -176,6 +176,16 @@ function lighten(hsl: string, by: number) { const [h, s, l] = parts(hsl); return
 /** The same colour made readable on a dark background: at least 58% light, never neon. */
 function forDark(hsl: string) { const [h, s, l] = parts(hsl); return `${h} ${Math.min(s, 85)}% ${Math.min(72, Math.max(58, l + 12))}%`; }
 
+/** Text colour (HSL triplet) for a filled button in a company's own colour: white, or near-black when white would read below 4.5:1.
+ *  In dark mode fills are the colour mixed 68% with black (index.css --primary-fill), so that is what is measured. */
+export function textOn(hsl: string, dark: boolean) {
+  const hex = hslToHex(hsl);
+  const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) * (dark ? 0.68 : 1));
+  const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (L + 0.05) >= 4.5 ? "0 0% 100%" : "225 14% 8%";
+}
+
 export function buildThemeFromHsl(hsl: string): ThemePreset {
   return { ...preset("Custom", hsl, BRAND_THEME.accent) };
 }
@@ -212,8 +222,8 @@ function apply(t: ThemeSettings) {
   set("--sidebar-primary", isBrand ? null : primary);
   set("--sidebar-ring", isBrand ? null : primary);
   set("--accent", isBrand ? null : dark ? forDark(base.accent) : base.accent);
-  set("--primary-foreground", isBrand ? null : "0 0% 100%");
-  set("--sidebar-primary-foreground", isBrand ? null : "0 0% 100%");
+  set("--primary-foreground", isBrand ? null : textOn(primary, dark));
+  set("--sidebar-primary-foreground", isBrand ? null : textOn(primary, dark));
   // Sidebar style
   if (t.sidebar === "dark") {
     set("--sidebar-background", "222 18% 12%"); set("--sidebar-foreground", "220 14% 86%");

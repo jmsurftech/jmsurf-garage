@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { ShoppingCart, User, Search, Menu, X, Shapes as BrandIcon, Phone, Mail, MapPin, Moon, Sun, Facebook, Instagram, Youtube, MessageCircle, Clock, LogIn, UserPlus } from "lucide-react";
-import { useTheme, hexToHsl } from "@/hooks/useTheme";
+import { useTheme, hexToHsl, textOn } from "@/hooks/useTheme";
 import PoweredBy from "@/components/PoweredBy";
 import { CartProvider, useCart, useSite, getCustomerToken, shopApi, visitorId } from "./shopData";
 import { cn } from "@/lib/utils";
@@ -72,7 +72,7 @@ function Header() {
           <Link to={getCustomerToken() ? "/account" : "/login"} className="rounded-full p-2 text-foreground/80 hover:bg-muted" aria-label="My account"><User className="h-5 w-5" /></Link>
           <Link to="/cart" className="relative rounded-full p-2 text-foreground/80 hover:bg-muted" aria-label="Cart">
             <ShoppingCart className="h-5 w-5" />
-            {count > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-primary px-1 text-center text-[10px] font-bold leading-[18px] text-primary-foreground">{count > 99 ? "99+" : count}</span>}
+            {count > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-primary px-1 text-center text-xs font-bold leading-[18px] text-primary-foreground">{count > 99 ? "99+" : count}</span>}
           </Link>
           <button onClick={() => setOpen(!open)} className="rounded-full p-2 lg:hidden" aria-label="Menu">{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>
@@ -144,9 +144,12 @@ function Footer() {
 /** Website colours from System → Online shop & website, as CSS variables for this page. */
 function useSiteColours(): CSSProperties {
   const site = useSite();
+  const { darkMode } = useTheme();
   const ok = (h: string) => /^#[0-9a-f]{6}$/i.test(h || "");
+  const p = ok(site.colors.primary) ? hexToHsl(site.colors.primary) : "";
   return {
-    ...(ok(site.colors.primary) ? { "--primary": hexToHsl(site.colors.primary), "--ring": hexToHsl(site.colors.primary) } : {}),
+    // The shop's own colour: buttons filled with it get white or near-black text, whichever reads (4.5:1).
+    ...(p ? { "--primary": p, "--ring": p, "--primary-foreground": textOn(p, darkMode), "--primary-fill": darkMode ? `color-mix(in srgb, hsl(${p}) 68%, #000)` : `hsl(${p})` } : {}),
     ...(ok(site.colors.accent) ? { "--accent": hexToHsl(site.colors.accent) } : {}),
     "--site-dark": ok(site.colors.dark) ? hexToHsl(site.colors.dark) : "20 14% 11%",
   } as CSSProperties;

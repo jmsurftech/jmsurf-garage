@@ -89,7 +89,7 @@ export default function AdminUsers() {
                         <div className="flex max-w-[360px] flex-wrap gap-1">
                           {u.companies.map((c) => (
                             <Link key={c.tenant_id} to={`/admin/companies/${c.tenant_id}?tab=users`} title={`${c.name}: ${roleLabel(c.role)}${c.status !== "active" ? " (no access)" : ""}`}
-                              className={`inline-flex max-w-full items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] hover:border-primary/50 hover:text-primary ${c.status !== "active" || c.archived ? "opacity-60" : ""}`}>
+                              className={`inline-flex max-w-full items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs hover:border-primary/50 hover:text-primary ${c.status !== "active" || c.archived ? "opacity-60" : ""}`}>
                               <Building2 className="h-3 w-3 shrink-0" /><span className="truncate">{c.name}</span><span className="shrink-0 text-muted-foreground">· {c.is_owner ? "Owner" : roleLabel(c.role)}</span>
                             </Link>
                           ))}

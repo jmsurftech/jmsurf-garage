@@ -76,7 +76,7 @@ export default function AdminNotifications() {
           <tbody><PagedRows rows={EVENTS} colSpan={CHANNELS.length + 1}>{(pageRows) => pageRows.map((e) => (
             <tr key={e.key}><td className="text-sm">{e.label}</td>{CHANNELS.map((c) => {
               const on = !!v.events?.[e.key]?.[c.key];
-              return <td key={c.key} className="text-center"><button type="button" onClick={() => flip(e.key, c.key)} aria-pressed={on} className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg border", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground/50")}><c.icon className="h-3.5 w-3.5" /></button></td>;
+              return <td key={c.key} className="text-center"><button type="button" onClick={() => flip(e.key, c.key)} aria-pressed={on} className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg border", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}><c.icon className="h-3.5 w-3.5" /></button></td>;
             })}</tr>
           ))}</PagedRows></tbody>
         </table></TableWrap>
@@ -92,7 +92,7 @@ export default function AdminNotifications() {
       <Panel title="Recent alerts" icon={History} flush>
         {!log.length ? <EmptyState icon={Bell} title="No alerts yet" /> : (
           <TableWrap><table className="dt"><thead><tr><th>When</th><th>Alert</th><th>Status</th></tr></thead><tbody>
-            <PagedRows rows={log} colSpan={3}>{(pageRows) => pageRows.map((a) => <tr key={a.id}><td className="whitespace-nowrap text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString("en-GB")}</td><td><b className="text-sm">{a.title}</b><span className="block text-xs text-muted-foreground">{a.body}</span></td><td><Pill tone={a.status === "done" && !a.detail ? "success" : a.detail ? "warning" : "info"}>{a.status === "done" ? (a.detail ? "partly sent" : "sent") : "waiting"}</Pill>{a.detail && <span className="block max-w-xs truncate text-[11px] text-muted-foreground" title={a.detail}>{a.detail}</span>}</td></tr>)}</PagedRows>
+            <PagedRows rows={log} colSpan={3}>{(pageRows) => pageRows.map((a) => <tr key={a.id}><td className="whitespace-nowrap text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString("en-GB")}</td><td><b className="text-sm">{a.title}</b><span className="block text-xs text-muted-foreground">{a.body}</span></td><td><Pill tone={a.status === "done" && !a.detail ? "success" : a.detail ? "warning" : "info"}>{a.status === "done" ? (a.detail ? "partly sent" : "sent") : "waiting"}</Pill>{a.detail && <span className="block max-w-xs truncate text-xs text-muted-foreground" title={a.detail}>{a.detail}</span>}</td></tr>)}</PagedRows>
           </tbody></table></TableWrap>
         )}
       </Panel>

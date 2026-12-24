@@ -180,7 +180,7 @@ export default function Debts() {
             <thead><tr><th>Invoice#</th><th>Customer</th><th>Date (from when)</th><th>Due date</th><th className="num">Days overdue</th><th className="num">Amount</th><th className="num">Paid</th><th className="num">Balance</th><th /></tr></thead>
             <tbody><PagedRows rows={filtered} colSpan={9}>{(pageRows) => pageRows.map((d) => (
               <tr key={d.invoice_id} className="cursor-pointer" onClick={() => navigate(`/sales/invoices/${d.invoice_id}`)}>
-                <td data-label="Invoice#" className="font-semibold text-primary">{d.invoice_number}{d.source === "pos" && <span className="ml-1.5 rounded bg-muted px-1 text-[10px] text-muted-foreground">POS</span>}</td>
+                <td data-label="Invoice#" className="font-semibold text-primary">{d.invoice_number}{d.source === "pos" && <span className="ml-1.5 rounded bg-muted px-1 text-xs text-muted-foreground">POS</span>}</td>
                 <td data-label="Customer">{d.customer_name}</td>
                 <td data-label="Date">{fmtDate(d.issue_date)} <span className="text-xs text-muted-foreground">({d.age_days}d ago)</span></td>
                 <td data-label="Due date">{d.due_date ? fmtDate(d.due_date) : "—"}</td>
@@ -235,7 +235,7 @@ export function DueCalendar({ debts }: { debts: Debt[] }) {
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-2.5 w-2.5 rounded-full bg-destructive" /> Debt due</span>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-2.5 w-2.5 rounded-full bg-accent" /> Repurchase</span>
       </div>
-      <div className="grid grid-cols-7 border-b border-border text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="grid grid-cols-7 border-b border-border text-center text-xs font-semibold text-muted-foreground">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="py-2">{d}</div>)}
       </div>
       <div className="grid grid-cols-7">
@@ -245,20 +245,20 @@ export function DueCalendar({ debts }: { debts: Debt[] }) {
           const rr = (reminders as any[]).filter((x) => x.due_date === k);
           const inMonth = d.getMonth() === month.getMonth();
           return (
-            <div key={k} className={cn("min-h-[92px] border-b border-r border-border p-1.5 text-xs", !inMonth && "bg-muted/30 text-muted-foreground/60")}>
+            <div key={k} className={cn("min-h-[92px] border-b border-r border-border p-1.5 text-xs", !inMonth && "bg-muted/30 text-muted-foreground")}>
               <p className={cn("mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full", k === today && "bg-primary font-bold text-primary-foreground")}>{d.getDate()}</p>
               <div className="space-y-0.5">
                 {dd.slice(0, 3).map((x) => (
-                  <button key={x.invoice_id} onClick={() => navigate(`/sales/invoices/${x.invoice_id}`)} className="block w-full truncate rounded bg-destructive/10 px-1 py-0.5 text-left text-[10px] font-medium text-destructive" title={`${x.customer_name} · ${formatKES(Number(x.balance))}`}>
+                  <button key={x.invoice_id} onClick={() => navigate(`/sales/invoices/${x.invoice_id}`)} className="block w-full truncate rounded bg-destructive/10 px-1 py-0.5 text-left text-xs font-medium text-destructive" title={`${x.customer_name} · ${formatKES(Number(x.balance))}`}>
                     {x.customer_name} · {formatKES(Number(x.balance))}
                   </button>
                 ))}
                 {rr.slice(0, 3).map((x: any) => (
-                  <button key={x.id} onClick={() => navigate("/sales/reminders")} className="block w-full truncate rounded bg-accent/10 px-1 py-0.5 text-left text-[10px] font-medium text-accent dark:text-[hsl(var(--brand-teal-soft))]" title={x.title}>
+                  <button key={x.id} onClick={() => navigate("/sales/reminders")} className="block w-full truncate rounded bg-accent/10 px-1 py-0.5 text-left text-xs font-medium text-accent dark:text-[hsl(var(--brand-teal-soft))]" title={x.title}>
                     {x.customers?.name}: {x.product_name}
                   </button>
                 ))}
-                {dd.length + rr.length > 6 && <p className="text-[10px] text-muted-foreground">+{dd.length + rr.length - 6} more</p>}
+                {dd.length + rr.length > 6 && <p className="text-xs text-muted-foreground">+{dd.length + rr.length - 6} more</p>}
               </div>
             </div>
           );
@@ -312,7 +312,7 @@ function ReminderEmail({ customer, debts, shop, onClose }: { customer: { id: str
         <Field label="Subject" required><input className="fi" value={subject} onChange={(e) => setSubject(e.target.value)} /></Field>
         <Field label="Message"><textarea className="fi min-h-[200px]" value={message} onChange={(e) => setMessage(e.target.value)} /></Field>
         <div className="rounded-xl border border-border">
-          <p className="border-b border-border bg-muted/50 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Attachments</p>
+          <p className="border-b border-border bg-muted/50 px-3 py-2 text-xs font-semibold text-muted-foreground">Attachments</p>
           <label className="flex items-center gap-3 px-3 py-2 text-sm"><input type="checkbox" className="accent-primary" checked={statement} onChange={(e) => setStatement(e.target.checked)} /> <FileText className="h-4 w-4 text-muted-foreground" /> Customer statement (last 12 months)</label>
           {debts.map((d) => (
             <label key={d.invoice_id} className="flex items-center gap-3 border-t border-border px-3 py-2 text-sm">

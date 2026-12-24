@@ -33,7 +33,7 @@ export function YardListings() {
               <Link key={c.id} to={`/yard/${slug}/${c.id}`} className="overflow-hidden rounded-2xl border border-border bg-card hover:border-primary/40">
                 <div className="relative aspect-[4/3] bg-muted">
                   {c.photos?.[0] ? <img src={c.photos[0]} alt={c.title} className="h-full w-full object-cover" loading="lazy" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><Car className="h-10 w-10" /></div>}
-                  <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white">{STAGE_LABEL[c.stage] || "Available"}</span>
+                  <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">{STAGE_LABEL[c.stage] || "Available"}</span>
                 </div>
                 <div className="space-y-1 p-3">
                   <p className="font-semibold">{c.title}</p>
@@ -83,7 +83,7 @@ export function YardListing() {
               <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">{["at_sea", "at_port"].includes(d.car.stage) && <Ship className="h-3.5 w-3.5" />}{STAGE_LABEL[d.car.stage] || "Available"}{d.car.location ? ` · ${d.car.location}` : ""}</p>
               <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
                 {[["Year", d.car.year], ["Mileage", d.car.mileage ? `${Number(d.car.mileage).toLocaleString()} km` : null], ["Engine", d.car.engine_cc ? `${d.car.engine_cc} cc` : null], ["Fuel", d.car.fuel], ["Transmission", d.car.transmission], ["Body", d.car.body], ["Colour", d.car.colour]].filter(([, v]) => v).map(([k, v]) => (
-                  <div key={k as string}><dt className="text-[11px] text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>
+                  <div key={k as string}><dt className="text-xs text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>
                 ))}
               </dl>
             </div>

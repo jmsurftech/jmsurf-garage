@@ -235,7 +235,7 @@ export default function Register() {
                 }`}>
                   {i + 1 < step ? <Check className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
                 </div>
-                <span className={`text-[11px] font-medium ${i + 1 <= step ? "text-foreground" : "text-muted-foreground"}`}>{stepTitles[i]}</span>
+                <span className={`text-xs font-medium ${i + 1 <= step ? "text-foreground" : "text-muted-foreground"}`}>{stepTitles[i]}</span>
               </div>
               {i < 2 && <div className={`w-10 h-0.5 mb-5 rounded ${i + 1 < step ? "bg-primary" : "bg-border"}`} />}
             </div>

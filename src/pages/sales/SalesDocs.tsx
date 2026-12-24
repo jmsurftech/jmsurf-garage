@@ -251,7 +251,7 @@ export default function SalesDocs({ kind }: { kind: SalesKind }) {
               <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[800px] text-sm">
                   <thead className="sticky top-0 z-[1] bg-card">
-                    <tr className="border-b border-border text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b border-border text-xs font-semibold text-muted-foreground">
                       <th className="w-10 px-3 py-2.5 text-left"><Tick on={sel.allOn} mixed={sel.someOn} onChange={sel.toggleAll} label="Select all on this page" /></th>
                       <th className="px-4 py-2.5 text-left">Date</th>
                       <th className="px-4 py-2.5 text-left">{kind !== "invoice" ? "Quote#" : "Invoice#"}</th>
@@ -581,7 +581,7 @@ function InvoicePayments({ invoiceId }: { invoiceId: string }) {
     <div className="mb-4 overflow-hidden rounded-2xl border border-border bg-card">
       <p className="border-b border-border px-4 py-2.5 text-sm font-semibold">Payments Received <span className="ml-1 rounded-full bg-primary/10 px-2 text-xs text-primary">{data.length}</span></p>
       <table className="w-full text-sm">
-        <thead><tr className="text-[11px] uppercase tracking-wider text-muted-foreground"><th className="px-4 py-2 text-left">Date</th><th className="px-4 py-2 text-left">Payment#</th><th className="px-4 py-2 text-left">Mode</th><th className="px-4 py-2 text-left">Reference</th><th className="px-4 py-2 text-right">Amount</th></tr></thead>
+        <thead><tr className="text-xs text-muted-foreground"><th className="px-4 py-2 text-left">Date</th><th className="px-4 py-2 text-left">Payment#</th><th className="px-4 py-2 text-left">Mode</th><th className="px-4 py-2 text-left">Reference</th><th className="px-4 py-2 text-right">Amount</th></tr></thead>
         <tbody>
           <PagedRows rows={data} colSpan={5}>{(pageRows) => pageRows.map((a: any) => (
             <tr key={a.id} className="border-t border-border">

@@ -111,7 +111,7 @@ export default function ThemeTab() {
           <input type="color" value={customColor} onChange={(e) => setCustomColor(e.target.value)} aria-label="Pick a custom colour"
             className="h-12 w-12 cursor-pointer rounded-xl border-2 border-border bg-transparent [&::-webkit-color-swatch-wrapper]:p-1 [&::-webkit-color-swatch]:rounded-lg [&::-webkit-color-swatch]:border-0" />
           <div className="min-w-[160px] flex-1">
-            <p className="text-sm font-semibold">Custom colour {activeTheme === "Custom" && <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] text-primary">In use</span>}</p>
+            <p className="text-sm font-semibold">Custom colour {activeTheme === "Custom" && <span className="ml-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">In use</span>}</p>
             <input className="fi mt-1 max-w-[160px] font-mono" defaultValue={customColor} key={customColor}
               onBlur={(e) => setCustomColor(e.target.value.trim())} placeholder={hslToHex("15 67% 46%")} />
           </div>

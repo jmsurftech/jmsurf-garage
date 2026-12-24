@@ -1,5 +1,6 @@
 import "@/styles/clean.css";
 import { useState } from "react";
+import { DialogBox } from "@/components/DialogBox";
 import { X, Plus, Minus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -66,10 +67,10 @@ export default function StockAdjustment({ product, locationId, onClose }: Props)
 
   return (
     <div className="fixed inset-0 z-50 bg-foreground/40 side-pop flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-card rounded-3xl w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
+      <DialogBox onClose={onClose} label="Adjust stock" className="bg-card rounded-3xl w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-lg font-bold">Adjust Stock</h2>
-          <button onClick={onClose} className="p-1 rounded-lg hover:bg-muted"><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1 rounded-lg hover:bg-muted" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
 
         <p className="text-sm font-medium mb-1">{product.name}</p>
@@ -125,7 +126,7 @@ export default function StockAdjustment({ product, locationId, onClose }: Props)
         <button onClick={handleSubmit} disabled={adjustment === 0 || newStock < 0 || saving || (hasVariants && !matched)} className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-semibold text-sm shadow-sm transition-all hover:bg-primary/90 disabled:opacity-40">
           {saving ? "Updating..." : "Apply Adjustment"}
         </button>
-      </div>
+      </DialogBox>
     </div>
   );
 }

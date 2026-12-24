@@ -167,7 +167,7 @@ function TicketRow({ t, active, unread, onClick }: { t: Ticket; active: boolean;
           {t.priority !== "normal" && <Pill tone={TICKET_PRIORITY[t.priority].tone}>{TICKET_PRIORITY[t.priority].label}</Pill>}
           <span className="ml-auto">{ago(t.last_message_at)}</span>
         </div>
-        {t.assigned_name && <p className="mt-1 text-[11px] text-muted-foreground">Handled by {t.assigned_name}</p>}
+        {t.assigned_name && <p className="mt-1 text-xs text-muted-foreground">Handled by {t.assigned_name}</p>}
       </button>
     </li>
   );
@@ -260,18 +260,18 @@ function TicketThread({ ticket: t, handler, onBack, split }: { ticket: Ticket; h
 
       <div className="flex-1 space-y-2.5 overflow-y-auto bg-muted/20 p-4" style={{ maxHeight: "55vh" }}>
         {isLoading ? <PageLoader /> : messages.map((m) => {
-          if (m.author_kind === "system") return <p key={m.id} className="text-center text-[11px] text-muted-foreground">{m.body} · {m.author_name} · {new Date(m.created_at).toLocaleString()}</p>;
+          if (m.author_kind === "system") return <p key={m.id} className="text-center text-xs text-muted-foreground">{m.body} · {m.author_name} · {new Date(m.created_at).toLocaleString()}</p>;
           const fromRequester = t.source === "customer" ? m.author_kind === "customer" : m.author_id === t.created_by;
           return (
             <div key={m.id} className={cn("flex", fromRequester ? "justify-start" : "justify-end")}>
               <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm",
                 m.internal ? "border border-dashed border-warning/60 bg-warning/10"
                   : fromRequester ? "rounded-bl-md border border-border bg-card" : "rounded-br-md bg-primary text-primary-foreground")}>
-                <p className={cn("mb-0.5 text-[11px] font-semibold", !fromRequester && !m.internal ? "text-primary-foreground/80" : "text-muted-foreground")}>
+                <p className={cn("mb-0.5 text-xs font-semibold", !fromRequester && !m.internal ? "text-primary-foreground/80" : "text-muted-foreground")}>
                   {m.internal && <Lock className="mr-1 inline h-3 w-3" />}{m.author_name || (m.author_kind === "customer" ? "Customer" : "Staff")}{m.internal ? " · internal note" : ""}
                 </p>
                 <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                <p className={cn("mt-1 text-[10px]", !fromRequester && !m.internal ? "text-primary-foreground/70" : "text-muted-foreground")}>{new Date(m.created_at).toLocaleString()}</p>
+                <p className={cn("mt-1 text-xs", !fromRequester && !m.internal ? "text-primary-foreground/70" : "text-muted-foreground")}>{new Date(m.created_at).toLocaleString()}</p>
               </div>
             </div>
           );

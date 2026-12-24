@@ -88,14 +88,14 @@ export default function MoneyView({ books: b, year, onYear, stockValue }: { book
           ))}
         </dl>
         </div>
-        {chart === "pl" && <p className="mt-2 text-[11px] text-muted-foreground">Amounts exclude tax.</p>}
+        {chart === "pl" && <p className="mt-2 text-xs text-muted-foreground">Amounts exclude tax.</p>}
       </DashCard>
 
       <DashCard title="Who owes what">
         <div className="space-y-3">
           <AgeBar title="Owed to you" a={b.receivables} to="/sales/invoices" />
           <AgeBar title="You owe" a={b.payables} to="/purchases/bills" />
-          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
             {BANDS.map(([k, l, c]) => <span key={k} className="inline-flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />{l}</span>)}
           </div>
         </div>

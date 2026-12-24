@@ -114,25 +114,25 @@ export default function CalendarPage() {
 
       {view === "month" ? (
         <div className="overflow-hidden rounded-2xl border border-border bg-card">
-          <div className="grid grid-cols-7 border-b border-border text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="grid grid-cols-7 border-b border-border text-center text-xs font-semibold text-muted-foreground">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="py-2">{d}</div>)}
           </div>
           <div className="grid grid-cols-7">
             {days.map((d) => {
               const k = iso(d), list = onDay(k), inMonth = d.getMonth() === month.getMonth();
               return (
-                <div key={k} onDoubleClick={() => setEdit({ start_at: `${k}T09:00` })} className={cn("group min-h-[108px] border-b border-r border-border p-1.5 text-xs", !inMonth && "bg-muted/30 text-muted-foreground/60")}>
+                <div key={k} onDoubleClick={() => setEdit({ start_at: `${k}T09:00` })} className={cn("group min-h-[108px] border-b border-r border-border p-1.5 text-xs", !inMonth && "bg-muted/30 text-muted-foreground")}>
                   <div className="mb-1 flex items-center justify-between">
                     <button onClick={() => setDayOpen(k)} className={cn("inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-muted", k === today && "bg-primary font-bold text-primary-foreground hover:bg-primary")}>{d.getDate()}</button>
                     <button onClick={() => setEdit({ start_at: `${k}T09:00` })} className="hidden rounded p-0.5 text-muted-foreground hover:bg-muted group-hover:block" aria-label="Add event"><Plus className="h-3.5 w-3.5" /></button>
                   </div>
                   <div className="space-y-0.5">
                     {list.slice(0, 3).map((i) => (
-                      <button key={i.id} onClick={() => openItem(i)} title={`${SOURCES[i.src].label}: ${i.title}${i.sub ? ` · ${i.sub}` : ""}`} className={cn("block w-full truncate rounded px-1 py-0.5 text-left text-[11px] font-medium", SOURCES[i.src].chip)}>
+                      <button key={i.id} onClick={() => openItem(i)} title={`${SOURCES[i.src].label}: ${i.title}${i.sub ? ` · ${i.sub}` : ""}`} className={cn("block w-full truncate rounded px-1 py-0.5 text-left text-xs font-medium", SOURCES[i.src].chip)}>
                         {i.time ? `${i.time} ` : ""}{i.title}
                       </button>
                     ))}
-                    {list.length > 3 && <button onClick={() => setDayOpen(k)} className="text-[11px] font-semibold text-primary">+{list.length - 3} more</button>}
+                    {list.length > 3 && <button onClick={() => setDayOpen(k)} className="text-xs font-semibold text-primary">+{list.length - 3} more</button>}
                   </div>
                 </div>
               );

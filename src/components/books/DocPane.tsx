@@ -29,7 +29,7 @@ export function SplitView({ heading, newHref, rows, activeId, children }: { head
         <ul className="min-h-0 flex-1 overflow-y-auto">{rows.map((r) => (
           <li key={r.id}><Link to={r.href} className={cn("block border-b border-border px-3 py-2.5 hover:bg-muted/50", r.id === activeId && "bg-primary/5 shadow-[inset_3px_0_0_hsl(var(--primary))]")}>
             <div className="flex justify-between gap-2"><span className="truncate text-sm font-semibold">{r.title}</span>{r.amount && <span className="text-sm tabular-nums">{r.amount}</span>}</div>
-            <div className="mt-0.5 flex justify-between gap-2 text-xs text-muted-foreground"><span className="truncate">{r.sub}</span>{r.status && <span className={cn("shrink-0 font-semibold uppercase", r.tone === "danger" && "text-destructive", r.tone === "success" && "text-success")}>{r.status}</span>}</div>
+            <div className="mt-0.5 flex justify-between gap-2 text-xs text-muted-foreground"><span className="truncate">{r.sub}</span>{r.status && <span className={cn("shrink-0 font-semibold", r.tone === "danger" && "text-destructive", r.tone === "success" && "text-success")}>{r.status}</span>}</div>
           </Link></li>
         ))}</ul>
       </div>

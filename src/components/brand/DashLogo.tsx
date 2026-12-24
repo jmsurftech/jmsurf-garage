@@ -47,7 +47,7 @@ export function DashLogo({ className, markClassName, tagline, tone = "dark" }: {
           JMSURF <span className={tone === "light" ? "text-[#ff8a8f]" : "text-primary"}>GARAGE</span>
         </span>
         {tagline && (
-          <span className={cn("mt-1 text-[10px] font-semibold uppercase tracking-[0.18em]", tone === "light" ? "text-white/60" : "text-muted-foreground")}>
+          <span className={cn("mt-1 text-[10px] font-semibold", tone === "light" ? "text-white/60" : "text-muted-foreground")}>
             {tagline}
           </span>
         )}

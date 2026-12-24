@@ -1,5 +1,6 @@
 import { customerUrl } from "@/lib/host";
 import { useEffect, useMemo, useState } from "react";
+import { promptText } from "@/components/books/confirm";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Briefcase, ClipboardCheck, Download, FileSpreadsheet, Fuel, Gauge, Pencil, Plus, Receipt, Truck, Upload, Wrench, CheckCircle2, List } from "lucide-react";
@@ -107,7 +108,7 @@ function Account() {
 async function fleetJob(tenantId: string, fleet: Rec, v: Rec, complaint: string, extra: Record<string, any> = {}) {
   let lpo = extra.lpo_no as string | undefined;
   if (fleet.data?.lpo_required && !lpo) {
-    lpo = window.prompt(`LPO / LSO number for ${v.title} (required by this contract)`) || "";
+    lpo = (await promptText({ title: `LPO / LSO number for ${v.title}`, message: "This contract needs one before work starts.", label: "LPO / LSO number", confirmLabel: "Open job", required: true })) || "";
     if (!lpo.trim()) throw new Error("This fleet needs an LPO / LSO number before work starts");
   }
   const vehicleId = v.data?.vehicle_id || await ensureVehicle(tenantId, { plate: v.title, customer_id: fleet.customer_id });

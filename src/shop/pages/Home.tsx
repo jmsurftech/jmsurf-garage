@@ -104,7 +104,7 @@ export default function Home() {
               : <div className="grid aspect-[4/3] grid-cols-2 gap-2">{withPics.slice(6, 10).map((p) => <img key={p.id} src={p.images[0]} alt="" className="h-full w-full rounded-2xl object-cover" />)}</div>}
           </div>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-primary">About us</p>
+            <p className="text-sm font-semibold text-primary">About us</p>
             <h2 className="mt-2 font-display text-3xl font-bold">{site.about.title}</h2>
             <p className="mt-3 text-muted-foreground">{site.about.text}</p>
             <ul className="mt-5 space-y-2">{site.about.points.filter(Boolean).map((p) => <li key={p} className="flex items-center gap-2 text-sm font-medium"><CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />{p}</li>)}</ul>
@@ -116,7 +116,7 @@ export default function Home() {
       {/* ───────── Products & services: statement + categories ───────── */}
       <section className="mx-auto max-w-7xl px-4 py-6">
         <div className="mx-auto max-w-2xl text-center" data-reveal>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary">What we offer</p>
+          <p className="text-sm font-semibold text-primary">What we offer</p>
           <h2 className="mt-2 font-display text-3xl font-bold">{site.services.title}</h2>
           <p className="mt-3 text-muted-foreground">{site.services.text}</p>
         </div>
@@ -192,7 +192,7 @@ export function ContactSection() {
     <section id="contact" className="mx-auto max-w-7xl px-4 py-14" data-reveal>
       <div className="grid gap-8 lg:grid-cols-2">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary">Contact</p>
+          <p className="text-sm font-semibold text-primary">Contact</p>
           <h2 className="mt-2 font-display text-3xl font-bold">{site.contact_section.title}</h2>
           <p className="mt-3 text-muted-foreground">{site.contact_section.text}</p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
