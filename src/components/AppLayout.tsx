@@ -537,6 +537,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         {/* What's new and Help sit just above the foot, as in JMSURF ISP. */}
         <div className="ws-side-extra">
+          <Link to="/ai" onClick={() => setMobileOpen(false)} className={cn("ai-menu group ws-nav-row", currentPath === "/ai" && "is-active")} aria-current={currentPath === "/ai" ? "page" : undefined}>
+            <Sparkles className="ws-nav-ico text-primary" /><span className="ws-nav-text">Garage AI</span>
+          </Link>
           {SIDE_EXTRA.map(({ path, label, icon: Icon }) => {
             const active = currentPath === path || currentPath.startsWith(path + "/");
             return (
@@ -590,7 +593,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <BranchSwitcher />
             <CompanySwitcher />
             <QuickCreate canPos={currentPath !== "/pos" && hasModule("pos")} />
-            <DashAILauncher />
+            {/* Phones (touch, under 430px): Garage AI moves into the side menu so the company name fits the top bar. */}
+            <span className="ai-top contents"><DashAILauncher /></span>
             <span className="hidden sm:contents"><NotebookLauncher /></span>
             {modulesReady && hasModule("callcentre") && <PhoneButton />}
             <button onClick={toggleDarkMode} className="ws-ib hidden xl:grid" aria-label={darkMode ? "Light mode" : "Dark mode"} title={darkMode ? "Light mode" : "Dark mode"}>

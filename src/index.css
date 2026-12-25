@@ -1151,3 +1151,6 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
 [data-ui-dialog]:focus-visible { outline: none; }
 /* Fields that capitalise what is typed (number plates, codes): the hint inside stays in normal case. */
 input.uppercase::placeholder { text-transform: none; }
+/* Garage AI: in the top bar, except on phones (touch, under 430px) where it is a row in the side menu, so the company name fits. */
+.ai-menu { display: none !important; }
+@media (pointer: coarse) and (max-width: 429px) { .ai-top { display: none !important; } .ai-menu { display: flex !important; } }
