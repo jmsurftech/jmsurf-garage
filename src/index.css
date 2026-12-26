@@ -1098,7 +1098,7 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
   [role="tablist"] > :is([role="tab"], button) { min-height: 40px; }
   [role="menuitem"], [role="option"], [role="menuitemcheckbox"], [role="menuitemradio"] { min-height: 44px; }
   .fi:not(textarea), .ws-shell .fi:not(textarea), .erp-rhythm .fi:not(textarea) { height: 44px; }
-  input:is([type="checkbox"], [type="radio"]), button[role="checkbox"], button[role="radio"] { width: 22px; height: 22px; }
+  input:is([type="checkbox"], [type="radio"]), button[role="checkbox"], button[role="radio"] { width: 22px; height: 22px; flex: none; }
 }
 /* Fields at 16px on phones and touch screens, so iOS does not zoom into the page while typing. */
 @media (pointer: coarse), (max-width: 639px) {
@@ -1195,7 +1195,7 @@ html.erp-ws:not(.dark), html.admin-theme:not(.dark) { --muted-foreground: 220 11
   .tap-row { position: relative; } .tap-row::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
   :is(button, a):is(.h-10, .h-9):is(.w-10, .w-9) { min-width: 44px; min-height: 44px; }
   [role="tab"], [role="tablist"] > button { min-height: 44px !important; }
-  main :is(a, button):is(.rounded-2xl, .rounded-xl, .rounded-full, .rounded-lg):is(.flex, .inline-flex, .border) { min-height: 44px; }
+  main :is(a, button):is(.rounded-2xl, .rounded-xl, .rounded-full, .rounded-lg):is(.flex, .inline-flex, .border):not([role="switch"], [role="checkbox"], [role="radio"]) { min-height: 44px; }
   main :is(label.flex, label.inline-flex):has(> input[type="checkbox"], > input[type="radio"]) { min-height: 44px; align-items: center; }
   header a > img, header a.inline-flex:has(> img) { min-height: 44px; }
   header a:has(> .font-display), header a:has(> span > svg) { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }

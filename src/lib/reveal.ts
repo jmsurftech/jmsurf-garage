@@ -11,9 +11,10 @@ export function startReveal() {
     return;
   }
   started = true;
+  // As soon as its top edge shows: a share of the height would keep a tall card blank while it is already on screen.
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  }, { rootMargin: "0px 0px -4% 0px", threshold: 0 });
   const scan = (root: ParentNode) => root.querySelectorAll?.("[data-reveal]:not(.is-in)").forEach((el) => io.observe(el));
   scan(document);
   new MutationObserver((muts) => { for (const m of muts) m.addedNodes.forEach((n) => { if (n instanceof Element) { if (n.matches("[data-reveal]")) io.observe(n); scan(n); } }); })
