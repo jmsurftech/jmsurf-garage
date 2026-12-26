@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Loader } from "@/components/Loader";
 import { Settings2, Plus, Trash2, Loader2, ArrowUp, ArrowDown } from "lucide-react";
-import { PageHeader, Panel, Segmented, Field } from "@/components/kit";
+import { PageHeader, Panel, Segmented, Field, PageLoader } from "@/components/kit";
 import { Switch } from "@/components/ui/switch";
 import { useLocations, useProducts } from "@/hooks/useData";
 import { useToast } from "@/hooks/use-toast";
@@ -156,7 +156,7 @@ export default function WorkshopSettings() {
   const [saving, setSaving] = useState(false);
   const [bay, setBay] = useState({ name: "", kind: "bay" });
   useEffect(() => { if (settings && !s) setS({ ...settings, qc_checklist: settings.qc_checklist?.length ? settings.qc_checklist : DEFAULT_QC }); }, [settings, s]);
-  if (!s) return null;
+  if (!s) return <PageLoader />;
   const set = (k: string, v: any) => setS((x: any) => ({ ...x, [k]: v }));
   const save = async () => {
     setSaving(true);

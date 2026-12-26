@@ -11,8 +11,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4"
-      style={{ "--primary": "24 95% 53%", "--primary-foreground": "0 0% 100%" } as React.CSSProperties}>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4">
       <PageHead
         title="Page not found"
         description="The page you're looking for does not exist. Head back to the home page to continue."

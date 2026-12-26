@@ -1,5 +1,6 @@
 // JMSURF loader kit — React wrapper. Needs jm-loaders.css imported once.
 import type { ReactNode } from "react";
+import { useFirstLoad } from "@/hooks/useFirstLoad";
 
 type Kind = "sweep" | "dots" | "pulse" | "orbit";
 type Size = "sm" | "md" | "lg" | "xl";
@@ -36,4 +37,14 @@ export function SkeletonRows({ rows = 5, className = "" }: { rows?: number; clas
       {Array.from({ length: rows }, (_, i) => <span key={i} className="jm-skel is-row" />)}
     </div>
   );
+}
+
+/** For a "No … yet" line: a small loader until the screen's first answers are in, then the line itself. */
+export function AfterLoad({ children }: { children: ReactNode }) {
+  return useFirstLoad() ? <span className="jm-wait inline-flex"><Loader kind="dots" /></span> : <>{children}</>;
+}
+
+/** Thin bar at the top of a page while its first answers are on the way; steps aside when the page shows its own loader. */
+export function PageProgress() {
+  return useFirstLoad() ? <div className="page-progress jm-wait"><LoadingBar /></div> : null;
 }

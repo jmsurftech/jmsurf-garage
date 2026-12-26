@@ -57,7 +57,7 @@ export default function CustomerDisplayLauncher({ sessionId, onOpen, iconOnly }:
         aria-label="Customer display"
       >
         <Monitor className="w-4 h-4" />
-        {!iconOnly && <span className="hidden sm:inline">Customer Display</span>}
+        {!iconOnly && <span className="sr-only sm:not-sr-only">Customer Display</span>}
       </button>
 
       {open && (

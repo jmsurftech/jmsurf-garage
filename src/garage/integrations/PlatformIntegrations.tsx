@@ -74,7 +74,7 @@ export default function PlatformIntegrations() {
           </div>
           {g.note && <p className="text-xs text-muted-foreground">{g.note}</p>}
           {g.title === "JMSURF PAY" && (
-            <p className="text-xs">{s.pay_platform.linked ? <>Platform settlement: <b>{s.pay_platform.destination_type === "till" ? `Till ${s.pay_platform.account_number}` : `${s.pay_platform.business_number} / ${s.pay_platform.account_number}`}</b></> : <span className="text-[hsl(32_90%_38%)]">Platform settlement account not linked yet (Payments tab).</span>}</p>
+            <p className="text-xs">{s.pay_platform.linked ? <>Platform settlement: <b>{s.pay_platform.destination_type === "till" ? `Till ${s.pay_platform.account_number}` : `${s.pay_platform.business_number} / ${s.pay_platform.account_number}`}</b></> : <span className="text-amber-800 dark:text-amber-300">Platform settlement account not linked yet (Payments tab).</span>}</p>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
             {g.names.map((n) => {

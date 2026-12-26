@@ -92,7 +92,7 @@ export default function Pager({ page, pageSize, total, onPage, onPageSize, class
       <div className="flex items-center gap-2">
         {onPageSize && (
           <label className="flex items-center gap-1">
-            <span className="hidden sm:inline">Rows</span>
+            <span className="sr-only sm:not-sr-only">Rows</span>
             <select value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))} aria-label="Rows per page"
               className="h-6 rounded-md border border-border bg-card px-1 text-xs text-foreground">
               {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}

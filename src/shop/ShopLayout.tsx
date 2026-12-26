@@ -23,9 +23,9 @@ function TopBar() {
         </div>
         <div className="flex shrink-0 items-center gap-3">
           {signedIn ? <Link to="/account" className="inline-flex items-center gap-1.5 hover:text-white"><User className="h-3.5 w-3.5" /> My account</Link> : <>
-            <Link to="/login" className="inline-flex items-center gap-1.5 hover:text-white"><LogIn className="h-3.5 w-3.5" /> Sign in</Link>
+            <Link to="/login" className="tap-row inline-flex items-center gap-1.5 hover:text-white"><LogIn className="h-3.5 w-3.5" /> Sign in</Link>
             <span className="opacity-40">|</span>
-            <Link to="/login?mode=up" className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-0.5 font-semibold text-primary-foreground hover:bg-primary/90"><UserPlus className="h-3.5 w-3.5" /> Sign up</Link>
+            <Link to="/login?mode=up" className="tap-row inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-0.5 font-semibold text-primary-foreground hover:bg-primary/90"><UserPlus className="h-3.5 w-3.5" /> Sign up</Link>
           </>}
         </div>
       </div>
@@ -48,7 +48,7 @@ function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
       <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
-        <Link to="/" className="flex shrink-0 items-center gap-2">
+        <Link to="/" aria-label="Home" className="flex shrink-0 items-center gap-2">
           {shop?.logo_url ? <img src={shop.logo_url} alt="" className="h-10 w-10 rounded-xl object-contain" /> : <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground"><BrandIcon className="h-5 w-5" /></span>}
           <span className="hidden font-display text-lg font-bold leading-tight sm:block">{shop?.name || "JMSURF Garage"}</span>
         </Link>
@@ -204,7 +204,7 @@ export function PageBanner({ title, subtitle, crumbs }: { title: string; subtitl
       <BrandIcon aria-hidden className="ft-float absolute -right-6 -top-6 h-40 w-40 rotate-12 text-primary/10" />
       <div className="relative mx-auto max-w-7xl px-4 py-10 sm:py-14" data-reveal>
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
-          <Link to="/" className="hover:text-primary">Home</Link>
+          <Link to="/" className="tap-row hover:text-primary">Home</Link>
           {crumbs.map((c, i) => <span key={i} className="flex items-center gap-1.5"><span className="opacity-50">/</span>{c.to ? <Link to={c.to} className="hover:text-primary">{c.label}</Link> : <span className="font-medium text-foreground">{c.label}</span>}</span>)}
         </nav>
         <h1 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">{title}</h1>

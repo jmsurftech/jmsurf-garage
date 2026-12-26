@@ -399,13 +399,13 @@ export function DashAIChat({ full, onClose }: { full?: boolean; onClose?: () => 
           {files.map((f, i) => <span key={i} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs">📎 {f.name}<button onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label="Remove"><X className="h-3 w-3" /></button></span>)}
         </div>
       )}
-      <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex items-end gap-2 border-t border-border p-3">
+      <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex flex-wrap items-end gap-2 border-t border-border p-3 sm:flex-nowrap">
         <input ref={fileRef} type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={(e) => { const add = [...(e.target.files || [])].filter((f) => f.size <= 15 * 1024 * 1024).slice(0, 3); setFiles((x) => [...x, ...add].slice(0, 3)); e.target.value = ""; }} />
         <button type="button" onClick={() => fileRef.current?.click()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border" aria-label="Attach a document" title="Attach an invoice, receipt or delivery note"><Paperclip className="h-4 w-4" /></button>
         <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
-          rows={1} placeholder={files.length ? "What should I do with it? e.g. record this expense" : "Ask Garage AI anything…"} className="fi min-h-[44px] flex-1 resize-none py-2.5" />
+          rows={1} placeholder={files.length ? "What should I do with it? e.g. record this expense" : "Ask Garage AI anything…"} className="fi order-first min-h-[44px] w-full resize-none py-2.5 sm:order-none sm:w-auto sm:flex-1" />
         {voice.supported && talk === "off" && (
-          <button type="button" onClick={() => void startTalk()} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-br from-sky-500 to-violet-600 px-3 text-xs font-semibold text-white" title="Talk to Garage AI hands-free"><AudioLines className="h-4 w-4" /> Talk</button>
+          <button type="button" onClick={() => void startTalk()} className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-br from-sky-700 to-violet-700 px-3 text-xs font-semibold text-white" title="Talk to Garage AI hands-free"><AudioLines className="h-4 w-4" /> Talk</button>
         )}
         {voice.supported && (
           <button type="button" onClick={voice.listening ? voice.stop : voice.start} className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border", voice.listening ? "animate-pulse border-primary bg-primary/10 text-primary" : "border-border")} aria-label="Speak">

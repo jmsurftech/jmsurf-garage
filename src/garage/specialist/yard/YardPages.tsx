@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AfterLoad } from "@/components/Loader";
 import { Link, useParams } from "react-router-dom";
 import { promptText } from "@/components/books/confirm";
 import { useQuery } from "@tanstack/react-query";
@@ -71,7 +72,7 @@ export function YardHome() {
             </div>
           </Link>
         ))}
-        {!shown.length && <p className="col-span-full py-8 text-center text-sm text-muted-foreground">No cars here.</p>}
+        {!shown.length && <p className="col-span-full py-8 text-center text-sm text-muted-foreground"><AfterLoad>No cars here.</AfterLoad></p>}
       </div>
       <SalesReport cars={cars} />
     </ModuleHome>

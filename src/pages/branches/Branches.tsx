@@ -86,7 +86,7 @@ export default function Branches() {
                 </ul>
                 <div className="mt-2 flex gap-2">
                   <select className="fi h-9" value={adding[b.id] || ""} onChange={(e) => setAdding({ ...adding, [b.id]: e.target.value })}><option value="">Add a person…</option>{staff.filter((x) => !people.some((p) => p.user_id === x.user_id)).map((x) => <option key={x.user_id} value={x.user_id}>{x.display_name}</option>)}</select>
-                  <button onClick={() => void add(b.id)} className="rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground"><Plus className="h-4 w-4" /></button>
+                  <button onClick={() => void add(b.id)} aria-label="Add this person" title="Add this person" className="rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground"><Plus className="h-4 w-4" /></button>
                 </div>
               </Panel>
             );

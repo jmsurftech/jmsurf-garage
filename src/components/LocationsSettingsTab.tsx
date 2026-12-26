@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { AfterLoad } from "@/components/Loader";
 import { MapPin, Plus, Save, Trash2, Star, Edit2, X, Check, UserCog } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { offlineWrite } from "@/lib/offlineDb";
@@ -245,7 +246,7 @@ export default function LocationsSettingsTab({ canManage }: { canManage: boolean
             );
           })}
           {locations.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-6">No locations yet. Add your first one above — it will become the Main location.</p>
+            <p className="text-sm text-muted-foreground text-center py-6"><AfterLoad>No locations yet. Add your first one above — it will become the Main location.</AfterLoad></p>
           )}
         </div>
       </section>

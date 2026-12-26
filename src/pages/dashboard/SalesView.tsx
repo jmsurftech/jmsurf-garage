@@ -1,5 +1,6 @@
 /** Sales: everything about what sold, with the filters. Filters stay in this view and never change the Overview. */
 import { useMemo, useState } from "react";
+import { AfterLoad } from "@/components/Loader";
 import { Link } from "react-router-dom";
 import { ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar } from "recharts";
 import { Crown, SlidersHorizontal, X } from "lucide-react";
@@ -13,7 +14,7 @@ export const PAY_LABEL: Record<string, string> = { mpesa: "M-Pesa", mobile_money
 
 /** Ranked list with plain bars; a click filters the page when onPick is given. */
 export function RankedBars({ rows, onPick, picked }: { rows: { name: string; value: number }[]; onPick?: (n: string) => void; picked?: string | null }) {
-  if (!rows.length) return <p className="py-2 text-sm text-muted-foreground">No sales in this period</p>;
+  if (!rows.length) return <p className="py-2 text-sm text-muted-foreground"><AfterLoad>No sales in this period</AfterLoad></p>;
   const top = rows.slice(0, 6);
   const max = Math.max(...top.map((r) => r.value), 1);
   return (
@@ -136,7 +137,7 @@ export default function SalesView({ lines, loading, fetching, from, to, preset, 
 
           <div className="grid gap-3 xl:grid-cols-2">
             <DashCard title={`Top items${category ? ` in ${category}` : ""}`}>
-              {items.length === 0 ? <p className="py-2 text-sm text-muted-foreground">No sales in this period</p> : (
+              {items.length === 0 ? <p className="py-2 text-sm text-muted-foreground"><AfterLoad>No sales in this period</AfterLoad></p> : (
                 <div className="max-h-80 overflow-y-auto">
                   <table className="dt dt-keep"><thead><tr><th>Item</th><th className="num">Qty</th><th className="num">Sales</th><th className="num">Profit</th></tr></thead>
                     <tbody>{items.slice(0, 25).map((r) => (

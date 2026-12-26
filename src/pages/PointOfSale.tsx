@@ -2412,7 +2412,7 @@ export default function PointOfSale() {
       {!mobileCartOpen && (
         <button
           onClick={() => setMobileCartOpen(true)}
-          className="md:hidden fixed bottom-[104px] right-4 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground shadow-2xl border border-primary-foreground/10 hover:opacity-90 active:scale-95 transition"
+          className="md:hidden fixed bottom-[148px] right-4 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-primary text-primary-foreground shadow-2xl border border-primary-foreground/10 hover:opacity-90 active:scale-95 transition"
           aria-label="Open cart"
         >
           <ShoppingCart className="w-5 h-5" />

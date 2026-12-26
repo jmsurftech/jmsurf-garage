@@ -635,7 +635,7 @@ function PaymentGatewaysTab({ canManage }: { canManage: boolean }) {
                   <b className="block text-sm">{title}</b>
                   <span className="text-xs text-muted-foreground">{text}</span>
                   <span className="mt-1.5 flex flex-wrap gap-1.5">
-                    {ok ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">Set up</span> : <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-[hsl(32_90%_38%)]">Not set up</span>}
+                    {ok ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">Set up</span> : <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-300">Not set up</span>}
                     {savedProvider === key && ok && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">In use</span>}
                   </span>
                 </span>

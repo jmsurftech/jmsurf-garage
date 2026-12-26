@@ -41,7 +41,7 @@ export default function QuickCreate({ canPos }: { canPos?: boolean }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-3 font-display text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/25 hover:bg-primary/90 sm:px-4" aria-label="Create new">
-          <Plus className="h-4 w-4" /><span className="hidden sm:inline">New</span>
+          <Plus className="h-4 w-4" /><span className="sr-only sm:not-sr-only">New</span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">

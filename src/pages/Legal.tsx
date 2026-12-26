@@ -26,12 +26,12 @@ export default function Legal() {
       </Helmet>
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 pb-20 pt-32 sm:px-6">
-        <p className="text-sm font-semibold text-orange-600">Legal</p>
+        <p className="text-sm font-semibold text-primary">Legal</p>
         <h1 className="mt-2 font-display text-4xl font-bold tracking-tight">{title}</h1>
         <p className="mt-2 text-sm text-slate-500">Last updated {UPDATED}</p>
         <div className="mt-6 flex gap-2 text-sm">
-          <Link to="/terms" className={`rounded-full px-4 py-1.5 font-medium ${!isPrivacy ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>Terms</Link>
-          <Link to="/privacy" className={`rounded-full px-4 py-1.5 font-medium ${isPrivacy ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>Privacy</Link>
+          <Link to="/terms" className={`inline-flex min-h-11 items-center rounded-full px-4 py-1.5 font-medium ${!isPrivacy ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>Terms</Link>
+          <Link to="/privacy" className={`inline-flex min-h-11 items-center rounded-full px-4 py-1.5 font-medium ${isPrivacy ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>Privacy</Link>
         </div>
         <div className="mt-10 space-y-8">
           {sections.map((s) => (

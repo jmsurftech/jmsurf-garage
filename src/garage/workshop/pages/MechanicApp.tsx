@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Loader } from "@/components/Loader";
+import { Loader, AfterLoad } from "@/components/Loader";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import { Play, Square, Check, ChevronLeft, PackagePlus, Wrench, LogOut, RefreshCw } from "lucide-react";
@@ -169,7 +169,7 @@ export default function MechanicApp() {
       </div>
       {job ? <MyJob key={job.id} job={job} back={() => setOpenId(null)} /> : (
         <div className="space-y-2">
-          {!(jobs as any[]).length && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No jobs for you right now. The foreman assigns cars on the workshop board.</p>}
+          {!(jobs as any[]).length && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground"><AfterLoad>No jobs for you right now. The foreman assigns cars on the workshop board.</AfterLoad></p>}
           {(jobs as any[]).map((j) => (
             <button key={j.id} type="button" onClick={() => setOpenId(j.id)} className="block w-full rounded-2xl border border-border bg-card p-3 text-left active:scale-[.99]">
               <div className="flex items-center justify-between"><PlateTag plate={j.vehicle?.plate} big /><span className="text-xs text-muted-foreground">{STATUS_LABEL[j.status as JobStatus]}</span></div>

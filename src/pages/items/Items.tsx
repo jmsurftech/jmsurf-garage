@@ -213,7 +213,7 @@ export default function Items() {
                   return (
                     <tr key={i.id} onClick={() => navigate(`/inventory/products/${i.id}`)} className={cn("cursor-pointer border-b border-border hover:bg-muted/40", i.is_active === false && "opacity-60", sel.has(i.id) && "bg-primary/5")}>
                       <td className="w-10 px-3 py-2.5"><Tick on={sel.has(i.id)} onChange={() => sel.toggle(i.id)} /></td>
-                      <td className="px-4 py-2.5"><div className="flex items-center gap-3"><Thumb item={i} className="h-9 w-9" /><span className="font-semibold text-primary">{i.name}</span></div></td>
+                      <td className="min-w-[10.5rem] px-4 py-2.5"><div className="flex items-center gap-3"><Thumb item={i} className="h-9 w-9" /><span className="font-semibold text-primary">{i.name}</span></div></td>
                       <td className="px-4 py-2.5 text-muted-foreground">{i.sku || "—"}</td>
                       <td className="px-4 py-2.5">{i._kind === "product" && i.product_type !== "service" ? "Goods" : "Service"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{[i.category, i.subcategory].filter(Boolean).join(" › ") || "—"}</td>

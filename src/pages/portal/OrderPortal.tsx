@@ -504,7 +504,7 @@ function MyTickets({ slug, shop, orders, onUnread }: { slug: string; shop: Porta
               {last && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{last.from === "customer" ? "You: " : ""}{last.body}</p>}
               <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                 {new Date(t.last_message_at).toLocaleString()}
-                {t.unread_by_requester && <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-white">New reply</span>}
+                {t.unread_by_requester && <span className="rounded-full bg-orange-700 px-2 py-0.5 text-xs font-bold text-white">New reply</span>}
               </p>
             </button>
           );

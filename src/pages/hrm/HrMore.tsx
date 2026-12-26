@@ -106,7 +106,7 @@ export function Contracts() {
               <tr key={c.id}>
                 <td className="font-medium">{fullName(byId.get(c.employee_id))}<span className="block text-xs font-normal text-muted-foreground">{c.contract_no}</span></td>
                 <td>{kindLabel(c.kind)}</td><td>{fmtDate(c.start_date)}</td>
-                <td>{c.end_date ? fmtDate(c.end_date) : "Open-ended"}{l !== null && c.status === "active" && <span className={cn("block text-xs", l < 0 ? "text-destructive" : l <= 60 ? "text-[hsl(32_90%_38%)]" : "text-muted-foreground")}>{l < 0 ? `${-l} days ago` : `${l} days left`}</span>}</td>
+                <td>{c.end_date ? fmtDate(c.end_date) : "Open-ended"}{l !== null && c.status === "active" && <span className={cn("block text-xs", l < 0 ? "text-destructive" : l <= 60 ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground")}>{l < 0 ? `${-l} days ago` : `${l} days left`}</span>}</td>
                 <td className="num">{formatKES(Number(c.salary))}</td>
                 <td><Pill tone={c.status === "active" ? "success" : c.status === "draft" ? "warning" : "muted"}>{c.status}</Pill></td>
                 <td><span className="flex justify-end gap-1">
@@ -552,7 +552,7 @@ export function Casuals() {
           <TableWrap><table className="dt"><thead><tr><th>Name</th><th>Phone / M-Pesa</th><th className="num">Daily rate</th><th className="num">Days unpaid</th><th className="num">To pay</th><th /></tr></thead>
             <tbody><PagedRows rows={(people as any[])} colSpan={6}>{(pageRows) => pageRows.map((p) => { const u = unpaid(p.id); const amt = u.reduce((a, w) => a + Number(w.amount), 0); return (
               <tr key={p.id} className={cn(!p.active && "opacity-50")}>
-                <td className="font-medium">{p.name}{p.skill && <span className="block text-xs font-normal text-muted-foreground">{p.skill}</span>}{longRunning(p.id) && <span className="block text-xs font-normal text-[hsl(32_90%_38%)]">3+ months: consider a contract (s.37)</span>}</td>
+                <td className="font-medium">{p.name}{p.skill && <span className="block text-xs font-normal text-muted-foreground">{p.skill}</span>}{longRunning(p.id) && <span className="block text-xs font-normal text-amber-800 dark:text-amber-300">3+ months: consider a contract (s.37)</span>}</td>
                 <td>{p.mpesa_phone || p.phone || "-"}</td><td className="num">{formatKES(Number(p.daily_rate))}</td>
                 <td className="num">{u.reduce((a, w) => a + Number(w.days), 0)}</td><td className="num font-semibold">{formatKES(amt)}</td>
                 <td><span className="flex justify-end gap-1">{amt > 0 && <Button size="sm" variant="outline" onClick={() => setPay({ id: p.id, ref: "" })}><Check /> Paid</Button>}<button className="icon-btn" onClick={() => setEdit({ ...p })} aria-label="Edit"><Pencil className="h-4 w-4" /></button></span></td>

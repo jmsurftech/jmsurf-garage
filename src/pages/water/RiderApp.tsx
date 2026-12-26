@@ -84,8 +84,8 @@ export default function RiderApp({ section }: { section: RiderSection }) {
             ? <img src={tenant.logo_url} alt="" className="h-10 w-10 rounded-xl bg-white/95 object-contain p-1" />
             : <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground"><Bike className="h-5 w-5" /></span>}
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-bold text-sidebar-primary-foreground">{tenant?.business_name || "Deliveries"}</p>
-            <p className="truncate text-xs text-sidebar-foreground/50">{name} · {isRider ? "rider" : String(role || "").replace("_", " ")}</p>
+            <p className="truncate text-[15px] font-bold text-sidebar-foreground">{tenant?.business_name || "Deliveries"}</p>
+            <p className="truncate text-xs text-sidebar-foreground/80">{name} · {isRider ? "rider" : String(role || "").replace("_", " ")}</p>
           </div>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
@@ -120,7 +120,7 @@ export default function RiderApp({ section }: { section: RiderSection }) {
           {!isRider && (
             <Link to={go("/dashboard")} className="rounded-lg p-2 hover:bg-muted md:hidden" aria-label="Back to the shop"><ArrowLeft className="h-5 w-5" /></Link>
           )}
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary md:hidden"><Bike className="h-5 w-5" /></span>
+          <span className="hidden h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary min-[430px]:flex md:hidden"><Bike className="h-5 w-5" /></span>
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-[15px] font-semibold">{NAV.find((n) => n.key === section)?.label}</p>
             <p className="truncate text-xs text-muted-foreground">

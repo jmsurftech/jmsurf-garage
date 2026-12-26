@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { AfterLoad } from "@/components/Loader";
 import { Link, useNavigate } from "react-router-dom";
 import { CalendarClock, Handshake, LayoutDashboard, Magnet, Plus, Trophy, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -96,7 +97,7 @@ export default function CrmHome() {
         <Panel title="Leads by source" icon={Magnet}>
           {s.bySource.length ? <ul className="space-y-2.5">{s.bySource.map(([k, n]) => (
             <li key={k}><div className="flex justify-between text-xs"><span className="font-medium">{k}</span><span>{n as number}</span></div><div className="mt-1 h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-amber-500" style={{ width: `${((n as number) / maxSrc) * 100}%` }} /></div></li>
-          ))}</ul> : <p className="text-sm text-muted-foreground">No leads yet.</p>}
+          ))}</ul> : <p className="text-sm text-muted-foreground"><AfterLoad>No leads yet.</AfterLoad></p>}
         </Panel>
         <Panel flush title="Newest leads" icon={Magnet} actions={<Button size="sm" variant="ghost" asChild><Link to="/crm/leads">All leads</Link></Button>}>
           {s.newLeads.length ? <ul className="divide-y divide-border">{s.newLeads.map((l: any) => (

@@ -144,7 +144,7 @@ export default function CheckIn() {
         <Panel title="Vehicle and customer">
           <div className="space-y-3">
             <VehiclePicker value={vehicle} onChange={setVehicle} customerId={customer?.id} />
-            {openJob && <p className="rounded-lg bg-warning/10 px-2 py-1.5 text-xs text-[hsl(32_90%_38%)]">This car already has an open job ({openJob.job_no}, {STATUS_LABEL[openJob.status as keyof typeof STATUS_LABEL]}). <button type="button" className="font-semibold underline" onClick={() => go(`/garage/jobs/${openJob.id}`)}>Open it</button></p>}
+            {openJob && <p className="rounded-lg bg-warning/10 px-2 py-1.5 text-xs text-amber-800 dark:text-amber-300">This car already has an open job ({openJob.job_no}, {STATUS_LABEL[openJob.status as keyof typeof STATUS_LABEL]}). <button type="button" className="font-semibold underline" onClick={() => go(`/garage/jobs/${openJob.id}`)}>Open it</button></p>}
             <Field label="Customer"><CustomerPicker value={customer} onChange={setCustomer} /></Field>
             {customer && (
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">

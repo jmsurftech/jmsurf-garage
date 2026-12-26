@@ -103,7 +103,7 @@ export default function VariantStock() {
                             return (
                               <td key={s} title={`${c} / ${s}: ${n} in stock · ${formatKES(Number(v.price ?? product.price))}`}
                                 className={cn("rounded-lg py-2 text-center font-semibold tabular-nums",
-                                  n <= 0 ? "bg-destructive/15 text-destructive" : isLow ? "bg-warning/20 text-[hsl(32_90%_38%)]" : "bg-success/10 text-success")}>
+                                  n <= 0 ? "bg-destructive/15 text-destructive" : isLow ? "bg-warning/20 text-amber-800 dark:text-amber-300" : "bg-success/10 text-success")}>
                                 {n}
                               </td>
                             );

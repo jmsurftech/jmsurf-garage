@@ -127,7 +127,7 @@ function MpesaSection({ s, canManage, refresh }: { s: ConnectionStatus; canManag
                 <State ok={!!d.c2b_registered_at} on="Registered" off="Not registered" />
               </div>
               <p className="text-xs text-muted-foreground">Register once so Safaricom tells JMSURF Garage about every payment to your {d.type === "till" ? "till" : "paybill (customers enter the invoice number as the account)"}.</p>
-              {d.c2b_note && <p className="flex items-start gap-1.5 text-xs text-[hsl(32_90%_38%)]"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {d.c2b_note}</p>}
+              {d.c2b_note && <p className="flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {d.c2b_note}</p>}
               {d.c2b_urls && <><CopyRow label="Confirmation" value={d.c2b_urls.confirm} /><CopyRow label="Validation" value={d.c2b_urls.validate} /></>}
               {canManage && (
                 <div className="flex flex-wrap items-center gap-2">

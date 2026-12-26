@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AfterLoad } from "@/components/Loader";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Battery, CalendarSearch, CircleDot, Gauge, Plus, Receipt, Search, Warehouse } from "lucide-react";
@@ -93,7 +94,7 @@ export function TyresHome() {
                   <td className="text-right">{j.data?.invoice_id ? <Link className="text-sm text-primary" to={`/sales/invoices/${j.data.invoice_id}`}>Invoice</Link> : <button className={btn} disabled={!!busy} onClick={() => invoice(j)}><Receipt className="h-4 w-4" /> Invoice</button>}</td>
                 </tr>
               ))}
-              {!jobs.length && <tr><td colSpan={5} className="py-6 text-center text-sm text-muted-foreground">No tyre jobs yet.</td></tr>}
+              {!jobs.length && <tr><td colSpan={5} className="py-6 text-center text-sm text-muted-foreground"><AfterLoad>No tyre jobs yet.</AfterLoad></td></tr>}
             </tbody>
           </table>
         </div>

@@ -326,7 +326,7 @@ export function Holidays() {
       {years.map((y) => (
         <Panel key={y} flush title={y} icon={CalendarDays}>
           <ul className="divide-y divide-border">{(lk?.holidays || []).filter((h) => h.date.startsWith(y)).map((h) => (
-            <li key={h.id} className={cn("flex items-center gap-3 px-4 py-2.5 text-sm sm:px-5", h.date < ymd() && "opacity-50")}><span className="w-36 text-muted-foreground">{new Date(`${h.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</span><span className="flex-1 font-medium">{h.name}</span><button className="icon-btn" onClick={() => setEdit({ id: h.id, date: h.date, name: h.name })} aria-label="Edit"><Pencil className="h-4 w-4" /></button><button className="icon-btn-danger" onClick={() => del(h.id)} aria-label="Remove"><Trash2 className="h-4 w-4" /></button></li>
+            <li key={h.id} className={cn("flex items-center gap-3 px-4 py-2.5 text-sm sm:px-5", h.date < ymd() && "opacity-80")}><span className="w-36 text-muted-foreground">{new Date(`${h.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</span><span className="flex-1 font-medium">{h.name}</span><button className="icon-btn" onClick={() => setEdit({ id: h.id, date: h.date, name: h.name })} aria-label="Edit"><Pencil className="h-4 w-4" /></button><button className="icon-btn-danger" onClick={() => del(h.id)} aria-label="Remove"><Trash2 className="h-4 w-4" /></button></li>
           ))}</ul>
         </Panel>
       ))}

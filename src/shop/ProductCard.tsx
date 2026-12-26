@@ -16,7 +16,7 @@ export default function ProductCard({ item }: { item: CatalogueItem }) {
   const minQty = Math.max(1, item.min_order_qty || 1);
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-shadow hover:shadow-lg">
-      <Link to={`/shop/p/${item.id}`} className="relative block aspect-square overflow-hidden bg-muted/50">
+      <Link to={`/shop/p/${item.id}`} aria-label={item.name} tabIndex={-1} className="relative block aspect-square overflow-hidden bg-muted/50">
         {item.images[0] ? <img src={item.images[0]} alt={item.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
           : <span className="flex h-full w-full items-center justify-center text-muted-foreground/40"><BrandIcon className="h-12 w-12" /></span>}
         {off > 0 ? <span className="absolute left-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-white">-{off}%</span>

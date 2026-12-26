@@ -1,4 +1,5 @@
 import { useBootCover } from "@/lib/bootScreen";
+import { PageProgress } from "@/components/Loader";
 import { CartProvider } from "@/shop/shopData";
 import { Toaster } from "@/components/ui/toaster";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -585,6 +586,7 @@ const P = ({ children }: { children: React.ReactNode }) => (
   <ProtectedRoute>
     <TenantSlugGuard>
       <AppLayout>
+        <PageProgress />
         <PageBoundary><Suspense fallback={<InlinePageLoader />}>{children}</Suspense></PageBoundary>
       </AppLayout>
     </TenantSlugGuard>
@@ -595,6 +597,7 @@ const P = ({ children }: { children: React.ReactNode }) => (
 const Bare = ({ children }: { children: React.ReactNode }) => (
   <ProtectedRoute>
     <TenantSlugGuard>
+      <PageProgress />
       <PageBoundary><Suspense fallback={<InlinePageLoader />}>{children}</Suspense></PageBoundary>
     </TenantSlugGuard>
   </ProtectedRoute>

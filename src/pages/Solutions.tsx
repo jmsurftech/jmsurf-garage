@@ -99,7 +99,7 @@ export default function Solutions() {
                     </ul>
                     <div className="relative mt-auto flex items-center justify-between pt-6">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><Layers className="h-3.5 w-3.5" />{m.category}</span>
-                      <span className="inline-flex items-center gap-1 text-sm font-bold" style={{ color: m.color }}>Explore <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+                      <span className="inline-flex items-center gap-1 text-sm font-bold" style={{ color: `color-mix(in srgb, ${m.color} 72%, #000)` }}>Explore <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
                     </div>
                   </Link>
                 </motion.div>

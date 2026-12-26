@@ -84,7 +84,7 @@ export default function GarageDashboardPanel({ posToday = 0, posMpesaToday = 0 }
       {alerts.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {alerts.map((a) => (
-            <Link key={a.key} to={to(a.to)} className="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-xs font-medium text-[hsl(32_90%_38%)] dark:text-warning">
+            <Link key={a.key} to={to(a.to)} className="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-xs font-medium text-amber-800 dark:text-warning">
               <AlertTriangle className="h-3.5 w-3.5" />{a.title}
             </Link>
           ))}

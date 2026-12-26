@@ -1,5 +1,5 @@
 import "@/styles/clean.css";
-import { Loader } from "@/components/Loader";
+import { Loader, AfterLoad } from "@/components/Loader";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -249,7 +249,7 @@ export default function Payments() {
           </div>
         </div>
         {periodBreakdown.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-4 text-center">No completed sales yet.</p>
+          <p className="text-sm text-muted-foreground py-4 text-center"><AfterLoad>No completed sales yet.</AfterLoad></p>
         ) : (
           <div className="overflow-x-auto">
             <table className="dt">
@@ -303,7 +303,7 @@ export default function Payments() {
           <option value="failed">Failed</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <button onClick={() => setSortDir(sortDir === "desc" ? "asc" : "desc")} className="p-2.5 rounded-xl bg-card border border-input hover:bg-muted">
+        <button onClick={() => setSortDir(sortDir === "desc" ? "asc" : "desc")} aria-label={sortDir === "desc" ? "Newest first" : "Oldest first"} title={sortDir === "desc" ? "Newest first" : "Oldest first"} className="p-2.5 rounded-xl bg-card border border-input hover:bg-muted">
           <ArrowDownUp className="w-4 h-4" />
         </button>
       </div>
@@ -368,7 +368,7 @@ export default function Payments() {
                           const back = Number(tx.refunded_amount) > 0 && tx.status === "completed";
                           const full = back && Number(tx.refunded_amount) >= Number(tx.total) - 0.01;
                           const label = full ? "Returned" : back ? "Part returned" : tx.status;
-                          return <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium capitalize", back ? "bg-warning/15 text-[hsl(32_90%_38%)]" : STATUS_COLORS[tx.status] || "bg-muted text-muted-foreground")}>{label}</span>;
+                          return <span className={cn("px-2.5 py-1 rounded-full text-xs font-medium capitalize", back ? "bg-warning/15 text-amber-800 dark:text-amber-300" : STATUS_COLORS[tx.status] || "bg-muted text-muted-foreground")}>{label}</span>;
                         })()}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">{tx.cashier_name}</td>

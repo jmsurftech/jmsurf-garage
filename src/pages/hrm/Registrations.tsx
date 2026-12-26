@@ -112,7 +112,7 @@ export default function Registrations() {
             <TableWrap><table className="dt"><thead><tr><th>Name</th><th>ID no.</th><th className="hidden md:table-cell">Phone</th><th className="hidden sm:table-cell">Department</th><th className="num">Files</th><th>Sent</th><th /></tr></thead>
               <tbody><PagedRows rows={rows} colSpan={7}>{(page) => page.map((r) => (
                 <tr key={r.id} className="cursor-pointer" onClick={() => setOpen(r)}>
-                  <td className="font-medium">{regName(r)}{!r.kra_pin && <span className="block text-xs font-normal text-[hsl(32_90%_38%)]">No KRA PIN</span>}</td>
+                  <td className="font-medium">{regName(r)}{!r.kra_pin && <span className="block text-xs font-normal text-amber-800 dark:text-amber-300">No KRA PIN</span>}</td>
                   <td>{r.national_id}</td><td className="hidden md:table-cell">{r.phone}</td><td className="hidden sm:table-cell">{dept.get(r.department_id || "") || "-"}</td>
                   <td className="num">{r.file_count}</td><td className="whitespace-nowrap">{fmtDate(r.created_at)}</td>
                   <td><Button size="sm" variant="outline">{r.status === "submitted" ? "Review" : "Open"}</Button></td>
@@ -170,7 +170,7 @@ function ReviewModal({ reg, onClose, onDone }: { reg: Reg; onClose: () => void; 
         : reg.employee_id ? <Button asChild><Link to={`/hrm/employees/${reg.employee_id}`}><ExternalLink /> Open employee</Link></Button> : <Button variant="outline" onClick={onClose}>Close</Button>}>
       <div className="space-y-4">
         {reg.review_note && <p className="rounded-xl bg-muted px-3 py-2 text-sm">{reg.review_note}</p>}
-        {(!reg.kra_pin || !reg.nssf_no || !reg.shif_no) && <p className="flex items-center gap-2 rounded-xl bg-warning/10 px-3 py-2 text-sm text-[hsl(32_90%_38%)]"><AlertTriangle className="h-4 w-4" /> Missing {[!reg.kra_pin && "KRA PIN", !reg.nssf_no && "NSSF no.", !reg.shif_no && "SHA no."].filter(Boolean).join(", ")}. You can add it on the employee later.</p>}
+        {(!reg.kra_pin || !reg.nssf_no || !reg.shif_no) && <p className="flex items-center gap-2 rounded-xl bg-warning/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300"><AlertTriangle className="h-4 w-4" /> Missing {[!reg.kra_pin && "KRA PIN", !reg.nssf_no && "NSSF no.", !reg.shif_no && "SHA no."].filter(Boolean).join(", ")}. You can add it on the employee later.</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Panel title="Personal">{row("ID / passport", reg.national_id)}{row("Date of birth", reg.date_of_birth ? fmtDate(reg.date_of_birth) : null)}{row("Gender", reg.gender)}{row("Marital status", reg.marital_status)}{row("Phone", reg.phone)}{row("Email", reg.email)}{row("Address", reg.address)}</Panel>
           <Panel title="Statutory">{row("KRA PIN", reg.kra_pin)}{row("NSSF no.", reg.nssf_no)}{row("SHA (SHIF) no.", reg.shif_no)}</Panel>

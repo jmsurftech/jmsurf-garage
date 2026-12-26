@@ -24,7 +24,7 @@
     --secondary-foreground: 150 20% 15%;
 
     --muted: 120 5% 94%;
-    --muted-foreground: 150 10% 45%;
+    --muted-foreground: 150 10% 38%;
 
     --accent: 24 95% 53%;
     --accent-foreground: 0 0% 100%;
@@ -881,7 +881,7 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
   .ws-nav-row.is-child { height: 34px; }
   .ws-nav-row.is-child .ws-nav-ico { width: 15px; height: 15px; }
   .ws-nav-row .ws-fav { background: inherit !important; }
-  .ws-count { flex: none; min-width: 20px; margin-left: auto; padding: 1px 7px; border-radius: 99px; background: var(--ws-surface2); color: hsl(var(--muted-foreground)); font-size: 11px; font-weight: 600; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; }
+  .ws-count { flex: none; min-width: 20px; margin-left: auto; padding: 1px 7px; border-radius: 99px; background: var(--ws-surface2); color: hsl(var(--muted-foreground)); font-size: 12px; font-weight: 600; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; }
   .ws-nav-row.is-active .ws-count { background: hsl(var(--card)); color: var(--ws-brand-ink); }
   .ws-side-extra { flex: none; padding: 6px 10px 8px; border-top: 1px solid hsl(var(--border)); }
   .ws-side-foot { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
@@ -917,7 +917,7 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
   .ws-search:hover { color: hsl(var(--muted-foreground)); }
   .ws-search svg { width: 16px; height: 16px; flex: none; }
   .ws-search span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ws-search kbd { flex: none; padding: 3px 6px; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); font: 600 11px/1 var(--font-body); }
+  .ws-search kbd { flex: none; padding: 3px 6px; border: 1px solid hsl(var(--border)); border-radius: 6px; background: hsl(var(--card)); color: hsl(var(--muted-foreground)); font: 600 12px/1 var(--font-body); }
   .ws-acts { display: flex; align-items: center; gap: 6px; }
   @media (min-width: 1024px) { .ws-acts { gap: 8px; } }
   /* Icon buttons: 36px rounded squares, softly raised (ISP .app-icon-btn). */
@@ -1057,7 +1057,7 @@ html.erp-ws .soft-tab[data-state="active"] { box-shadow: none; }
    (useTheme picks white or near-black text for a custom colour by contrast). */
 :root { --primary-fill: hsl(var(--primary)); --destructive-fill: hsl(var(--destructive)); --success-fill: hsl(var(--success)); --info-fill: hsl(var(--info)); --warning-fill: hsl(var(--warning)); }
 .dark, html.admin-theme.dark {
-  --primary-fill: color-mix(in srgb, hsl(var(--primary)) 68%, #000);
+  --primary-fill: color-mix(in srgb, hsl(var(--primary)) 64%, #000);
   --destructive-fill: color-mix(in srgb, hsl(var(--destructive)) 60%, #000);
   --success-fill: color-mix(in srgb, hsl(var(--success)) 58%, #000);
   --info-fill: color-mix(in srgb, hsl(var(--info)) 60%, #000);
@@ -1154,3 +1154,54 @@ input.uppercase::placeholder { text-transform: none; }
 /* Garage AI: in the top bar, except on phones (touch, under 430px) where it is a row in the side menu, so the company name fits. */
 .ai-menu { display: none !important; }
 @media (pointer: coarse) and (max-width: 429px) { .ai-top { display: none !important; } .ai-menu { display: flex !important; } }
+
+/* ══ Design sweep 12-26 (scripts/design-audit.mjs) ══ */
+/* Greys on the tinted workspace: 4.2-4.8:1 became 5:1 and up. */
+html.erp-ws:not(.dark), html.admin-theme:not(.dark) { --muted-foreground: 220 11% 35% !important; }
+/* The page title stays while the page scrolls. At rest it has no box of its own; once content slides under it, it frosts like the top bar. */
+:is(.ws-shell, .adm-ws) .page-head {
+  margin-inline: -12px; padding-inline: 12px;
+  background: color-mix(in srgb, var(--ws-bg) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+@supports (animation-timeline: scroll()) {
+  :is(.ws-shell, .adm-ws) .page-head { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; animation: page-head-frost linear both; animation-timeline: scroll(nearest); animation-range: 0 12px; }
+}
+@keyframes page-head-frost { to { background: color-mix(in srgb, var(--ws-bg) 90%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); } }
+@media (min-width: 1024px) { :is(.ws-shell, .adm-ws) .page-head { margin-inline: -16px -20px; padding-inline: 16px 20px; } }
+@media (prefers-reduced-transparency: reduce) { :is(.ws-shell, .adm-ws) .page-head { background: var(--ws-bg); animation: none; } }
+/* First load of a page that has no loader of its own. */
+.page-progress { position: sticky; top: 0; z-index: 25; height: 0; color: hsl(var(--primary)); }
+.page-progress:has(~ * :is(.jm-ld-section, .animate-pulse)), .page-progress:has(~ :is(.jm-ld-section, .animate-pulse)) { display: none; }
+/* Small laptops and tablets (1024-1279): the search pill is an icon and its shortcut, so the page name is not cut to "Jo…". */
+@media (min-width: 1024px) and (max-width: 1279px) { .ws-top > .ws-search { width: auto; min-width: 0; } .ws-top > .ws-search span { display: none; } }
+@media (max-width: 639px) { .page-head h1 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
+/* Phones: a long page name takes two short lines instead of "Dashbo…". */
+@media (max-width: 639px) {
+  .ws-top { gap: 6px; padding: 0 8px; } .ws-acts { gap: 3px; }
+  .ws-crumb b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; font-size: 12.5px; letter-spacing: -.015em; line-height: 1.15; }
+}
+/* Names in tables keep a readable width instead of one word per line. */
+@media (min-width: 640px) { .ws-shell main table.dt td:first-child, .ws-shell main table.dt td:has(input[type="checkbox"]) + td { min-width: 9rem; } .ws-shell main table.dt td:has(> input[type="checkbox"]) { min-width: 0; } }
+@media (pointer: coarse) {
+  .ws-acts > :is(button, a), .ws-acts > div > button, .ws-acts > span > button, .ws-user > div > button, .adm-ws .adm-user { min-width: 44px; min-height: 44px; }
+  :is(.ws-shell, .adm-ws) main :is(button, [role="button"]):not([role="tab"], [role="switch"], [role="checkbox"], [role="radio"], .h-5) { min-width: 44px; }
+  :is(.ws-shell, .adm-ws) main button[aria-label="About this section"] { margin: -14px -13px; }
+  :is(.ws-shell, .adm-ws) :is(main select.h-6, main select.h-8) { height: 44px; }
+  main a:is(.inline-flex, .flex):is(.rounded-lg, .rounded-xl, .rounded-full), nav > a:is(.rounded-full, .rounded-xl) { min-height: 44px; }
+  :is(button, a):is(.p-2, .p-1\.5, .p-2\.5):is(.rounded-full, .rounded-lg, .rounded-xl):not(.hidden, .lg\:hidden, .md\:hidden) { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+  div > a.font-semibold.text-primary:not(.inline-flex, .flex, .block) { display: inline-flex; min-height: 44px; align-items: center; }
+  a.font-semibold.text-primary.inline-flex { min-height: 44px; }
+  /* Small pills in slim strips keep their size; the touch area around them is 44px. */
+  .tap-row { position: relative; } .tap-row::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); }
+  :is(button, a):is(.h-10, .h-9):is(.w-10, .w-9) { min-width: 44px; min-height: 44px; }
+  [role="tab"], [role="tablist"] > button { min-height: 44px !important; }
+  main :is(a, button):is(.rounded-2xl, .rounded-xl, .rounded-full, .rounded-lg):is(.flex, .inline-flex, .border) { min-height: 44px; }
+  main :is(label.flex, label.inline-flex):has(> input[type="checkbox"], > input[type="radio"]) { min-height: 44px; align-items: center; }
+  header a > img, header a.inline-flex:has(> img) { min-height: 44px; }
+  header a:has(> .font-display), header a:has(> span > svg) { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
+  footer :is(li, nav, div) > a:not(.tap-44) { min-height: 44px; display: inline-flex; align-items: center; }
+  a.font-semibold.text-primary:not(p a, li a, .flex, .hidden) { display: inline-flex; min-height: 44px; align-items: center; }
+  button[role="switch"] { position: relative; } button[role="switch"]::after { content: ""; position: absolute; inset: -11px -2px; }
+  button[aria-label="Show password"], button[aria-label="Hide password"] { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; right: 0 !important; }
+}
+@media (pointer: coarse) and (max-width: 767px) { :is(button, a):is(.p-2, .p-1\.5, .p-2\.5):is(.lg\:hidden, .md\:hidden):not(.hidden) { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; } }

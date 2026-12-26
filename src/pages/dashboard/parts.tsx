@@ -1,5 +1,6 @@
 /** Shared pieces of the dashboard's three views. */
 import { Link } from "react-router-dom";
+import { AfterLoad } from "@/components/Loader";
 import { ResponsiveContainer, AreaChart, Area, XAxis, Tooltip } from "recharts";
 import { formatKES } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -88,7 +89,7 @@ export function SalesLine({ data, className }: { data: { label: string; value: n
 
 /** Numbered rows: name on the left, amount on the right. */
 export function RankRows({ rows, empty = "No sales in this period" }: { rows: { key: string; name: string; sub?: string; value: string; to?: string }[]; empty?: string }) {
-  if (!rows.length) return <p className="py-2 text-sm text-muted-foreground">{empty}</p>;
+  if (!rows.length) return <p className="py-2 text-sm text-muted-foreground"><AfterLoad>{empty}</AfterLoad></p>;
   return (
     <ol className="-my-0.5">
       {rows.map((r, i) => {

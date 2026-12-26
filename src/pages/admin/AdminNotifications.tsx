@@ -76,7 +76,7 @@ export default function AdminNotifications() {
           <tbody><PagedRows rows={EVENTS} colSpan={CHANNELS.length + 1}>{(pageRows) => pageRows.map((e) => (
             <tr key={e.key}><td className="text-sm">{e.label}</td>{CHANNELS.map((c) => {
               const on = !!v.events?.[e.key]?.[c.key];
-              return <td key={c.key} className="text-center"><button type="button" onClick={() => flip(e.key, c.key)} aria-pressed={on} className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg border", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}><c.icon className="h-3.5 w-3.5" /></button></td>;
+              return <td key={c.key} className="text-center"><button type="button" onClick={() => flip(e.key, c.key)} aria-pressed={on} aria-label={`${e.label || e.key}: ${c.label || c.key}`} className={cn("inline-flex h-7 w-7 items-center justify-center rounded-lg border", on ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground")}><c.icon className="h-3.5 w-3.5" /></button></td>;
             })}</tr>
           ))}</PagedRows></tbody>
         </table></TableWrap>

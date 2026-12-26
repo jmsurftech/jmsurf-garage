@@ -71,7 +71,7 @@ export default function AdminUsage() {
       <div className="space-y-3">
         <PageHeader title={open.business_name} icon={Building2}
           actions={<>
-            <button type="button" className={btnCls} onClick={() => { setOpen(null); setPeople([]); }}><ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">All companies</span></button>
+            <button type="button" className={btnCls} onClick={() => { setOpen(null); setPeople([]); }}><ArrowLeft className="h-4 w-4" /><span className="sr-only sm:not-sr-only">All companies</span></button>
             {periodPick}
             <ExportMenu items={[{ label: "People CSV", icon: Download, disabled: !people.length, onSelect: () => downloadCsv(`usage-${open.slug || "company"}-${days}d.csv`,
               ["Name", "Email", "Role", "Sign-ins", "Last sign-in", "Last seen", "Days used", "Minutes", "Online now"],

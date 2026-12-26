@@ -94,10 +94,10 @@ export default function Profile() {
   return (
     <div className="space-y-5">
       <PageHeader title="My profile" icon={UserRound} description="Your details, password, two-step sign-in and devices." />
-      <div className="relative overflow-hidden rounded-3xl bg-[linear-gradient(120deg,hsl(var(--primary)),hsl(var(--primary)/0.8)_60%,hsl(var(--accent)))] p-6 text-primary-foreground">
+      <div className="relative overflow-hidden rounded-3xl bg-[linear-gradient(120deg,var(--primary-fill),color-mix(in_srgb,var(--primary-fill)_82%,#fff)_60%,hsl(var(--accent)))] p-6 max-sm:bg-none max-sm:bg-primary text-primary-foreground">
         <div className="flex flex-wrap items-center gap-4">
           <span className="flex h-16 w-16 items-center justify-center rounded-3xl bg-white/20 font-display text-2xl font-bold">{(profile?.display_name || "U").charAt(0).toUpperCase()}</span>
-          <div className="flex-1"><p className="font-display text-2xl font-bold">{profile?.display_name}</p><p className="text-sm opacity-85">{user?.email} · {String(role || "").replace("_", " ")}</p></div>
+          <div className="flex-1"><p className="font-display text-2xl font-bold">{profile?.display_name}</p><p className="break-words text-sm">{user?.email} · {String(role || "").replace("_", " ")}</p></div>
           {emp && <span className="rounded-full bg-white/20 px-3 py-1 text-sm">{emp.employee_no} · {emp.hr_designations?.name || "Employee"}</span>}
         </div>
       </div>

@@ -126,7 +126,7 @@ function ContractsList() {
                       <td><b>{c.number}</b><span className="block max-w-[320px] truncate text-xs text-muted-foreground">{c.title}</span></td>
                       <td>{c.party_name || "—"}<span className="block text-xs text-muted-foreground">{PARTY_LABEL[c.party_kind]}</span></td>
                       <td className="text-sm">{typeLabel(c.type)}</td>
-                      <td>{c.end_date ? fmtDate(c.end_date) : "—"}{d !== null && d <= 60 && <span className={`block text-xs ${d <= 7 ? "text-destructive" : "text-[hsl(32_90%_38%)]"}`}>{d <= 0 ? "ends today" : `${d} days left`}</span>}</td>
+                      <td>{c.end_date ? fmtDate(c.end_date) : "—"}{d !== null && d <= 60 && <span className={`block text-xs ${d <= 7 ? "text-destructive" : "text-amber-800 dark:text-amber-300"}`}>{d <= 0 ? "ends today" : `${d} days left`}</span>}</td>
                       <td className="num">{Number(c.value) ? formatKES(Number(c.value)) : "—"}</td>
                       <td><Pill tone={STATUS[c.status].tone}>{STATUS[c.status].label}</Pill>{c.lawyer_status === "pending" && <span className="block text-xs text-muted-foreground">With lawyer</span>}</td>
                     </tr>

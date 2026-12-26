@@ -26,14 +26,14 @@ import { RecordExtras } from "./extras";
 
 import { PagedRows } from "@/components/Pager";
 const TONES: Record<StageDef["tone"], { chip: string; bar: string }> = {
-  slate: { chip: "bg-slate-500/10 text-slate-600 dark:text-slate-300", bar: "bg-slate-400" },
-  blue: { chip: "bg-blue-500/10 text-blue-600 dark:text-blue-300", bar: "bg-blue-500" },
-  amber: { chip: "bg-amber-500/15 text-amber-700 dark:text-amber-300", bar: "bg-amber-500" },
-  violet: { chip: "bg-violet-500/10 text-violet-600 dark:text-violet-300", bar: "bg-violet-500" },
-  green: { chip: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", bar: "bg-emerald-500" },
-  red: { chip: "bg-red-500/10 text-red-600 dark:text-red-300", bar: "bg-red-500" },
-  cyan: { chip: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300", bar: "bg-cyan-500" },
-  pink: { chip: "bg-pink-500/10 text-pink-600 dark:text-pink-300", bar: "bg-pink-500" },
+  slate: { chip: "bg-slate-500/10 text-slate-700 dark:text-slate-300", bar: "bg-slate-400" },
+  blue: { chip: "bg-blue-500/10 text-blue-700 dark:text-blue-300", bar: "bg-blue-500" },
+  amber: { chip: "bg-amber-500/15 text-amber-800 dark:text-amber-300", bar: "bg-amber-500" },
+  violet: { chip: "bg-violet-500/10 text-violet-700 dark:text-violet-300", bar: "bg-violet-500" },
+  green: { chip: "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300", bar: "bg-emerald-500" },
+  red: { chip: "bg-red-500/10 text-red-700 dark:text-red-300", bar: "bg-red-500" },
+  cyan: { chip: "bg-cyan-500/10 text-cyan-800 dark:text-cyan-300", bar: "bg-cyan-500" },
+  pink: { chip: "bg-pink-500/10 text-pink-700 dark:text-pink-300", bar: "bg-pink-500" },
 };
 
 export function StageChip({ kind, stage }: { kind: KindDef; stage: string | null }) {
@@ -209,7 +209,7 @@ function KindScreen({ app, appName, color, Icon, def, kind, openId, createNew, o
         <label className="inline-flex items-center gap-2 text-sm text-muted-foreground"><input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Archived</label>
         {views.length > 1 && (
           <Segmented className="ml-auto" value={view} onChange={setView} options={views.map((v) => ({
-            value: v, label: <span className="inline-flex items-center gap-1.5">{v === "list" ? <LayoutList className="h-4 w-4" /> : v === "kanban" ? <KanbanSquare className="h-4 w-4" /> : <CalendarDays className="h-4 w-4" />}<span className="hidden sm:inline">{v[0].toUpperCase() + v.slice(1)}</span></span>,
+            value: v, label: <span className="inline-flex items-center gap-1.5">{v === "list" ? <LayoutList className="h-4 w-4" /> : v === "kanban" ? <KanbanSquare className="h-4 w-4" /> : <CalendarDays className="h-4 w-4" />}<span className="sr-only sm:not-sr-only">{v[0].toUpperCase() + v.slice(1)}</span></span>,
           }))} />
         )}
       </div>

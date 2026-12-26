@@ -203,8 +203,8 @@ export default function InventoryBatches() {
                     <TableCell><span className={s.className}>{s.label}</span></TableCell>
                     <TableCell className="text-right">
                       <div className="inline-flex gap-1">
-                        <Button variant="ghost" size="icon" onClick={() => setEditing(b)}><Pencil className="w-4 h-4" /></Button>
-                        <Button variant="ghost" size="icon" onClick={() => remove(b.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+                        <Button variant="ghost" size="icon" aria-label="Edit batch" title="Edit" onClick={() => setEditing(b)}><Pencil className="w-4 h-4" /></Button>
+                        <Button variant="ghost" size="icon" aria-label="Delete batch" title="Delete" onClick={() => remove(b.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
                       </div>
                     </TableCell>
                   </TableRow>

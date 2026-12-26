@@ -99,7 +99,7 @@ export default function ErpDashboard() {
               className={cn("border-b-2 px-2.5 pb-2 pt-1 transition-colors", view === k ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>{l}</button>
           ))}
         </div>
-        {garage?.ok && <Link to={tenantPath(slug, "/garage/jobs/new")} className={cn(btnPrimaryCls, "max-sm:w-9 max-sm:px-0")} aria-label="Check in a car"><Plus className="h-4 w-4" /><span className="hidden sm:inline">Check in</span></Link>}
+        {garage?.ok && <Link to={tenantPath(slug, "/garage/jobs/new")} className={cn(btnPrimaryCls, "max-sm:w-9 max-sm:px-0")} aria-label="Check in a car"><Plus className="h-4 w-4" /><span className="sr-only sm:not-sr-only">Check in</span></Link>}
       </header>
 
       {view === "overview" && (

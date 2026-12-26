@@ -86,7 +86,7 @@ export default function InventoryTaxonomy() {
           onClick={() => setEditing({ type: tab })}
           className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 active:scale-[0.98]"
         >
-          <Plus className="w-4 h-4" /> Add {tab === "units" ? "unit" : tab.replace(/s$/, "")}
+          <Plus className="w-4 h-4" /> Add {tab === "units" ? "unit" : tab.replace(/ies$/, "y").replace(/s$/, "")}
         </button></>} />
 
       {/* Tabs */}

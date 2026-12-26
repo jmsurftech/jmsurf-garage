@@ -114,9 +114,9 @@ export function DocumentPdfView({ kind, id }: { kind: DocumentKind; id: string }
       <div className="flex items-center gap-2 border-b bg-background px-3 py-2 sm:px-4">
         <span className="min-w-0 truncate text-sm font-medium">{data ? data.filename.replace(/\.pdf$/, "").replace(/-/g, " ") : "Document"}</span>
         <span className="flex-1" />
-        <Button size="sm" onClick={printDocSheet} disabled={!data}><Printer className="size-4" /><span className="hidden sm:inline">Print</span></Button>
+        <Button size="sm" onClick={printDocSheet} disabled={!data}><Printer className="size-4" /><span className="sr-only sm:not-sr-only">Print</span></Button>
         <Button size="sm" variant="outline" onClick={pdf.run} disabled={pdf.busy}>
-          {pdf.busy ? <OrbSpinner className="size-4" state="weaving" /> : <Download className="size-4" />}<span className="hidden sm:inline">Download PDF</span>
+          {pdf.busy ? <OrbSpinner className="size-4" state="weaving" /> : <Download className="size-4" />}<span className="sr-only sm:not-sr-only">Download PDF</span>
         </Button>
         <Button size="icon" variant="outline" className="size-8" onClick={close} aria-label="Close"><X className="size-4" /></Button>
       </div>

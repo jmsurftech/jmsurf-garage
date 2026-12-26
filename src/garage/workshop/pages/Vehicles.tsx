@@ -18,7 +18,7 @@ const past = (d?: string | null) => d && Date.parse(d) < Date.now();
 
 function DateChip({ label, value }: { label: string; value?: string | null }) {
   if (!value) return null;
-  return <span className={cn("rounded-full px-2 py-0.5 text-xs", past(value) ? "bg-destructive/10 text-destructive" : soon(value) ? "bg-warning/15 text-[hsl(32_90%_38%)]" : "bg-muted text-muted-foreground")}>{label} {when(value, false)}</span>;
+  return <span className={cn("rounded-full px-2 py-0.5 text-xs", past(value) ? "bg-destructive/10 text-destructive" : soon(value) ? "bg-warning/15 text-amber-800 dark:text-amber-300" : "bg-muted text-muted-foreground")}>{label} {when(value, false)}</span>;
 }
 
 export function VehicleList() {
@@ -131,7 +131,7 @@ export function VehicleDetail() {
   return split(
     <div className="space-y-3">
       <PageHeader title={<span className="flex min-w-0 items-center gap-2"><PlateTag plate={v.plate} /> <span className="truncate">{vehicleLabel(v)}</span></span>} icon={Car} actions={<>
-        <button type="button" onClick={() => setEditing(true)} className={btnCls}><Pencil className="h-4 w-4" /><span className="hidden sm:inline">Edit</span></button>
+        <button type="button" onClick={() => setEditing(true)} className={btnCls}><Pencil className="h-4 w-4" /><span className="sr-only sm:not-sr-only">Edit</span></button>
         <button type="button" onClick={() => go(`/garage/jobs/new?vehicle=${v.id}`)} className={btnPrimaryCls}><Plus className="h-4 w-4" />Check in</button>
       </>} />
       <div className="grid gap-3 lg:grid-cols-3">

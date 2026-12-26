@@ -87,7 +87,7 @@ export default function Employees() {
         <div className="relative ml-auto w-full sm:w-72"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input className="fi pl-9" placeholder="Name, number, phone or ID…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         <div className="flex rounded-full border border-border bg-card p-0.5">
           {([["list", List, "List"], ["cards", LayoutGrid, "Cards"], ["departments", Network, "By department"]] as const).map(([m, I, l]) => (
-            <button key={m} onClick={() => pickMode(m)} title={l} className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground")}><I className="h-4 w-4" /><span className="hidden sm:inline">{l}</span></button>
+            <button key={m} onClick={() => pickMode(m)} title={l} className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium", mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground")}><I className="h-4 w-4" /><span className="sr-only sm:not-sr-only">{l}</span></button>
           ))}
         </div>
       </div>

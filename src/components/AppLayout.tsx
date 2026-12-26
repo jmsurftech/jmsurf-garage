@@ -385,7 +385,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <span className="ws-gear is-on hidden sm:grid" aria-hidden><Settings2 /></span>
         <div className="ws-user"><UserProfileMenu variant="default" /></div>
         <button onClick={closeSettings} className="ws-pill" aria-label="Close settings">
-          <X className="h-4 w-4" /><span className="hidden sm:inline">Close</span>
+          <X className="h-4 w-4" /><span className="sr-only sm:not-sr-only">Close</span>
         </button>
       </header>
       <div className="relative flex min-h-0 flex-1">
@@ -559,7 +559,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             >
               <ChevronLeft className={cn("h-4 w-4 transition-transform", collapsed && "rotate-180")} />
             </button>
-            <PoweredBy className="ws-powered ml-auto whitespace-nowrap text-right text-xs" />
+            <PoweredBy className="ws-powered ml-auto min-w-0 flex-wrap justify-end text-right text-xs leading-tight" />
           </div>
         </div>
       </aside>
@@ -614,7 +614,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {tenant?.slug === "demo" && (
           <div className="print:hidden flex items-center gap-2 border-b border-info/30 bg-info/10 px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">
             <span className="min-w-0 flex-1"><b>Live demo.</b><span className="hidden sm:inline"> Try anything: it is put back every night and nothing is sent to anyone.</span><span className="sm:hidden"> Reset nightly.</span></span>
-            <a href={`https://${ROOT_HOST}/register`} className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground"><span className="sm:hidden">Start free</span><span className="hidden sm:inline">Create your own company, free</span></a>
+            <a href={`https://${ROOT_HOST}/register`} className="tap-row shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground"><span className="sm:hidden">Start free</span><span className="hidden sm:inline">Create your own company, free</span></a>
           </div>
         )}
 

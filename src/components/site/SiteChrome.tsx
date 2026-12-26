@@ -11,9 +11,9 @@ export function SiteHeader() {
       <SocialTopBar fixedLight />
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link to="/" aria-label="JMSURF Garage home"><DashLogo /></Link>
-        <nav className="ml-auto flex items-center gap-2">
-          <a href={`${APP_ORIGIN}/login`} className="rounded-full px-4 py-2 text-sm font-semibold text-[#15171c] hover:bg-black/5">Sign in</a>
-          <Link to="/register" className="rounded-full bg-[#a8121b] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8a0d15]">Start free</Link>
+        <nav className="ml-auto flex items-center gap-1 sm:gap-2">
+          <a href={`${APP_ORIGIN}/login`} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-[#15171c] sm:px-4 hover:bg-black/5">Sign in</a>
+          <Link to="/register" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#a8121b] px-4 py-2 text-sm font-semibold text-white hover:bg-[#8a0d15]">Start free</Link>
         </nav>
       </div>
     </header>

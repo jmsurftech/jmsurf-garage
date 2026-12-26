@@ -106,7 +106,7 @@ function AddLine({ job, onDone, extra }: { job: any; onDone: () => void; extra: 
           const I = KIND[k].icon;
           return <button key={k} type="button" onClick={() => setKind(k)} className={cn("inline-flex h-8 items-center gap-1 rounded-xl border px-2.5 text-xs font-medium", kind === k ? "border-primary bg-primary text-primary-foreground" : "border-border")}><I className="h-3.5 w-3.5" />{KIND[k].label}</button>;
         })}
-        {extra && <span className="self-center rounded-full bg-warning/15 px-2 text-xs font-semibold text-[hsl(32_90%_38%)]">Extra work: needs the customer's approval</span>}
+        {extra && <span className="self-center rounded-full bg-warning/15 px-2 text-xs font-semibold text-amber-800 dark:text-amber-300">Extra work: needs the customer's approval</span>}
       </div>
       {kind === "labour" && menuList.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

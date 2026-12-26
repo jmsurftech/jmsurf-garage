@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Loader } from "@/components/Loader";
 import { useQuery } from "@tanstack/react-query";
 import { BellRing, Loader2, Send, Eye } from "lucide-react";
-import { PageHeader, Panel, Field, StatusPill, btnCls, btnPrimaryCls } from "@/components/kit";
+import { PageHeader, Panel, Field, StatusPill, btnCls, btnPrimaryCls, PageLoader } from "@/components/kit";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { useTenantId } from "@/hooks/useTenantId";
@@ -29,7 +29,7 @@ export default function Reminders() {
     queryKey: ["gw-reminder-log", tenantId], enabled: !!tenantId,
     queryFn: async () => must(await sb.from("garage_reminder_log").select("*, vehicle:garage_vehicles(plate)").eq("tenant_id", tenantId).order("created_at", { ascending: false }).limit(100)) as any[],
   });
-  if (!cfg) return null;
+  if (!cfg) return <PageLoader />;
   const setKind = (k: ReminderKind, p: Record<string, unknown>) => setCfg({ ...cfg, kinds: { ...cfg.kinds, [k]: { ...cfg.kinds[k], ...p } } });
 
   const save = async () => {
@@ -61,7 +61,7 @@ export default function Reminders() {
   return (
     <div className="space-y-3">
       <PageHeader title="Service reminders" icon={BellRing} actions={<>
-        <button type="button" disabled={!!busy} onClick={preview} className={btnCls}>{busy === "preview" ? <Loader kind="sweep" size="sm" /> : <Eye className="h-4 w-4" />}<span className="hidden sm:inline">Due today</span></button>
+        <button type="button" disabled={!!busy} onClick={preview} aria-label="Due today" title="Due today" className={btnCls}>{busy === "preview" ? <Loader kind="sweep" size="sm" /> : <Eye className="h-4 w-4" />}<span className="sr-only sm:not-sr-only">Due today</span></button>
         <button type="button" disabled={!!busy} onClick={save} className={btnPrimaryCls}>{busy === "save" && <Loader kind="sweep" size="sm" />}Save</button>
       </>} />
 

@@ -6,6 +6,7 @@ import "./index.css";
 import "./styles/jm-loaders.css";
 import { initTheme } from "./hooks/useTheme";
 import { startReveal } from "./lib/reveal";
+import { startFieldNames } from "./lib/fieldNames";
 import { initFreshAppCache } from "./lib/cacheControl";
 import { registerAppServiceWorker } from "./lib/registerSW";
 import { installStaleBuildReload } from "./lib/staleBuildReload";
@@ -25,6 +26,7 @@ installActiveTabInView();
 
 initTheme();
 startReveal();
+startFieldNames();
 initFreshAppCache();
 registerAppServiceWorker();
 // Open tabs move to a new release within ~20 s of a deploy, at a quiet moment (never on the till).

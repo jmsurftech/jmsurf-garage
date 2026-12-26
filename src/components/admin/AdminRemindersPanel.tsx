@@ -147,7 +147,7 @@ export default function AdminRemindersPanel() {
       <Button onClick={save} disabled={saving}>{saving ? <OrbSpinner /> : <Save />} Save reminders</Button>
 
       <Panel title="Ending soon" icon={BellRing} description="Next 7 days and the last 14." flush
-        actions={<Button size="sm" variant="outline" onClick={() => due.refetch()} aria-label="Refresh">{due.isFetching ? <Loader kind="sweep" size="sm" /> : <RefreshCw />}<span className="hidden sm:inline">Refresh</span></Button>}>
+        actions={<Button size="sm" variant="outline" onClick={() => due.refetch()} aria-label="Refresh">{due.isFetching ? <Loader kind="sweep" size="sm" /> : <RefreshCw />}<span className="sr-only sm:not-sr-only">Refresh</span></Button>}>
         {due.isLoading ? <p className="p-6 text-sm text-muted-foreground"><Loader kind="dots" label="Loading" /></p> : !(due.data || []).length ? <EmptyState icon={BellRing} title="No packages ending around now" className="py-10" /> : (
           <div className="max-h-[420px] overflow-auto">
             <table className="dt">

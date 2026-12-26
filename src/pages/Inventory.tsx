@@ -338,7 +338,7 @@ export default function Inventory() {
             onChange={(e) => { const file = e.target.files?.[0]; if (file) { setImportFile(file); setShowBulkAdd(true); } e.target.value = ""; }} />
           <Popover open={ioOpen} onOpenChange={setIoOpen}>
             <PopoverTrigger asChild>
-              <Button variant="outline" disabled={importing}><Upload /> <span className="hidden sm:inline">{importing ? "Importing…" : "Import / export"}</span></Button>
+              <Button variant="outline" disabled={importing}><Upload /> <span className="sr-only sm:not-sr-only">{importing ? "Importing…" : "Import / export"}</span></Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-60 p-1.5" onClick={(e) => { if ((e.target as HTMLElement).closest("button")) setIoOpen(false); }}>
               <p className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Import</p>

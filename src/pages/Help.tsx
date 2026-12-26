@@ -138,7 +138,7 @@ export default function Help() {
             <div className="space-y-2">
               {support.whatsappEnabled && (
                 <a href={supportWhatsAppUrl(support.whatsapp, tenant?.name)} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">
+                  className="flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-[#0b2e1a] hover:opacity-90">
                   <MessageCircle className="h-4 w-4" /> Chat on WhatsApp
                 </a>
               )}

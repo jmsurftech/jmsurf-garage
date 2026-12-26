@@ -13,6 +13,7 @@ import { Search, X, type LucideIcon, Info, MoreHorizontal, Download, ChevronDown
 import { cn } from "@/lib/utils";
 import { useDialog } from "@/lib/useDialog";
 import { OrbLoader } from "@/components/Orb";
+import { useFirstLoad } from "@/hooks/useFirstLoad";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import "@/styles/clean.css";
 
@@ -102,7 +103,7 @@ export function MoreMenu({ items, label = "More", iconOnly, className, align = "
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className={cn(btnCls, iconOnly && "w-9 px-0", className)} aria-label={label} title={label}>
-          <MoreHorizontal className="h-4 w-4" />{!iconOnly && <span className="hidden sm:inline">{label}</span>}
+          <MoreHorizontal className="h-4 w-4" />{!iconOnly && <span className="sr-only sm:not-sr-only">{label}</span>}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="max-h-[70vh] min-w-52 max-w-[min(20rem,92vw)] overflow-y-auto"><MenuItems items={items} /></DropdownMenuContent>
@@ -117,7 +118,7 @@ export function ExportMenu({ items, className }: { items: MenuAction[]; classNam
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button type="button" className={cn(btnCls, className)} aria-label="Export">
-          <Download className="h-4 w-4" /><span className="hidden sm:inline">Export</span><ChevronDown className="hidden h-3.5 w-3.5 opacity-60 sm:inline" />
+          <Download className="h-4 w-4" /><span className="sr-only sm:not-sr-only">Export</span><ChevronDown className="hidden h-3.5 w-3.5 opacity-60 sm:inline" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-44"><MenuItems items={items} /></DropdownMenuContent>
@@ -224,8 +225,8 @@ export function Panel({
   return (
     <section data-reveal className={cn("overflow-hidden rounded-2xl border border-border bg-card text-card-foreground", className)}>
       {(title || actions) && (
-        <div className="flex items-center justify-between gap-3 border-b border-border/60 px-3 py-1.5">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-border/60 px-3 py-1.5">
+          <div className="flex min-w-[7rem] flex-1 items-center gap-2">
             {Icon && <span className="g-tile xs"><Icon className="h-3.5 w-3.5" /></span>}
             <div className="min-w-0">
               <div className="flex items-center gap-1">
@@ -235,7 +236,7 @@ export function Panel({
               {description && why && <p className="truncate text-xs text-muted-foreground">{description}</p>}
             </div>
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+          {actions && <div className="ml-auto flex max-w-full items-center gap-2">{actions}</div>}
         </div>
       )}
       <div className={cn(!flush && "p-3", bodyClassName)}>{children}</div>
@@ -287,13 +288,15 @@ export function StatTile({
     muted: "from-muted via-card to-card border-border",
   };
   void tones; void cards;
+  // A zero shown before the answer is in would read as a fact: hold a placeholder until then.
+  const pending = useFirstLoad() && (value === 0 || value === null || value === undefined || (typeof value === "string" && /^[^\d]*0(\.0+)?[^\d]*$/.test(value)));
   const cls = cn("kpi-cell group relative flex items-center gap-2 overflow-hidden rounded-2xl border border-border bg-card px-2.5 py-1.5", to && "transition-colors hover:border-primary/40", className);
   const body = (
     <>
       {Icon && <span className="g-tile xs" style={{ ["--tile" as any]: TILE[tone] }}><Icon className="h-3.5 w-3.5" /></span>}
       <div className="min-w-0 flex-1">
       <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="overflow-hidden text-ellipsis whitespace-nowrap font-display text-[15px] font-bold leading-tight tabular-nums" title={typeof value === "string" || typeof value === "number" ? String(value) : undefined}>{value}</p>
+      <p className="overflow-hidden text-ellipsis whitespace-nowrap font-display text-[15px] font-bold leading-tight tabular-nums" title={typeof value === "string" || typeof value === "number" ? String(value) : undefined}>{pending ? <span className="jm-skel is-line my-1 inline-block w-12" aria-label="Loading" /> : value}</p>
       {hint && <p className="truncate text-xs text-muted-foreground">{hint}</p>}
       </div>
     </>
@@ -310,6 +313,8 @@ export function StatGrid({ children, className }: { children: ReactNode; classNa
 export function EmptyState({
   icon: Icon, title, description, action, className,
 }: { icon?: LucideIcon; title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }) {
+  // "Nothing here" is only said once the answer is in; until then the loader stands in its place.
+  if (useFirstLoad()) return <OrbLoader className={className} />;
   return (
     <div className={cn("flex flex-col items-center justify-center px-6 py-10 text-center", className)}>
       {Icon && (
@@ -433,7 +438,7 @@ export function Modal({
 
 const PILL_TONES = {
   success: "bg-success/10 text-success ring-success/20",
-  warning: "bg-warning/15 text-[hsl(32_90%_38%)] ring-warning/25",
+  warning: "bg-warning/15 text-amber-800 dark:text-amber-300 ring-warning/25",
   danger: "bg-destructive/10 text-destructive ring-destructive/20",
   info: "bg-info/10 text-info ring-info/20",
   primary: "bg-primary/10 text-primary ring-primary/20",

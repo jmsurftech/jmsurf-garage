@@ -163,7 +163,7 @@ export function LeaveCalendar() {
                   {working && <div className="mt-1 space-y-0.5">
                     {off.slice(0, 3).map((r) => (
                       <div key={r.id} title={`${r.employee_name}${r.leave_type ? ` · ${r.leave_type}` : ""}${r.half_day ? " · half day" : ""} · ${LEAVE_STATUS[r.status]?.label || r.status}`}
-                        className={cn("truncate rounded px-1 py-0.5 text-xs", r.status === "approved" ? "bg-success/15 text-success" : "border border-dashed border-warning/60 text-[hsl(32_90%_38%)]")}>
+                        className={cn("truncate rounded px-1 py-0.5 text-xs", r.status === "approved" ? "bg-success/15 text-success" : "border border-dashed border-warning/60 text-amber-800 dark:text-amber-300")}>
                         {r.employee_name}{r.half_day ? " (½)" : ""}
                       </div>
                     ))}

@@ -153,7 +153,7 @@ export default function StaffFormPage() {
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       <div className="flex items-center gap-3">
-        <button onClick={back} className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="w-4 h-4" /></button>
+        <button onClick={back} aria-label="Back" title="Back" className="p-2 rounded-lg hover:bg-muted"><ArrowLeft className="w-4 h-4" /></button>
         <div className="flex items-center gap-2">
           <UserPlus className="w-5 h-5 text-primary" />
           <PageHeader icon={UserCog} title={<>{isEdit ? "Edit Staff" : "Add Staff Member"}</>} description={<>{isEdit ? "Update staff profile, role and location" : "Invite a new team member"}</>} />

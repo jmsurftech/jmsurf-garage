@@ -145,7 +145,7 @@ export default function Empties() {
           <ul className="divide-y divide-border">
             <PagedRows rows={entries} list>{(pageRows) => pageRows.map((e) => (
               <li key={e.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
-                <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", e.direction === "in" ? "bg-success/10 text-success" : "bg-warning/15 text-[hsl(32_90%_38%)]")}>
+                <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", e.direction === "in" ? "bg-success/10 text-success" : "bg-warning/15 text-amber-800 dark:text-amber-300")}>
                   {e.direction === "in" ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
                 </span>
                 <div className="min-w-0 flex-1">

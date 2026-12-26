@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AfterLoad } from "@/components/Loader";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, CalendarDays, Camera, CarFront, ChevronLeft, ChevronRight, FileSignature, KeyRound, LogIn, LogOut, Pencil, Plus, Receipt, Wrench } from "lucide-react";
@@ -85,7 +86,7 @@ export function HireHome() {
                   <td data-label="Stage"><StageChip stages={HIRE_STAGES} stage={b.stage} /></td>
                 </tr>
               ))}
-              {!bookings.length && <tr><td colSpan={6} className="py-6 text-center text-sm text-muted-foreground">No bookings yet.</td></tr>}
+              {!bookings.length && <tr><td colSpan={6} className="py-6 text-center text-sm text-muted-foreground"><AfterLoad>No bookings yet.</AfterLoad></td></tr>}
             </tbody>
           </table>
         </div>

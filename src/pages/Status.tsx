@@ -54,13 +54,13 @@ export default function Status() {
         <h1 className="font-display text-3xl font-bold tracking-tight">System status</h1>
 
         <div className={cn("mt-6 flex items-center gap-4 rounded-3xl p-6 text-white shadow-lg",
-          isLoading ? "bg-slate-400" : anyDown ? "bg-red-500" : allUp ? "bg-emerald-500" : "bg-slate-500")}>
+          isLoading ? "bg-slate-600" : anyDown ? "bg-red-700" : allUp ? "bg-emerald-700" : "bg-slate-600")}>
           {anyDown ? <XCircle className="h-9 w-9 shrink-0" /> : <CheckCircle2 className="h-9 w-9 shrink-0" />}
           <div className="flex-1">
             <p className="font-display text-xl font-bold">
               {isLoading ? "Checking…" : anyDown ? "Some systems are having problems" : allUp ? "All systems working" : "Waiting for the first checks"}
             </p>
-            {data?.generated_at && <p className="text-sm text-white/80">Updated {new Date(data.generated_at).toLocaleTimeString()}</p>}
+            {data?.generated_at && <p className="text-sm text-white/90">Updated {new Date(data.generated_at).toLocaleTimeString()}</p>}
           </div>
           <button onClick={() => refetch()} className="rounded-xl bg-white/15 p-2 hover:bg-white/25" aria-label="Refresh">
             {isFetching ? <Loader kind="sweep" size="md" /> : <RefreshCw className="h-5 w-5" />}

@@ -62,7 +62,7 @@ export default function Workshop({ start = "board" }: { start?: "board" | "list"
     <div className="space-y-3">
       <PageHeader title="Job cards" icon={Wrench} actions={<>
         <Segmented value={layout} onChange={(v) => go(v === "board" ? "/garage" : "/garage/jobs")}
-          options={[{ value: "board", label: <span className="inline-flex items-center gap-1"><Columns3 className="h-3.5 w-3.5" /><span className="hidden sm:inline">Board</span></span> }, { value: "list", label: <span className="inline-flex items-center gap-1"><List className="h-3.5 w-3.5" /><span className="hidden sm:inline">List</span></span> }]} />
+          options={[{ value: "board", label: <span className="inline-flex items-center gap-1"><Columns3 className="h-3.5 w-3.5" /><span className="sr-only sm:not-sr-only">Board</span></span> }, { value: "list", label: <span className="inline-flex items-center gap-1"><List className="h-3.5 w-3.5" /><span className="sr-only sm:not-sr-only">List</span></span> }]} />
         <MoreMenu iconOnly items={[
           { label: "TV board", icon: Tv, href: href("/garage/board"), newTab: true },
           { label: "Mechanic view", icon: Smartphone, href: href("/garage/mechanic") },

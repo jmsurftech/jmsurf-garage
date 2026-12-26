@@ -8,6 +8,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Copy, ImagePlus, Lock, MessageSquare, Plus, Share2, Trash2, X, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, PageLoader, Panel, StatTile } from "@/components/kit";
+import { AfterLoad } from "@/components/Loader";
 import { useModules } from "@/hooks/useModules";
 import { moduleFor } from "@/lib/modules";
 import { cn } from "@/lib/utils";
@@ -82,10 +83,10 @@ export function ModuleHome({ module, title, icon, stats, links, actions, childre
 }
 
 const TONE: Record<StageDef["tone"], string> = {
-  slate: "bg-slate-500/10 text-slate-600 dark:text-slate-300", blue: "bg-blue-500/10 text-blue-600 dark:text-blue-300",
-  amber: "bg-amber-500/15 text-amber-700 dark:text-amber-300", violet: "bg-violet-500/10 text-violet-600 dark:text-violet-300",
-  green: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300", red: "bg-red-500/10 text-red-600 dark:text-red-300",
-  cyan: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300", pink: "bg-pink-500/10 text-pink-600 dark:text-pink-300",
+  slate: "bg-slate-500/10 text-slate-700 dark:text-slate-300", blue: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
+  amber: "bg-amber-500/15 text-amber-800 dark:text-amber-300", violet: "bg-violet-500/10 text-violet-700 dark:text-violet-300",
+  green: "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300", red: "bg-red-500/10 text-red-700 dark:text-red-300",
+  cyan: "bg-cyan-500/10 text-cyan-800 dark:text-cyan-300", pink: "bg-pink-500/10 text-pink-700 dark:text-pink-300",
 };
 
 export function StageChip({ stages, stage }: { stages: StageDef[]; stage: string | null | undefined }) {
@@ -337,7 +338,7 @@ export function RecTable({ rows, cols, to, empty = "Nothing here yet." }: { rows
               ))}
             </tr>
           ))}
-          {!rows.length && <tr><td colSpan={cols.length} className="py-6 text-center text-sm text-muted-foreground">{empty}</td></tr>}
+          {!rows.length && <tr><td colSpan={cols.length} className="py-6 text-center text-sm text-muted-foreground"><AfterLoad>{empty}</AfterLoad></td></tr>}
         </tbody>
       </table>
     </div>

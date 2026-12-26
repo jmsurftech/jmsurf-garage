@@ -218,9 +218,9 @@ export default function ModulesStore() {
         <div className="relative flex flex-wrap items-start gap-4">
           <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 sm:flex"><Grid2x2 className="h-6 w-6" /></span>
           <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-            <p className="text-xs font-bold text-white/70">Modules & billing</p>
+            <p className="text-xs font-bold text-white/90">Modules & billing</p>
             <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Add what your garage does</h1>
-            <p className="mt-1 max-w-2xl text-sm text-white/80">Garage Core is your base. Switch on any module below: it appears in your menu straight away, free for 14 days the first time, and the bill rises from that day. Switch off any time: it runs to the end of the period you paid for and your records are kept.</p>
+            <p className="mt-1 max-w-2xl text-sm text-white/90">Garage Core is your base. Switch on any module below: it appears in your menu straight away, free for 14 days the first time, and the bill rises from that day. Switch off any time: it runs to the end of the period you paid for and your records are kept.</p>
           </div>
           <Link to="/billing" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-bold text-[#a8121b] shadow-lg"><CreditCard className="h-4 w-4" /> Billing</Link>
         </div>
@@ -230,7 +230,7 @@ export default function ModulesStore() {
             ["Modules on", String(MODULES.filter((m) => !m.included && has(m.key)).length)],
             ["On free trial", String(mine.filter((m) => m.status === "trial" && MODULES.some((x) => x.key === m.module_key)).length)],
             ["Modules per month", kes(monthly)],
-          ].map(([l, v]) => <div key={l} className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur"><p className="text-xs text-white/70">{l}</p><p className="mt-1 truncate font-display text-xl font-extrabold">{v}</p></div>)}
+          ].map(([l, v]) => <div key={l} className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur"><p className="text-xs text-white/90">{l}</p><p className="mt-1 truncate font-display text-xl font-extrabold">{v}</p></div>)}
         </div>
         {!bundle && bundlePlan && (sub as any)?.plan_name !== bundlePlan.name && (
           <p className="relative mt-4 inline-flex flex-wrap items-center gap-2 rounded-2xl bg-white/15 px-4 py-2.5 text-sm backdrop-blur">

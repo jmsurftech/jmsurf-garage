@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { AfterLoad } from "@/components/Loader";
 import { Link } from "react-router-dom";
 import QRCode from "qrcode";
 import { Camera, MapPin, Navigation, Plus, Receipt, Settings2, Siren, Smartphone, Truck, Moon } from "lucide-react";
@@ -94,7 +95,7 @@ function Dispatch() {
               <p className="text-xs">{trucks.find((x) => x.id === t.data?.truck)?.title || <span className="text-destructive">No truck yet</span>} · {fmtMoney(num(t.amount))}</p>
             </button>
           ))}
-          {!live.length && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No live call-outs.</p>}
+          {!live.length && <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground"><AfterLoad>No live call-outs.</AfterLoad></p>}
           <Panel title="Trucks" flush>
             <ul className="divide-y divide-border text-sm">
               {trucks.map((t) => <li key={t.id} className="flex items-center justify-between px-3 py-1.5"><span>{t.title} <span className="text-xs text-muted-foreground">{t.data?.gps?.at ? `seen ${new Date(t.data.gps.at).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}` : "no GPS"}</span></span><StageChip stages={TRUCK_STAGES} stage={t.stage} /></li>)}

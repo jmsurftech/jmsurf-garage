@@ -76,7 +76,7 @@ export default function WhatsAppInbox() {
       } />
       {status.data && !anyWhatsApp && (
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-warning/30 bg-warning/10 p-3 text-sm">
-          <AlertTriangle className="h-4 w-4 text-[hsl(32_90%_38%)]" /> WhatsApp is not connected yet.
+          <AlertTriangle className="h-4 w-4 text-amber-800 dark:text-amber-300" /> WhatsApp is not connected yet.
           <Link to="/settings?tab=connections" className="font-semibold text-primary hover:underline">Connect your WhatsApp number</Link>
         </div>
       )}
